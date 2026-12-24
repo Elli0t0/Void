@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0
+- Liquid glass: floating glass mini player and glass pill navigation.
+
 ## 0.1.9
 - Performance pass: search debounce, sized artwork thumbnails, fewer row recompositions.
 
