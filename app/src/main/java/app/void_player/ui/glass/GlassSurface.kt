@@ -2,6 +2,8 @@ package app.void_player.ui.glass
 
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -87,7 +89,7 @@ fun GlassDialog(
                     Color(0xFF141414).copy(alpha = 0.92f),
                     RoundedCornerShape(28.dp)
                 )
-                .androidx.compose.foundation.border(
+                .border(
                     1.dp,
                     Brush.verticalGradient(
                         listOf(
@@ -97,7 +99,7 @@ fun GlassDialog(
                     ),
                     RoundedCornerShape(28.dp)
                 )
-                .androidx.compose.foundation.layout.padding(24.dp)
+                .padding(24.dp)
         ) {
             content()
         }
