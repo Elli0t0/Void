@@ -40,7 +40,7 @@ jobs:
         run: cargo install cargo-ndk --locked
 
       - name: Build Rust core
-        run: ./scripts/build-rust.sh
+        run: bash ./scripts/build-rust.sh
 
       - name: Prepare signing
         id: prepare_signing
