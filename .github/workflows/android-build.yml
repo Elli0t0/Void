@@ -2,7 +2,6 @@ name: Android Build
 
 on:
   push:
-    branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -31,8 +30,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.5.0"
+          cache-read-only: true
 
-      - name: Cache Rust outputs
+      - name: Cache Gradle build cache
+              uses: actions/cache@v4
+                      with:
+                                path: ~/.gradle/caches/build-cache-1
+                                          key: gradle-build-cache-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle.properties') }}
+                                                    restore-keys: gradle-build-cache-${{ runner.os }}-
+                                                    
+                                                    - name: Cache Rust outputs
         id: rust_outputs
         uses: actions/cache@v4
         with:
