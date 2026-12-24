@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.4
+- Albums and artists browsing with artwork.
+
 ## 0.1.3
 - Queue: play next, add to queue, reorder, persisted across restarts.
 

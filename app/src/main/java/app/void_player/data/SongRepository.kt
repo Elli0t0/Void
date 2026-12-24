@@ -33,8 +33,11 @@ class SongRepository(context: Context) {
     /** Incremental scan: upsert new/changed rows, delete removed ones. */
     suspend fun refresh(context: Context) = withContext(Dispatchers.IO) {
         val scanned = MediaStoreScanner.scan(context)
-        val cached = dao.idAndModified().associate { it.id to it.dateModified }
-        val changed = scanned.filter { cached[it.id] != it.dateModified }
+        val cached = dao.idAndModified().associateBy { it.id }
+        val changed = scanned.filter {
+            val row = cached[it.id]
+            row == null || row.dateModified != it.dateModified || row.albumId == 0L
+        }
         if (changed.isNotEmpty()) {
             dao.upsertAll(changed.map { song ->
                 SongEntity(
@@ -43,7 +46,8 @@ class SongRepository(context: Context) {
                     artist = song.artist,
                     album = song.album,
                     durationMs = song.durationMs,
-                    dateModified = song.dateModified
+                    dateModified = song.dateModified,
+                    albumId = song.albumId
                 )
             })
         }

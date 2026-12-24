@@ -10,5 +10,6 @@ data class SongEntity(
     val artist: String,
     val album: String,
     val durationMs: Long,
-    val dateModified: Long
+    val dateModified: Long,
+    val albumId: Long = 0
 )

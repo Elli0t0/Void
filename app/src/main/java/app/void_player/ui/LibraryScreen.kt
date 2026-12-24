@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -116,9 +118,31 @@ private fun SongList() {
                 textAlign = TextAlign.Center
             )
         }
-        else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(list.withIndex().toList(), key = { it.value.id }) { (index, song) ->
-                SongRow(song, list, index)
+        else -> Column(modifier = Modifier.fillMaxSize()) {
+            var section by remember { mutableStateOf(0) }
+            Row {
+                listOf(
+                    R.string.section_songs,
+                    R.string.section_albums,
+                    R.string.section_artists
+                ).forEachIndexed { index, label ->
+                    FilterChip(
+                        selected = section == index,
+                        onClick = { section = index },
+                        label = { Text(stringResource(label)) },
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            when (section) {
+                1 -> AlbumList(list)
+                2 -> ArtistList(list)
+                else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(list.withIndex().toList(), key = { it.value.id }) { (index, song) ->
+                        SongRow(song, list, index)
+                    }
+                }
             }
         }
     }
