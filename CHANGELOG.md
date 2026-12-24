@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.1
+- Background playback, notification, lock screen, Bluetooth controls.
+
 ## 0.1.0
 - Room cache, incremental background scan.
 
