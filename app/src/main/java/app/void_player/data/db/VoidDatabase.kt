@@ -7,10 +7,12 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [SongEntity::class], version = 3, exportSchema = false)
+@Database(entities = [SongEntity::class, PlaylistEntity::class, PlaylistSongEntity::class, FavoriteEntity::class], version = 4, exportSchema = false)
 abstract class VoidDatabase : RoomDatabase() {
 
     abstract fun songDao(): SongDao
+
+    abstract fun playlistDao(): PlaylistDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -32,6 +34,24 @@ abstract class VoidDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS playlists " +
+                        "(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS playlist_songs " +
+                        "(playlistId INTEGER NOT NULL, songId INTEGER NOT NULL, " +
+                        "position INTEGER NOT NULL, PRIMARY KEY(playlistId, songId))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS favorites " +
+                        "(songId INTEGER NOT NULL, PRIMARY KEY(songId))"
+                )
+            }
+        }
+
         @Volatile
         private var instance: VoidDatabase? = null
 
@@ -42,7 +62,7 @@ abstract class VoidDatabase : RoomDatabase() {
                     VoidDatabase::class.java,
                     "void.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build().also { instance = it }
             }
     }

@@ -23,9 +23,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +54,7 @@ import app.void_player.R
 import app.void_player.data.SongRepository
 import app.void_player.data.Song
 import app.void_player.playback.PlayerController
+import kotlinx.coroutines.launch
 
 private val audioPermission: String
     get() = if (Build.VERSION.SDK_INT >= 33) {
@@ -128,7 +134,9 @@ private fun SongList() {
                     R.string.section_albums,
                     R.string.section_artists,
                     R.string.section_folders,
-                    R.string.section_genres
+                    R.string.section_genres,
+                    R.string.section_playlists,
+                    R.string.section_favorites
                 ).forEachIndexed { index, label ->
                     FilterChip(
                         selected = section == index,
@@ -144,9 +152,11 @@ private fun SongList() {
                 2 -> ArtistList(list)
                 3 -> FolderList(list)
                 4 -> GenreList(list)
+                5 -> PlaylistList(list, repository)
+                6 -> FavoriteList(list, repository)
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(list.withIndex().toList(), key = { it.value.id }) { (index, song) ->
-                        SongRow(song, list, index)
+                        SongRow(song, list, index, repository)
                     }
                 }
             }
@@ -156,12 +166,16 @@ private fun SongList() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SongRow(song: Song, songs: List<Song>, index: Int) {
+private fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository) {
     val context = LocalContext.current
     val currentId by PlayerController.currentSongId.collectAsState()
     val isPlaying by PlayerController.isPlaying.collectAsState()
     val isCurrent = currentId == song.id
     var menuOpen by remember { mutableStateOf(false) }
+    var playlistPicker by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
+    val isFavorite = song.id in favoriteIds
     Box {
     Row(
         modifier = Modifier
@@ -214,10 +228,62 @@ private fun SongRow(song: Song, songs: List<Song>, index: Int) {
             }
         )
         DropdownMenuItem(
+            text = {
+                Text(
+                    stringResource(
+                        if (isFavorite) R.string.unfavorite else R.string.favorite
+                    )
+                )
+            },
+            onClick = {
+                menuOpen = false
+                scope.launch { repository.setFavorite(song.id, !isFavorite) }
+            }
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.add_to_playlist)) },
+            onClick = {
+                menuOpen = false
+                playlistPicker = true
+            }
+        )
+        DropdownMenuItem(
             text = { Text(stringResource(R.string.add_to_queue)) },
             onClick = {
                 menuOpen = false
                 PlayerController.addToQueue(context, song)
+            }
+        )
+    }
+    if (playlistPicker) {
+        val playlists by repository.playlists.collectAsState(initial = emptyList())
+        AlertDialog(
+            onDismissRequest = { playlistPicker = false },
+            title = { Text(stringResource(R.string.add_to_playlist)) },
+            text = {
+                Column {
+                    playlists.forEach { playlist ->
+                        Text(
+                            text = playlist.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    scope.launch {
+                                        repository.addToPlaylist(playlist.id, song.id)
+                                    }
+                                    playlistPicker = false
+                                }
+                                .padding(vertical = 12.dp)
+                        )
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { playlistPicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
             }
         )
     }

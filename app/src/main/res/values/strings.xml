@@ -33,4 +33,16 @@
     <string name="play_all">Play all</string>
     <string name="section_folders">Folders</string>
     <string name="section_genres">Genres</string>
+    <string name="section_playlists">Playlists</string>
+    <string name="section_favorites">Favorites</string>
+    <string name="new_playlist">New playlist</string>
+    <string name="playlist_name">Name</string>
+    <string name="create">Create</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_playlist">Delete playlist</string>
+    <string name="remove">Remove</string>
+    <string name="no_favorites">No favorites yet. Long-press a song to add one.</string>
+    <string name="favorite">Favorite</string>
+    <string name="unfavorite">Remove favorite</string>
+    <string name="add_to_playlist">Add to playlist</string>
 </resources>

@@ -3,6 +3,9 @@ package app.void_player.data
 import android.content.ContentUris
 import android.content.Context
 import android.provider.MediaStore
+import app.void_player.data.db.FavoriteEntity
+import app.void_player.data.db.PlaylistEntity
+import app.void_player.data.db.PlaylistSongEntity
 import app.void_player.data.db.SongEntity
 import app.void_player.data.db.VoidDatabase
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +16,38 @@ import kotlinx.coroutines.withContext
 class SongRepository(context: Context) {
 
     private val dao = VoidDatabase.get(context).songDao()
+    private val playlistDao = VoidDatabase.get(context).playlistDao()
+
+    val playlists = playlistDao.observePlaylists()
+    val favoriteIds = playlistDao.observeFavoriteIds()
+
+    fun playlistSongIds(playlistId: Long) = playlistDao.observePlaylistSongIds(playlistId)
+
+    suspend fun createPlaylist(name: String): Long =
+        playlistDao.insertPlaylist(PlaylistEntity(name = name))
+
+    suspend fun deletePlaylist(playlist: PlaylistEntity) =
+        playlistDao.deletePlaylist(playlist)
+
+    suspend fun addToPlaylist(playlistId: Long, songId: Long) {
+        val position = playlistDao.maxPosition(playlistId) + 1
+        runCatching {
+            playlistDao.insertPlaylistSong(
+                PlaylistSongEntity(playlistId, songId, position)
+            )
+        }
+    }
+
+    suspend fun removeFromPlaylist(playlistId: Long, songId: Long) =
+        playlistDao.removePlaylistSong(playlistId, songId)
+
+    suspend fun setFavorite(songId: Long, favorite: Boolean) {
+        if (favorite) {
+            runCatching { playlistDao.insertFavorite(FavoriteEntity(songId)) }
+        } else {
+            playlistDao.deleteFavorite(songId)
+        }
+    }
 
     val songs: Flow<List<Song>> = dao.observeAll().map { rows ->
         rows.map { row ->

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.6
+- Playlists and favorites.
+
 ## 0.1.5
 - Folders and genres browsing.
 
