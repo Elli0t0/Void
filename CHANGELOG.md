@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.10
+- Tap a song to play (Media3); tap again to pause/resume.
+
 ## 0.0.9
 - MediaStore scan, plain song list.
 

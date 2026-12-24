@@ -13,4 +13,6 @@
     <string name="search_empty">Search your library</string>
     <string name="settings_empty">Settings will appear here.</string>
     <string name="library_loading">Loading…</string>
+    <string name="now_playing">Playing</string>
+    <string name="now_paused">Paused</string>
 </resources>
