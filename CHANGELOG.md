@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.0
+- Room cache, incremental background scan.
+
 ## 0.0.10
 - Tap a song to play (Media3); tap again to pause/resume.
 

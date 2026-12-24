@@ -24,7 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,7 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.void_player.R
-import app.void_player.data.MediaStoreScanner
+import app.void_player.data.SongRepository
 import app.void_player.data.Song
 import app.void_player.playback.PlayerController
 
@@ -94,16 +95,10 @@ fun LibraryScreen() {
 @Composable
 private fun SongList() {
     val context = LocalContext.current
-    val songs by produceState<List<Song>?>(initialValue = null) {
-        value = MediaStoreScanner.scan(context)
-    }
-    val list = songs
+    val repository = remember { SongRepository(context) }
+    val list by repository.songs.collectAsState(initial = emptyList())
+    LaunchedEffect(Unit) { repository.refresh(context) }
     when {
-        list == null -> Text(
-            text = stringResource(R.string.library_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         list.isEmpty() -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(R.string.library_empty_title),

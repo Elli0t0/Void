@@ -1,0 +1,27 @@
+package app.void_player.data.db
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface SongDao {
+
+    @Query("SELECT * FROM songs ORDER BY title COLLATE NOCASE ASC")
+    fun observeAll(): Flow<List<SongEntity>>
+
+    @Query("SELECT id, dateModified FROM songs")
+    suspend fun idAndModified(): List<IdAndModified>
+
+    @Upsert
+    suspend fun upsertAll(songs: List<SongEntity>)
+
+    @Query("DELETE FROM songs WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+}
+
+data class IdAndModified(
+    val id: Long,
+    val dateModified: Long
+)

@@ -8,5 +8,6 @@ data class Song(
     val artist: String,
     val album: String,
     val durationMs: Long,
+    val dateModified: Long = 0,
     val uri: Uri
 )

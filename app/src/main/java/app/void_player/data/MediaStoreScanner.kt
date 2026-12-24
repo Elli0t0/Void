@@ -15,7 +15,8 @@ object MediaStoreScanner {
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
             MediaStore.Audio.Media.ALBUM,
-            MediaStore.Audio.Media.DURATION
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.DATE_MODIFIED
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val sortOrder = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
@@ -27,6 +28,7 @@ object MediaStoreScanner {
                 val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
                 val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
                 val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+                val modifiedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idCol)
                     songs += Song(
@@ -35,6 +37,7 @@ object MediaStoreScanner {
                         artist = cursor.getString(artistCol) ?: "",
                         album = cursor.getString(albumCol) ?: "",
                         durationMs = cursor.getLong(durationCol),
+                        dateModified = cursor.getLong(modifiedCol),
                         uri = ContentUris.withAppendedId(collection, id)
                     )
                 }
