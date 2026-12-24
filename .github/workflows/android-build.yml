@@ -181,8 +181,8 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v${VERSION_NAME}"
-          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "refs/tags/${TAG}"; then
-            echo "::notice::Tag ${TAG} already exists, skipping publish."
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::Release ${TAG} already exists, skipping publish."
             exit 0
           fi
           APK_SOURCE=$(find downloaded-artifact -name "*.apk" -type f | head -n 1)
