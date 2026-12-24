@@ -120,3 +120,72 @@ mod waveform_tests {
         assert_eq!(waveform_peaks(vec![], 3), vec![0.0, 0.0, 0.0]);
     }
 }
+
+#[derive(uniffi::Record)]
+pub struct LyricLine {
+    pub time_ms: i64,
+    pub text: String,
+}
+
+/// Parse LRC text into timed lines, sorted by time.
+/// Supports [mm:ss], [mm:ss.xx], [mm:ss.xxx] and multiple stamps per line.
+#[uniffi::export]
+pub fn parse_lrc(content: String) -> Vec<LyricLine> {
+    let mut lines = Vec::new();
+    for raw in content.lines() {
+        let mut rest = raw.trim();
+        let mut stamps = Vec::new();
+        while rest.starts_with('[') {
+            let Some(end) = rest.find(']') else { break };
+            let tag = &rest[1..end];
+            if let Some(ms) = parse_stamp(tag) {
+                stamps.push(ms);
+            }
+            rest = rest[end + 1..].trim_start();
+        }
+        if stamps.is_empty() {
+            continue;
+        }
+        for ms in stamps {
+            lines.push(LyricLine {
+                time_ms: ms,
+                text: rest.to_string(),
+            });
+        }
+    }
+    lines.sort_by_key(|line| line.time_ms);
+    lines
+}
+
+fn parse_stamp(tag: &str) -> Option<i64> {
+    let (minutes, rest) = tag.split_once(':')?;
+    let minutes: i64 = minutes.trim().parse().ok()?;
+    let (seconds, fraction) = match rest.split_once('.') {
+        Some((s, f)) => (s, f),
+        None => (rest, "0"),
+    };
+    let seconds: i64 = seconds.trim().parse().ok()?;
+    let mut fraction = fraction.trim().to_string();
+    while fraction.len() < 3 {
+        fraction.push('0');
+    }
+    let millis: i64 = fraction[..3].parse().ok()?;
+    Some(minutes * 60_000 + seconds * 1_000 + millis)
+}
+
+#[cfg(test)]
+mod lrc_tests {
+    use super::*;
+
+    #[test]
+    fn parses_stamps() {
+        let lines = parse_lrc(
+            "[ti:Song]\n[00:12.50]Hello\n[01:02.345][02:00]World\nplain\n".to_string(),
+        );
+        assert_eq!(lines.len(), 3);
+        assert_eq!(lines[0].time_ms, 12_500);
+        assert_eq!(lines[0].text, "Hello");
+        assert_eq!(lines[1].time_ms, 62_345);
+        assert_eq!(lines[2].time_ms, 120_000);
+    }
+}

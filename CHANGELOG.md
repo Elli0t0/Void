@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- Synced lyrics from sidecar .lrc files (Rust parser), tap line to seek, Persian lines RTL.
+- Battery saver reduces glass.
+
 ## 0.2.2
 - Waveform seekbar: Rust peaks from decoded audio, cached per song, tap to seek.
 

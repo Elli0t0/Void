@@ -58,7 +58,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
+import app.void_player.data.Lyrics
 import app.void_player.data.Waveform
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
@@ -278,6 +281,18 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 modifier = Modifier.clickable { showQueue = true }
             )
             Spacer(modifier = Modifier.height(16.dp))
+            var showLyrics by remember(song.id) {
+                androidx.compose.runtime.mutableStateOf(false)
+            }
+            Text(
+                text = stringResource(R.string.lyrics),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clickable { showLyrics = !showLyrics }
+            )
+            if (showLyrics) {
+                LyricsView(song = song, positionMs = positionMs)
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.close),
                 style = MaterialTheme.typography.labelLarge,
@@ -388,6 +403,49 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                 ),
                 size = Size(barWidth * 0.6f, height),
                 cornerRadius = CornerRadius(barWidth * 0.3f, barWidth * 0.3f)
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun LyricsView(song: Song, positionMs: Long) {
+    val context = LocalContext.current
+    var lines by remember(song.id) {
+        androidx.compose.runtime.mutableStateOf<List<uniffi.void_core.LyricLine>>(emptyList())
+    }
+    LaunchedEffect(song.id) {
+        lines = withContext(Dispatchers.IO) {
+            runCatching { Lyrics.load(context, song) }.getOrDefault(emptyList())
+        }
+    }
+    if (lines.isEmpty()) {
+        Text(
+            text = stringResource(R.string.no_lyrics),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        return
+    }
+    val currentIndex = lines.indexOfLast { it.timeMs <= positionMs }
+    LazyColumn(modifier = Modifier.height(220.dp)) {
+        itemsIndexed(lines) { index, line ->
+            val isCurrent = index == currentIndex
+            val isRtl = line.text.any { it in '\u0590'..'\u08FF' }
+            Text(
+                text = line.text,
+                fontSize = if (isCurrent) 20.sp else 16.sp,
+                color = if (isCurrent) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                textAlign = if (isRtl) TextAlign.End else TextAlign.Start,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { PlayerController.seekTo(line.timeMs) }
+                    .padding(vertical = 6.dp)
             )
         }
     }

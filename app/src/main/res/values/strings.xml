@@ -63,4 +63,6 @@
     <string name="glass_light">Light</string>
     <string name="glass_full">Full</string>
     <string name="dynamic_color">Dynamic color</string>
+    <string name="lyrics">Lyrics</string>
+    <string name="no_lyrics">No lyrics found</string>
 </resources>
