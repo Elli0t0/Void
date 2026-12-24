@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.void_player.R
+import app.void_player.ui.glass.GlassDialog
 import app.void_player.data.Song
 import app.void_player.data.SongRepository
 import app.void_player.data.db.PlaylistEntity
@@ -145,33 +145,33 @@ fun PlaylistList(songs: List<Song>, repository: SongRepository) {
 
     if (showCreate) {
         var name by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showCreate = false },
-            title = { Text(stringResource(R.string.new_playlist)) },
-            text = {
+        GlassDialog(onDismiss = { showCreate = false }) {
+            Column {
+                Text(
+                    stringResource(R.string.new_playlist),
+                    style = MaterialTheme.typography.titleLarge
+                )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
                     label = { Text(stringResource(R.string.playlist_name)) }
                 )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (name.isNotBlank()) {
-                            scope.launch { repository.createPlaylist(name.trim()) }
-                        }
-                        showCreate = false
+                Row {
+                    TextButton(onClick = { showCreate = false }) {
+                        Text(stringResource(R.string.cancel))
                     }
-                ) { Text(stringResource(R.string.create)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCreate = false }) {
-                    Text(stringResource(R.string.cancel))
+                    TextButton(
+                        onClick = {
+                            if (name.isNotBlank()) {
+                                scope.launch { repository.createPlaylist(name.trim()) }
+                            }
+                            showCreate = false
+                        }
+                    ) { Text(stringResource(R.string.create)) }
                 }
             }
-        )
+        }
     }
 }
 

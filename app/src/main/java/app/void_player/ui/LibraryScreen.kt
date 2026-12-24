@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
@@ -52,8 +51,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.void_player.R
-import app.void_player.data.SongRepository
 import app.void_player.data.Song
+import app.void_player.ui.glass.GlassDialogRepository
+import app.void_player.data.Song
+import app.void_player.ui.glass.GlassDialog
 import app.void_player.playback.PlayerController
 import kotlinx.coroutines.launch
 
@@ -252,35 +253,32 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
     }
     if (playlistPicker) {
         val playlists by repository.playlists.collectAsState(initial = emptyList())
-        AlertDialog(
-            onDismissRequest = { playlistPicker = false },
-            title = { Text(stringResource(R.string.add_to_playlist)) },
-            text = {
-                Column {
-                    playlists.forEach { playlist ->
-                        Text(
-                            text = playlist.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    scope.launch {
-                                        repository.addToPlaylist(playlist.id, song.id)
-                                    }
-                                    playlistPicker = false
+        GlassDialog(onDismiss = { playlistPicker = false }) {
+            Column {
+                Text(
+                    stringResource(R.string.add_to_playlist),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                playlists.forEach { playlist ->
+                    Text(
+                        text = playlist.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                scope.launch {
+                                    repository.addToPlaylist(playlist.id, song.id)
                                 }
-                                .padding(vertical = 12.dp)
-                        )
-                    }
+                                playlistPicker = false
+                            }
+                            .padding(vertical = 12.dp)
+                    )
                 }
-            },
-            confirmButton = {},
-            dismissButton = {
                 TextButton(onClick = { playlistPicker = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }
-        )
+        }
     }
     }
 }

@@ -73,3 +73,33 @@ fun GlassSurface(
         }
     }
 }
+
+/** Tinted-glass dialog: translucent surface with highlight rim. */
+@Composable
+fun GlassDialog(
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Box(
+            modifier = Modifier
+                .background(
+                    Color(0xFF141414).copy(alpha = 0.92f),
+                    RoundedCornerShape(28.dp)
+                )
+                .androidx.compose.foundation.border(
+                    1.dp,
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.35f),
+                            Color.White.copy(alpha = 0.05f)
+                        )
+                    ),
+                    RoundedCornerShape(28.dp)
+                )
+                .androidx.compose.foundation.layout.padding(24.dp)
+        ) {
+            content()
+        }
+    }
+}
