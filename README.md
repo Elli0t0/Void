@@ -2,4 +2,4 @@
 
 Local-first Android music player. English only, LTR.
 
-Version 0.0.2: GitHub Actions builds a debug APK.
+Version 0.0.3: signed release APK on GitHub Releases.

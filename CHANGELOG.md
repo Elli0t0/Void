@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.3
+- Signed release APK published to GitHub Releases.
+
 ## 0.0.2
 - GitHub Actions builds a debug APK (Void-debug artifact).
 
