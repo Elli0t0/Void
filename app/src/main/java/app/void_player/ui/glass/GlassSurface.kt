@@ -34,7 +34,16 @@ fun GlassSurface(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val intensity = GlassSettings.intensity.collectAsState().value
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val powerManager = context.getSystemService(android.content.Context.POWER_SERVICE)
+        as? android.os.PowerManager
+    val batterySaver = powerManager?.isPowerSaveMode == true
+    val chosen = GlassSettings.intensity.collectAsState().value
+    val intensity = if (batterySaver && chosen == GlassIntensity.Full) {
+        GlassIntensity.Light
+    } else {
+        chosen
+    }
     if (Build.VERSION.SDK_INT >= 33 && intensity != GlassIntensity.Off) {
         Box(
             modifier = modifier.drawBackdrop(
