@@ -15,4 +15,7 @@
     <string name="library_loading">Loading…</string>
     <string name="now_playing">Playing</string>
     <string name="now_paused">Paused</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="close">Close</string>
 </resources>

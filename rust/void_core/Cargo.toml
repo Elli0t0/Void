@@ -6,9 +6,13 @@ edition = "2021"
 [lib]
 crate-type = ["cdylib", "lib"]
 
+[features]
+cli = ["uniffi/cli"]
+
 [dependencies]
-uniffi = { version = "0.32.2", features = ["cli"] }
+uniffi = { version = "0.32.2" }
 
 [[bin]]
 name = "uniffi-bindgen"
 path = "uniffi-bindgen.rs"
+required-features = ["cli"]

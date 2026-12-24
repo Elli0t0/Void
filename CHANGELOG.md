@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+- Mini player and full player (seek, play/pause).
+- Faster Rust builds: uniffi cli behind a feature.
+
 ## 0.1.1
 - Background playback, notification, lock screen, Bluetooth controls.
 

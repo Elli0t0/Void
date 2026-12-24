@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import app.void_player.R
+import app.void_player.playback.PlayerController
+import app.void_player.ui.player.FullPlayer
+import app.void_player.ui.player.MiniPlayer
 import uniffi.void_core.coreVersion
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
@@ -37,9 +41,21 @@ private enum class Tab(val labelRes: Int, val icon: ImageVector) {
 @Composable
 fun AppRoot() {
     var selected by rememberSaveable { mutableStateOf(Tab.Home) }
+    var showFullPlayer by rememberSaveable { mutableStateOf(false) }
+    val currentSong by PlayerController.currentSong.collectAsState()
+    if (showFullPlayer) {
+        currentSong?.let { song ->
+            FullPlayer(song = song, onClose = { showFullPlayer = false })
+            return
+        }
+    }
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            Column {
+                currentSong?.let { song ->
+                    MiniPlayer(song = song, onOpen = { showFullPlayer = true })
+                }
+                NavigationBar {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = selected == tab,
@@ -47,6 +63,7 @@ fun AppRoot() {
                         icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
                         label = { Text(stringResource(tab.labelRes)) }
                     )
+                }
                 }
             }
         }

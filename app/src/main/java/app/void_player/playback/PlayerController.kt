@@ -23,6 +23,20 @@ object PlayerController {
     private val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying
 
+    private val _currentSong = MutableStateFlow<Song?>(null)
+    val currentSong: StateFlow<Song?> = _currentSong
+
+    fun togglePlayPause() {
+        val mediaController = controller ?: return
+        if (mediaController.isPlaying) mediaController.pause() else mediaController.play()
+    }
+
+    fun seekTo(positionMs: Long) {
+        controller?.seekTo(positionMs)
+    }
+
+    fun positionMs(): Long = controller?.currentPosition ?: 0L
+
     fun play(context: Context, song: Song) {
         val mediaController = controller
         if (mediaController == null) {
@@ -64,6 +78,7 @@ object PlayerController {
             return
         }
         _currentSongId.value = song.id
+        _currentSong.value = song
         val item = MediaItem.Builder()
             .setUri(song.uri)
             .setMediaId(song.id.toString())

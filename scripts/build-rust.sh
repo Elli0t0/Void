@@ -9,7 +9,7 @@ else
   CARGO_PROFILE=""
 fi
 cargo build $CARGO_PROFILE --locked
-cargo run $CARGO_PROFILE --locked --bin uniffi-bindgen -- generate \
+cargo run $CARGO_PROFILE --locked --features cli --bin uniffi-bindgen -- generate \
   --library "target/$PROFILE/libvoid_core.so" \
   --language kotlin \
   --out-dir ../../app/src/main/java
