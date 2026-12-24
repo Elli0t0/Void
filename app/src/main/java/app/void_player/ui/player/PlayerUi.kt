@@ -11,6 +11,8 @@ import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import app.void_player.ui.albumArtUri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +59,13 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
+            .pointerInput(Unit) {
+                var total = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = { if (total < -80f) onOpen() }
+                ) { _, dragAmount -> total += dragAmount }
+            }
             .clickable { onOpen() }
     ) {
         Row(
@@ -113,7 +122,18 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
         }
     }
     val durationMs = song.durationMs.coerceAtLeast(1L)
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                var total = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = { if (total > 120f) onClose() }
+                ) { _, dragAmount -> total += dragAmount }
+            },
+        color = MaterialTheme.colorScheme.background
+    ) {
       Box(modifier = Modifier.fillMaxSize()) {
         if (Build.VERSION.SDK_INT >= 31) {
             AsyncImage(
