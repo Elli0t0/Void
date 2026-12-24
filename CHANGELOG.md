@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.9
+- MediaStore scan, plain song list.
+
 ## 0.0.8
 - Audio permission flow and empty states.
 
