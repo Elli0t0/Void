@@ -39,8 +39,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             ~/.cargo/bin/cargo-ndk
-            rust/void_core/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('rust/void_core/Cargo.toml') }}
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust/void_core/Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
