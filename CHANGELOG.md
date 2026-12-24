@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.8
+- Audio permission flow and empty states.
+
 ## 0.0.7
 - Navigation: Home, Library, Search, Settings.
 

@@ -69,9 +69,9 @@ fun AppRoot() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Tab.Library -> Placeholder(R.string.tab_library)
-                Tab.Search -> Placeholder(R.string.tab_search)
-                Tab.Settings -> Placeholder(R.string.tab_settings)
+                Tab.Library -> LibraryScreen()
+                Tab.Search -> Placeholder(R.string.search_empty)
+                Tab.Settings -> Placeholder(R.string.settings_empty)
             }
         }
     }
