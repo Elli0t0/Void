@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.7
+- Navigation: Home, Library, Search, Settings.
+
 ## 0.0.6
 - Simple theme tokens, typography, shapes, core icons. CI caches Cargo.
 
