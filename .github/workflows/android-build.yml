@@ -11,8 +11,11 @@ concurrency:
 
 jobs:
   build:
-    name: Build Debug APK
+    name: Build Signed Release APK
     runs-on: ubuntu-24.04
+    outputs:
+      version_name: ${{ steps.verify_apk.outputs.version_name }}
+      key_generated: ${{ steps.prepare_signing.outputs.key_generated }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,12 +31,121 @@ jobs:
         with:
           gradle-version: "9.5.0"
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Prepare signing
+        id: prepare_signing
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+              echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "KEY_ALIAS=$KEY_ALIAS"
+              echo "KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "key_generated=false" >> "$GITHUB_OUTPUT"
+            echo "Using release signing secrets."
+          else
+            echo "::warning::No KEYSTORE_B64 secret found. Generating a one-time release key and uploading it as artifact void-signing-keystore. Save it as KEYSTORE_B64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD secrets before the next release, then delete the artifact."
+            GEN_PASS=$(openssl rand -hex 16)
+            echo "::add-mask::$GEN_PASS"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias void \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$GEN_PASS" -keypass "$GEN_PASS" \
+              -dname "CN=Void, OU=Void, O=Void, L=Unknown, ST=Unknown, C=US" > /dev/null 2>&1
+            cp "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/void-release.jks"
+            {
+              echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+              echo "KEYSTORE_PASSWORD=$GEN_PASS"
+              echo "KEY_ALIAS=void"
+              echo "KEY_PASSWORD=$GEN_PASS"
+              echo "VOID_GENERATED_PASSWORD=$GEN_PASS"
+            } >> "$GITHUB_ENV"
+            echo "key_generated=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Upload debug APK
+      - name: Build release APK
+        run: gradle assembleRelease
+
+      - name: Verify release APK is signed
+        id: verify_apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          BUILD_TOOLS_DIR=$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          APK_FILE=$(find app/build/outputs/apk/release -maxdepth 1 -name "*.apk" -type f | head -n 1)
+          if [ -z "$APK_FILE" ]; then echo "::error::Release APK not found"; exit 1; fi
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK_FILE" > /dev/null
+          echo "version_name=$(cat VERSION | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+          echo "Signed APK: $APK_FILE"
+
+      - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Void-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: Void-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Prepare generated keystore artifact
+        if: steps.prepare_signing.outputs.key_generated == 'true'
+        shell: bash
+        env:
+          GEN_PASS: ${{ env.VOID_GENERATED_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GEN_PASS" > "$RUNNER_TEMP/void-keystore-password.txt"
+          base64 -w0 "$RUNNER_TEMP/void-release.jks" > "$RUNNER_TEMP/void-keystore-base64.txt"
+
+      - name: Upload generated keystore artifact
+        if: steps.prepare_signing.outputs.key_generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: void-signing-keystore
+          path: |
+            ${{ runner.temp }}/void-release.jks
+            ${{ runner.temp }}/void-keystore-password.txt
+            ${{ runner.temp }}/void-keystore-base64.txt
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download release APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Void-apk
+          path: downloaded-artifact
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ needs.build.outputs.version_name }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION_NAME}"
+          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "refs/tags/${TAG}"; then
+            echo "::notice::Tag ${TAG} already exists, skipping publish."
+            exit 0
+          fi
+          APK_SOURCE=$(find downloaded-artifact -name "*.apk" -type f | head -n 1)
+          if [ -z "$APK_SOURCE" ]; then echo "::error::APK artifact missing"; exit 1; fi
+          FINAL_APK="Void-${VERSION_NAME}.apk"
+          cp "$APK_SOURCE" "$FINAL_APK"
+          awk -v v="## ${VERSION_NAME}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > release_notes.md
+          if [ ! -s release_notes.md ]; then echo "Void ${VERSION_NAME}" > release_notes.md; fi
+          gh release create "$TAG" "$FINAL_APK" --title "Void ${VERSION_NAME}" --notes-file release_notes.md
