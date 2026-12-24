@@ -319,3 +319,4 @@ private fun QueueList(onClose: () -> Unit) {
             modifier = Modifier.clickable { onClose() }
         )
     }
+}
