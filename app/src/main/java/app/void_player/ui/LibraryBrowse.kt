@@ -32,6 +32,7 @@ import app.void_player.R
 import app.void_player.data.Song
 import app.void_player.playback.PlayerController
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 
 fun albumArtUri(albumId: Long): Uri = ContentUris.withAppendedId(
     Uri.parse("content://media/external/audio/albumart"),
@@ -63,7 +64,11 @@ fun AlbumList(songs: List<Song>) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AsyncImage(
-                    model = albumArtUri(albumSongs.first().albumId),
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(albumArtUri(albumSongs.first().albumId))
+                        .size(112)
+                        .crossfade(false)
+                        .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.9
+- Performance pass: search debounce, sized artwork thumbnails, fewer row recompositions.
+
 ## 0.1.8
 - Sorting, favorites filter, multi-select.
 - Shuffle and repeat (off/all/one), persisted. Gapless queue playback.

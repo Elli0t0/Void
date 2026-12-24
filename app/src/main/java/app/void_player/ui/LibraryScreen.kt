@@ -163,7 +163,7 @@ private fun SongList() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository) {
+fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository, isFavorite: Boolean) {
     val context = LocalContext.current
     val currentId by PlayerController.currentSongId.collectAsState()
     val isPlaying by PlayerController.isPlaying.collectAsState()
@@ -171,8 +171,6 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
     var menuOpen by remember { mutableStateOf(false) }
     var playlistPicker by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
-    val isFavorite = song.id in favoriteIds
     Box {
     Row(
         modifier = Modifier

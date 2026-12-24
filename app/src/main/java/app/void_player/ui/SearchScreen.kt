@@ -28,6 +28,7 @@ import app.void_player.data.Song
 import app.void_player.data.SongRepository
 import app.void_player.playback.PlayerController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import uniffi.void_core.SearchItem
 import uniffi.void_core.search
@@ -41,6 +42,7 @@ fun SearchScreen() {
     var results by remember { mutableStateOf<List<Song>>(emptyList()) }
 
     LaunchedEffect(query, songs) {
+        delay(150)
         results = if (query.isBlank()) {
             emptyList()
         } else {

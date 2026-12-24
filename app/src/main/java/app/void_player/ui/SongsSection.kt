@@ -194,7 +194,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     visible.withIndex().toList(),
                     key = { it.value.id }
                 ) { (index, song) ->
-                    SongRow(song, visible, index, repository)
+                    SongRow(song, visible, index, repository, song.id in favoriteIds)
                 }
             }
         }
