@@ -253,6 +253,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 modifier = Modifier.clickable { onClose() }
             )
         }
+      }
     }
 }
 
@@ -318,5 +319,3 @@ private fun QueueList(onClose: () -> Unit) {
             modifier = Modifier.clickable { onClose() }
         )
     }
-      }
-}
