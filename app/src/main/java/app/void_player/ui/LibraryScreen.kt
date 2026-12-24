@@ -5,8 +5,10 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -113,23 +117,29 @@ private fun SongList() {
             )
         }
         else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(list, key = { it.id }) { song ->
-                SongRow(song)
+            items(list.withIndex().toList(), key = { it.value.id }) { (index, song) ->
+                SongRow(song, list, index)
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SongRow(song: Song) {
+private fun SongRow(song: Song, songs: List<Song>, index: Int) {
     val context = LocalContext.current
     val currentId by PlayerController.currentSongId.collectAsState()
     val isPlaying by PlayerController.isPlaying.collectAsState()
     val isCurrent = currentId == song.id
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { PlayerController.play(context, song) }
+            .combinedClickable(
+                onClick = { PlayerController.playQueue(context, songs, index) },
+                onLongClick = { menuOpen = true }
+            )
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -164,5 +174,22 @@ private fun SongRow(song: Song) {
         } else {
             Icon(Icons.Filled.PlayArrow, contentDescription = null)
         }
+    }
+    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.play_next)) },
+            onClick = {
+                menuOpen = false
+                PlayerController.playNext(context, song)
+            }
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.add_to_queue)) },
+            onClick = {
+                menuOpen = false
+                PlayerController.addToQueue(context, song)
+            }
+        )
+    }
     }
 }

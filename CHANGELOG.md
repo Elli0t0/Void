@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+- Queue: play next, add to queue, reorder, persisted across restarts.
+
 ## 0.1.2
 - Mini player and full player (seek, play/pause).
 - Faster Rust builds: uniffi cli behind a feature.

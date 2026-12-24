@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,6 +69,12 @@ fun MiniPlayer(song: Song, onOpen: () -> Unit) {
                     )
                 )
             }
+            IconButton(onClick = { PlayerController.next() }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_next),
+                    contentDescription = stringResource(R.string.next)
+                )
+            }
         }
     }
 }
@@ -121,6 +129,19 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 Text(formatTime(durationMs), style = MaterialTheme.typography.labelMedium)
             }
             Spacer(modifier = Modifier.height(16.dp))
+            var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
+            if (showQueue) {
+                QueueList(onClose = { showQueue = false })
+                return@Surface
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { PlayerController.previous() }, modifier = Modifier.size(56.dp)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_previous),
+                    contentDescription = stringResource(R.string.previous),
+                    modifier = Modifier.size(36.dp)
+                )
+            }
             IconButton(
                 onClick = { PlayerController.togglePlayPause() },
                 modifier = Modifier.size(72.dp)
@@ -135,7 +156,21 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                     modifier = Modifier.size(48.dp)
                 )
             }
+            IconButton(onClick = { PlayerController.next() }, modifier = Modifier.size(56.dp)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_next),
+                    contentDescription = stringResource(R.string.next),
+                    modifier = Modifier.size(36.dp)
+                )
+            }
+            }
             Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.queue),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clickable { showQueue = true }
+            )
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.close),
                 style = MaterialTheme.typography.labelLarge,
@@ -148,4 +183,63 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
 private fun formatTime(ms: Long): String {
     val totalSeconds = ms / 1000
     return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
+}
+
+@Composable
+private fun QueueList(onClose: () -> Unit) {
+    val queue by PlayerController.queue.collectAsState()
+    val currentId by PlayerController.currentSongId.collectAsState()
+    Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+        Text(stringResource(R.string.queue), style = MaterialTheme.typography.headlineSmall)
+        Spacer(modifier = Modifier.height(16.dp))
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            itemsIndexed(queue, key = { index, song -> "$index-${song.id}" }) { index, song ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { PlayerController.jumpTo(index) }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            song.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (song.id == currentId) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            maxLines = 1
+                        )
+                        Text(
+                            song.artist,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.move_up),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier
+                            .clickable { PlayerController.moveInQueue(index, index - 1) }
+                            .padding(8.dp)
+                    )
+                    Text(
+                        stringResource(R.string.move_down),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier
+                            .clickable { PlayerController.moveInQueue(index, index + 1) }
+                            .padding(8.dp)
+                    )
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.close),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.clickable { onClose() }
+        )
+    }
 }

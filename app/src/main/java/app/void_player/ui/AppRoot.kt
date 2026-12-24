@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.void_player.R
 import app.void_player.playback.PlayerController
@@ -43,6 +45,8 @@ fun AppRoot() {
     var selected by rememberSaveable { mutableStateOf(Tab.Home) }
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { PlayerController.ensureConnected(context) }
     if (showFullPlayer) {
         currentSong?.let { song ->
             FullPlayer(song = song, onClose = { showFullPlayer = false })
