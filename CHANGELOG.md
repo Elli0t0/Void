@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+- Sorting, favorites filter, multi-select.
+- Shuffle and repeat (off/all/one), persisted. Gapless queue playback.
+
 ## 0.1.7
 - Instant search in Rust (title/artist/album, ranked).
 

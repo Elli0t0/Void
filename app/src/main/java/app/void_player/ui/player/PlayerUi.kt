@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.void_player.R
 import app.void_player.data.Song
+import androidx.media3.common.Player
 import app.void_player.playback.PlayerController
 import kotlinx.coroutines.delay
 
@@ -164,7 +165,42 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 )
             }
             }
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            val shuffle by PlayerController.shuffle.collectAsState()
+            val repeatMode by PlayerController.repeatMode.collectAsState()
+            Row {
+                Text(
+                    text = stringResource(
+                        if (shuffle) R.string.shuffle_on else R.string.shuffle_off
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (shuffle) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.clickable { PlayerController.toggleShuffle() }
+                )
+                Text(
+                    text = stringResource(
+                        when (repeatMode) {
+                            Player.REPEAT_MODE_ALL -> R.string.repeat_all
+                            Player.REPEAT_MODE_ONE -> R.string.repeat_one
+                            else -> R.string.repeat_off
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (repeatMode != Player.REPEAT_MODE_OFF) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .padding(start = 32.dp)
+                        .clickable { PlayerController.cycleRepeat() }
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.queue),
                 style = MaterialTheme.typography.labelLarge,

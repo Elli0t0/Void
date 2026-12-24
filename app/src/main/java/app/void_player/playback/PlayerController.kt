@@ -32,6 +32,47 @@ object PlayerController {
     private val _queue = MutableStateFlow<List<Song>>(emptyList())
     val queue: StateFlow<List<Song>> = _queue
 
+    private val _shuffle = MutableStateFlow(false)
+    val shuffle: StateFlow<Boolean> = _shuffle
+
+    private val _repeatMode = MutableStateFlow(Player.REPEAT_MODE_OFF)
+    val repeatMode: StateFlow<Int> = _repeatMode
+
+    fun toggleShuffle() {
+        val mediaController = controller ?: return
+        _shuffle.value = !_shuffle.value
+        mediaController.shuffleModeEnabled = _shuffle.value
+        persistModes()
+    }
+
+    fun cycleRepeat() {
+        val mediaController = controller ?: return
+        _repeatMode.value = when (_repeatMode.value) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        }
+        mediaController.repeatMode = _repeatMode.value
+        persistModes()
+    }
+
+    private fun persistModes() {
+        val context = appContext ?: return
+        context.getSharedPreferences("queue", Context.MODE_PRIVATE).edit()
+            .putBoolean("shuffle", _shuffle.value)
+            .putInt("repeat", _repeatMode.value)
+            .apply()
+    }
+
+    private fun restoreModes(mediaController: MediaController) {
+        val context = appContext ?: return
+        val prefs = context.getSharedPreferences("queue", Context.MODE_PRIVATE)
+        _shuffle.value = prefs.getBoolean("shuffle", false)
+        _repeatMode.value = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
+        mediaController.shuffleModeEnabled = _shuffle.value
+        mediaController.repeatMode = _repeatMode.value
+    }
+
     fun ensureConnected(context: Context) {
         appContext = context.applicationContext
         if (controller == null) connect(context)
@@ -144,6 +185,7 @@ object PlayerController {
                         persist()
                     }
                 })
+                restoreModes(mediaController)
                 val pending = pendingAction
                 pendingAction = null
                 if (pending != null) {
