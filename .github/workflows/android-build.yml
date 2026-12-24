@@ -32,7 +32,17 @@ jobs:
         with:
           gradle-version: "9.5.0"
 
+      - name: Cache Rust outputs
+        id: rust_outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/jniLibs
+            app/src/main/java/uniffi
+          key: rust-out-${{ runner.os }}-ndk28.2.13676358-rust1.100.1-${{ hashFiles('rust/void_core/src/**', 'rust/void_core/Cargo.toml', 'rust/void_core/Cargo.lock', 'scripts/build-rust.sh') }}
+
       - name: Cache Cargo
+        if: steps.rust_outputs.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -41,15 +51,20 @@ jobs:
             ~/.cargo/bin/cargo-ndk
           key: cargo-${{ runner.os }}-${{ hashFiles('rust/void_core/Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-
+
       - name: Set up Rust
+        if: steps.rust_outputs.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@stable
         with:
+          toolchain: "1.100.1"
           targets: aarch64-linux-android,armv7-linux-androideabi
 
       - name: Install cargo-ndk
+        if: steps.rust_outputs.outputs.cache-hit != 'true'
         run: command -v cargo-ndk >/dev/null || cargo install cargo-ndk --locked
 
       - name: Build Rust core
+        if: steps.rust_outputs.outputs.cache-hit != 'true'
         run: bash ./scripts/build-rust.sh
 
       - name: Prepare signing
