@@ -9,6 +9,7 @@ val (ma, mi, pa) = versionName_.split(".").map { it.toInt() }
 android {
     namespace = "app.void_player"
     compileSdk = 36
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "app.void_player"
@@ -39,6 +40,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

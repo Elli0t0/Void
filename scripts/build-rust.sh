@@ -7,5 +7,5 @@ cargo run --release --bin uniffi-bindgen -- generate \
   --library target/release/libvoid_core.so \
   --language kotlin \
   --out-dir ../../app/src/main/java
-cargo ndk -t arm64-v8a \
+cargo ndk -t arm64-v8a -t armeabi-v7a \
   -o ../../app/src/main/jniLibs build --release

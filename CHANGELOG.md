@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.5
+- CI builds Rust for arm64-v8a and armeabi-v7a. Dev-branch workflow, local check script.
+
 ## 0.0.4
 - Rust crate + UniFFI bridge; Rust version string shown on screen.
 

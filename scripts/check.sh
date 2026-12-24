@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -e
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+bash scripts/build-rust.sh
+bash gradlew assembleDebug
