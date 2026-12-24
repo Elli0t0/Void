@@ -32,17 +32,17 @@ jobs:
           gradle-version: "9.5.0"
 
       - name: Set up Rust
-              uses: dtolnay/rust-toolchain@stable
-                      with:
-                                targets: aarch64-linux-android
-                                
-                                      - name: Install cargo-ndk
-                                              run: cargo install cargo-ndk --locked
-                                              
-                                                    - name: Build Rust core
-                                                            run: ./scripts/build-rust.sh
-                                                            
-                                                            - name: Prepare signing
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Build Rust core
+        run: ./scripts/build-rust.sh
+
+      - name: Prepare signing
         id: prepare_signing
         shell: bash
         env:
