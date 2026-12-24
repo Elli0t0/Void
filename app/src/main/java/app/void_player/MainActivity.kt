@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -65,7 +65,7 @@ private fun VoidScreen() {
             Spacer(modifier = Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Icon(Icons.Filled.Home, contentDescription = null)
-                Icon(Icons.Filled.MusicNote, contentDescription = null)
+                Icon(Icons.Filled.Star, contentDescription = null)
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Icon(Icons.Filled.Search, contentDescription = null)
                 Icon(Icons.Filled.Settings, contentDescription = null)
