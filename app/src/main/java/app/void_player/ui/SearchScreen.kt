@@ -1,0 +1,96 @@
+package app.void_player.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.void_player.R
+import app.void_player.data.Song
+import app.void_player.data.SongRepository
+import app.void_player.playback.PlayerController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import uniffi.void_core.SearchItem
+import uniffi.void_core.search
+
+@Composable
+fun SearchScreen() {
+    val context = LocalContext.current
+    val repository = remember { SongRepository(context) }
+    val songs by repository.songs.collectAsState(initial = emptyList())
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<Song>>(emptyList()) }
+
+    LaunchedEffect(query, songs) {
+        results = if (query.isBlank()) {
+            emptyList()
+        } else {
+            withContext(Dispatchers.Default) {
+                val items = songs.map { song ->
+                    SearchItem(song.id, song.title, song.artist, song.album)
+                }
+                val byId = songs.associateBy { it.id }
+                search(query, items).mapNotNull { byId[it] }
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            label = { Text(stringResource(R.string.search_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        if (query.isNotBlank() && results.isEmpty()) {
+            Text(
+                text = stringResource(R.string.search_no_results),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(results.withIndex().toList(), key = { it.value.id }) { (index, song) ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { PlayerController.playQueue(context, results, index) }
+                        .padding(vertical = 8.dp)
+                ) {
+                    Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    Text(
+                        song.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}

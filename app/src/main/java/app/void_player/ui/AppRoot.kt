@@ -91,7 +91,7 @@ fun AppRoot() {
                     )
                 }
                 Tab.Library -> LibraryScreen()
-                Tab.Search -> Placeholder(R.string.search_empty)
+                Tab.Search -> SearchScreen()
                 Tab.Settings -> Placeholder(R.string.settings_empty)
             }
         }

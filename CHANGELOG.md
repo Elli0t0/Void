@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.7
+- Instant search in Rust (title/artist/album, ranked).
+
 ## 0.1.6
 - Playlists and favorites.
 
