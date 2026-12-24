@@ -9,7 +9,7 @@ val (ma, mi, pa) = versionName_.split(".").map { it.toInt() }
 
 android {
     namespace = "app.void_player"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
