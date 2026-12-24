@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.4
+- Rust crate + UniFFI bridge; Rust version string shown on screen.
+
 ## 0.0.3
 - Signed release APK published to GitHub Releases.
 

@@ -1,1 +1,3 @@
-# Void: no custom keep rules yet.
+-keep class uniffi.** { *; }
+-keep class com.sun.jna.** { *; }
+-dontwarn com.sun.jna.**

@@ -10,3 +10,7 @@
 captures/
 .externalNativeBuild/
 .cxx/
+
+/rust/void_core/target/
+/app/src/main/jniLibs/
+/app/src/main/java/uniffi/
