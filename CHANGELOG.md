@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.6
+- Simple theme tokens, typography, shapes, core icons. CI caches Cargo.
+
 ## 0.0.5
 - CI builds Rust for arm64-v8a and armeabi-v7a. Dev-branch workflow, local check script.
 

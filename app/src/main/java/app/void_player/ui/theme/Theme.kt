@@ -1,0 +1,37 @@
+package app.void_player.ui.theme
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+
+private val VoidColorScheme = darkColorScheme(
+    primary = VoidPrimary,
+    onPrimary = VoidOnPrimary,
+    background = VoidBlack,
+    onBackground = VoidOnSurface,
+    surface = VoidSurface,
+    onSurface = VoidOnSurface,
+    surfaceVariant = VoidSurfaceVariant,
+    onSurfaceVariant = VoidOnSurfaceVariant,
+    outline = VoidOutline
+)
+
+private val VoidShapes = Shapes(
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp)
+)
+
+@Composable
+fun VoidTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = VoidColorScheme,
+        typography = VoidTypography,
+        shapes = VoidShapes,
+        content = content
+    )
+}
