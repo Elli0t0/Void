@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+- Waveform seekbar: Rust peaks from decoded audio, cached per song, tap to seek.
+
 ## 0.2.1
 - Artwork everywhere, blurred full-player background, drag to open/close player.
 - Glass dialogs. Settings: glass intensity Off/Light/Full, dynamic color.

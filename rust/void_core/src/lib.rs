@@ -91,3 +91,32 @@ mod tests {
         assert!(search("  ".to_string(), items).is_empty());
     }
 }
+
+/// Reduce PCM samples (interleaved, -1..1) to `buckets` peak amplitudes.
+#[uniffi::export]
+pub fn waveform_peaks(samples: Vec<f32>, buckets: u32) -> Vec<f32> {
+    if buckets == 0 || samples.is_empty() {
+        return vec![0.0; buckets as usize];
+    }
+    let per = (samples.len() as f64 / buckets as f64).ceil() as usize;
+    (0..buckets as usize)
+        .map(|i| {
+            samples[i * per..((i + 1) * per).min(samples.len())]
+                .iter()
+                .fold(0.0f32, |peak, s| peak.max(s.abs()))
+                .clamp(0.0, 1.0)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod waveform_tests {
+    use super::*;
+
+    #[test]
+    fn peaks_reduce() {
+        let peaks = waveform_peaks(vec![0.1, -0.9, 0.2, 0.3], 2);
+        assert_eq!(peaks, vec![0.9, 0.3]);
+        assert_eq!(waveform_peaks(vec![], 3), vec![0.0, 0.0, 0.0]);
+    }
+}

@@ -49,7 +49,16 @@ import androidx.media3.common.Player
 import app.void_player.playback.PlayerController
 import app.void_player.ui.glass.GlassSurface
 import com.kyant.backdrop.backdrops.LayerBackdrop
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalContext
+import app.void_player.data.Waveform
 
 @Composable
 fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
@@ -177,10 +186,12 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 maxLines = 1
             )
             Spacer(modifier = Modifier.height(24.dp))
-            Slider(
-                value = positionMs.toFloat(),
-                onValueChange = { PlayerController.seekTo(it.toLong()) },
-                valueRange = 0f..durationMs.toFloat()
+            WaveformSeekbar(
+                song = song,
+                progress = positionMs.toFloat() / durationMs.toFloat(),
+                onSeek = { fraction ->
+                    PlayerController.seekTo((fraction * durationMs).toLong())
+                }
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -338,5 +349,46 @@ private fun QueueList(onClose: () -> Unit) {
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.clickable { onClose() }
         )
+    }
+}
+
+
+@Composable
+private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit) {
+    val context = LocalContext.current
+    var peaks by remember(song.id) {
+        androidx.compose.runtime.mutableStateOf<List<Float>>(emptyList())
+    }
+    LaunchedEffect(song.id) {
+        peaks = withContext(Dispatchers.IO) {
+            runCatching { Waveform.compute(context, song) }.getOrDefault(emptyList())
+        }
+    }
+    val played = MaterialTheme.colorScheme.primary
+    val rest = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .pointerInput(song.id) {
+                detectTapGestures { offset ->
+                    onSeek((offset.x / size.width).coerceIn(0f, 1f))
+                }
+            }
+    ) {
+        val bars = if (peaks.isEmpty()) List(64) { 0.15f } else peaks
+        val barWidth = size.width / bars.size
+        bars.forEachIndexed { index, peak ->
+            val height = (peak.coerceIn(0.05f, 1f)) * size.height
+            drawRoundRect(
+                color = if (index.toFloat() / bars.size <= progress) played else rest,
+                topLeft = Offset(
+                    index * barWidth + barWidth * 0.2f,
+                    (size.height - height) / 2f
+                ),
+                size = Size(barWidth * 0.6f, height),
+                cornerRadius = CornerRadius(barWidth * 0.3f, barWidth * 0.3f)
+            )
+        }
     }
 }
