@@ -4,7 +4,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import android.os.Build
+import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import app.void_player.ui.glass.GlassSettings
 import androidx.compose.ui.unit.dp
 
 private val VoidColorScheme = darkColorScheme(
@@ -28,8 +33,17 @@ private val VoidShapes = Shapes(
 
 @Composable
 fun VoidTheme(content: @Composable () -> Unit) {
+    val dynamic = GlassSettings.dynamicColor.collectAsState().value
+    val scheme = if (dynamic && Build.VERSION.SDK_INT >= 31) {
+        dynamicDarkColorScheme(LocalContext.current).copy(
+            background = VoidBlack,
+            surface = VoidSurface
+        )
+    } else {
+        VoidColorScheme
+    }
     MaterialTheme(
-        colorScheme = VoidColorScheme,
+        colorScheme = scheme,
         typography = VoidTypography,
         shapes = VoidShapes,
         content = content

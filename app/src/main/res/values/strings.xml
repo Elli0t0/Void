@@ -58,4 +58,9 @@
     <string name="repeat_off">Repeat off</string>
     <string name="repeat_all">Repeat all</string>
     <string name="repeat_one">Repeat one</string>
+    <string name="glass_intensity">Glass intensity</string>
+    <string name="glass_off">Off</string>
+    <string name="glass_light">Light</string>
+    <string name="glass_full">Full</string>
+    <string name="dynamic_color">Dynamic color</string>
 </resources>

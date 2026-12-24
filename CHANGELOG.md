@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+- Artwork everywhere, blurred full-player background, drag to open/close player.
+- Glass dialogs. Settings: glass intensity Off/Light/Full, dynamic color.
+
 ## 0.2.0
 - Liquid glass: floating glass mini player and glass pill navigation.
 

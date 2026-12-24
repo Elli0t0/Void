@@ -56,7 +56,10 @@ fun AppRoot() {
     val currentSong by PlayerController.currentSong.collectAsState()
     val context = LocalContext.current
     val backdrop = rememberLayerBackdrop()
-    LaunchedEffect(Unit) { PlayerController.ensureConnected(context) }
+    LaunchedEffect(Unit) {
+        app.void_player.ui.glass.GlassSettings.load(context)
+        PlayerController.ensureConnected(context)
+    }
     if (showFullPlayer) {
         currentSong?.let { song ->
             FullPlayer(song = song, onClose = { showFullPlayer = false })
@@ -141,7 +144,7 @@ fun AppRoot() {
                 }
                 Tab.Library -> LibraryScreen()
                 Tab.Search -> SearchScreen()
-                Tab.Settings -> Placeholder(R.string.settings_empty)
+                Tab.Settings -> SettingsScreen()
             }
         }
     }

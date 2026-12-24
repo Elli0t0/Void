@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
@@ -33,14 +34,15 @@ fun GlassSurface(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    if (Build.VERSION.SDK_INT >= 33) {
+    val intensity = GlassSettings.intensity.collectAsState().value
+    if (Build.VERSION.SDK_INT >= 33 && intensity != GlassIntensity.Off) {
         Box(
             modifier = modifier.drawBackdrop(
                 backdrop = backdrop,
                 shape = { shape },
                 effects = {
                     vibrancy()
-                    blur(12.dp.toPx())
+                    blur(if (intensity == GlassIntensity.Light) 6.dp.toPx() else 12.dp.toPx())
                     lens(
                         16.dp.toPx(),
                         min(32.dp.toPx(), size.minDimension),
@@ -103,5 +105,36 @@ fun GlassDialog(
         ) {
             content()
         }
+    }
+}
+
+enum class GlassIntensity { Off, Light, Full }
+
+object GlassSettings {
+    private val _intensity =
+        kotlinx.coroutines.flow.MutableStateFlow(GlassIntensity.Full)
+    val intensity: kotlinx.coroutines.flow.StateFlow<GlassIntensity> = _intensity
+
+    private val _dynamicColor = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val dynamicColor: kotlinx.coroutines.flow.StateFlow<Boolean> = _dynamicColor
+
+    fun load(context: android.content.Context) {
+        val prefs = context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
+        _intensity.value = GlassIntensity.entries.getOrElse(
+            prefs.getInt("glass", GlassIntensity.Full.ordinal)
+        ) { GlassIntensity.Full }
+        _dynamicColor.value = prefs.getBoolean("dynamic_color", false)
+    }
+
+    fun setIntensity(context: android.content.Context, value: GlassIntensity) {
+        _intensity.value = value
+        context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
+            .edit().putInt("glass", value.ordinal).apply()
+    }
+
+    fun setDynamicColor(context: android.content.Context, value: Boolean) {
+        _dynamicColor.value = value
+        context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean("dynamic_color", value).apply()
     }
 }

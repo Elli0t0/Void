@@ -1,0 +1,78 @@
+package app.void_player.ui
+
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.void_player.R
+import app.void_player.ui.glass.GlassIntensity
+import app.void_player.ui.glass.GlassSettings
+
+@Composable
+fun SettingsScreen() {
+    val context = LocalContext.current
+    val intensity by GlassSettings.intensity.collectAsState()
+    val dynamicColor by GlassSettings.dynamicColor.collectAsState()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp)
+    ) {
+        Text(
+            stringResource(R.string.tab_settings),
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            stringResource(R.string.glass_intensity),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Row(modifier = Modifier.padding(top = 8.dp)) {
+            listOf(
+                GlassIntensity.Off to R.string.glass_off,
+                GlassIntensity.Light to R.string.glass_light,
+                GlassIntensity.Full to R.string.glass_full
+            ).forEach { (value, label) ->
+                Text(
+                    text = stringResource(label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (intensity == value) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .clickable { GlassSettings.setIntensity(context, value) }
+                        .padding(end = 24.dp, top = 8.dp, bottom = 8.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.dynamic_color),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+            Switch(
+                checked = dynamicColor,
+                onCheckedChange = { GlassSettings.setDynamicColor(context, it) }
+            )
+        }
+    }
+}
