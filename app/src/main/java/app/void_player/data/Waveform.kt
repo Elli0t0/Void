@@ -23,7 +23,7 @@ object Waveform {
     fun compute(context: Context, song: Song): List<Float> {
         cached(context, song.id)?.let { return it }
         val samples = decode(context, song)
-        val peaks = waveformPeaks(samples, BUCKETS.toUInt())
+        val peaks = waveformPeaks(samples, 64u)
         runCatching {
             File(context.cacheDir, "waveform-${song.id}.txt")
                 .writeText(peaks.joinToString(","))
