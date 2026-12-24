@@ -31,4 +31,6 @@
     <string name="song_count">%1$d songs</string>
     <string name="back">Back</string>
     <string name="play_all">Play all</string>
+    <string name="section_folders">Folders</string>
+    <string name="section_genres">Genres</string>
 </resources>

@@ -161,3 +161,43 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
         }
     }
 }
+
+@Composable
+fun FolderList(songs: List<Song>) {
+    GroupList(songs.groupBy { it.folder.ifEmpty { "/" } })
+}
+
+@Composable
+fun GenreList(songs: List<Song>) {
+    GroupList(songs.groupBy { it.genre.ifEmpty { "Unknown" } })
+}
+
+@Composable
+private fun GroupList(groups: Map<String, List<Song>>) {
+    var opened by remember { mutableStateOf<String?>(null) }
+    val entries = remember(groups) {
+        groups.entries.sortedBy { it.key.lowercase() }
+    }
+    val openedSongs = opened?.let { name -> entries.firstOrNull { it.key == name }?.value }
+    if (openedSongs != null) {
+        GroupSongs(title = opened.orEmpty(), songs = openedSongs, onBack = { opened = null })
+        return
+    }
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(entries, key = { it.key }) { (name, groupSongs) ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { opened = name }
+                    .padding(vertical = 12.dp)
+            ) {
+                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(
+                    text = stringResource(R.string.song_count, groupSongs.size),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}

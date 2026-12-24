@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -120,11 +122,13 @@ private fun SongList() {
         }
         else -> Column(modifier = Modifier.fillMaxSize()) {
             var section by remember { mutableStateOf(0) }
-            Row {
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 listOf(
                     R.string.section_songs,
                     R.string.section_albums,
-                    R.string.section_artists
+                    R.string.section_artists,
+                    R.string.section_folders,
+                    R.string.section_genres
                 ).forEachIndexed { index, label ->
                     FilterChip(
                         selected = section == index,
@@ -138,6 +142,8 @@ private fun SongList() {
             when (section) {
                 1 -> AlbumList(list)
                 2 -> ArtistList(list)
+                3 -> FolderList(list)
+                4 -> GenreList(list)
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(list.withIndex().toList(), key = { it.value.id }) { (index, song) ->
                         SongRow(song, list, index)

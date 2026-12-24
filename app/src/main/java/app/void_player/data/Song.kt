@@ -10,5 +10,7 @@ data class Song(
     val durationMs: Long,
     val dateModified: Long = 0,
     val albumId: Long = 0,
+    val genre: String = "",
+    val folder: String = "",
     val uri: Uri
 )

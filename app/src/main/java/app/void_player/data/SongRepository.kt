@@ -36,7 +36,7 @@ class SongRepository(context: Context) {
         val cached = dao.idAndModified().associateBy { it.id }
         val changed = scanned.filter {
             val row = cached[it.id]
-            row == null || row.dateModified != it.dateModified || row.albumId == 0L
+            row == null || row.dateModified != it.dateModified || row.albumId == 0L || row.folder.isEmpty()
         }
         if (changed.isNotEmpty()) {
             dao.upsertAll(changed.map { song ->
@@ -47,7 +47,9 @@ class SongRepository(context: Context) {
                     album = song.album,
                     durationMs = song.durationMs,
                     dateModified = song.dateModified,
-                    albumId = song.albumId
+                    albumId = song.albumId,
+                    genre = song.genre,
+                    folder = song.folder
                 )
             })
         }

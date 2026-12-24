@@ -2,6 +2,7 @@ package app.void_player.data
 
 import android.content.ContentUris
 import android.content.Context
+import android.os.Build
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -10,7 +11,7 @@ object MediaStoreScanner {
 
     suspend fun scan(context: Context): List<Song> = withContext(Dispatchers.IO) {
         val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        val projection = arrayOf(
+        val projection = mutableListOf(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
@@ -19,32 +20,51 @@ object MediaStoreScanner {
             MediaStore.Audio.Media.DATE_MODIFIED,
             MediaStore.Audio.Media.ALBUM_ID
         )
+        if (Build.VERSION.SDK_INT >= 29) {
+            projection += MediaStore.Audio.Media.RELATIVE_PATH
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            projection += MediaStore.Audio.Media.GENRE
+        }
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val sortOrder = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
         val songs = mutableListOf<Song>()
-        context.contentResolver.query(collection, projection, selection, null, sortOrder)
-            ?.use { cursor ->
-                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-                val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-                val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-                val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-                val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
-                val modifiedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
-                val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-                while (cursor.moveToNext()) {
-                    val id = cursor.getLong(idCol)
-                    songs += Song(
-                        id = id,
-                        title = cursor.getString(titleCol) ?: "",
-                        artist = cursor.getString(artistCol) ?: "",
-                        album = cursor.getString(albumCol) ?: "",
-                        durationMs = cursor.getLong(durationCol),
-                        dateModified = cursor.getLong(modifiedCol),
-                        albumId = cursor.getLong(albumIdCol),
-                        uri = ContentUris.withAppendedId(collection, id)
-                    )
-                }
+        context.contentResolver.query(
+            collection, projection.toTypedArray(), selection, null, sortOrder
+        )?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+            val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+            val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+            val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+            val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+            val modifiedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
+            val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+            val pathCol = cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
+            val genreCol = if (Build.VERSION.SDK_INT >= 30) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.GENRE)
+            } else {
+                -1
             }
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idCol)
+                songs += Song(
+                    id = id,
+                    title = cursor.getString(titleCol) ?: "",
+                    artist = cursor.getString(artistCol) ?: "",
+                    album = cursor.getString(albumCol) ?: "",
+                    durationMs = cursor.getLong(durationCol),
+                    dateModified = cursor.getLong(modifiedCol),
+                    albumId = cursor.getLong(albumIdCol),
+                    genre = if (genreCol >= 0) cursor.getString(genreCol) ?: "" else "",
+                    folder = if (pathCol >= 0) {
+                        (cursor.getString(pathCol) ?: "").trimEnd('/')
+                    } else {
+                        ""
+                    },
+                    uri = ContentUris.withAppendedId(collection, id)
+                )
+            }
+        }
         songs
     }
 }
