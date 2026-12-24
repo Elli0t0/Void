@@ -36,16 +36,19 @@ import app.void_player.R
 import app.void_player.data.Song
 import androidx.media3.common.Player
 import app.void_player.playback.PlayerController
+import app.void_player.ui.glass.GlassSurface
+import com.kyant.backdrop.backdrops.LayerBackdrop
 import kotlinx.coroutines.delay
 
 @Composable
-fun MiniPlayer(song: Song, onOpen: () -> Unit) {
+fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
-    Surface(
+    GlassSurface(
+        backdrop = backdrop,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onOpen() },
-        color = MaterialTheme.colorScheme.surfaceVariant
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .clickable { onOpen() }
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

@@ -31,6 +31,8 @@ import app.void_player.R
 import app.void_player.playback.PlayerController
 import app.void_player.ui.player.FullPlayer
 import app.void_player.ui.player.MiniPlayer
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import uniffi.void_core.coreVersion
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
@@ -46,6 +48,7 @@ fun AppRoot() {
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val context = LocalContext.current
+    val backdrop = rememberLayerBackdrop()
     LaunchedEffect(Unit) { PlayerController.ensureConnected(context) }
     if (showFullPlayer) {
         currentSong?.let { song ->
@@ -57,7 +60,7 @@ fun AppRoot() {
         bottomBar = {
             Column {
                 currentSong?.let { song ->
-                    MiniPlayer(song = song, onOpen = { showFullPlayer = true })
+                    MiniPlayer(song = song, backdrop = backdrop, onOpen = { showFullPlayer = true })
                 }
                 NavigationBar {
                 Tab.entries.forEach { tab ->
@@ -75,6 +78,7 @@ fun AppRoot() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .layerBackdrop(backdrop)
                 .padding(padding),
             contentAlignment = Alignment.Center
         ) {

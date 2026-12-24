@@ -1,0 +1,75 @@
+package app.void_player.ui.glass
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
+import kotlin.math.min
+
+/**
+ * Liquid glass surface: backdrop blur + edge refraction + vibrancy,
+ * gradient highlight rim. API 33+ for the lens; below that a plain
+ * tinted surface with the same rim.
+ */
+@Composable
+fun GlassSurface(
+    backdrop: LayerBackdrop,
+    shape: Shape = RoundedCornerShape(28.dp),
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    if (Build.VERSION.SDK_INT >= 33) {
+        Box(
+            modifier = modifier.drawBackdrop(
+                backdrop = backdrop,
+                shape = { shape },
+                effects = {
+                    vibrancy()
+                    blur(12.dp.toPx())
+                    lens(
+                        16.dp.toPx(),
+                        min(32.dp.toPx(), size.minDimension),
+                        chromaticAberration = false
+                    )
+                },
+                onDrawSurface = {
+                    drawRect(Color.Black.copy(alpha = 0.25f))
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.35f),
+                                Color.White.copy(alpha = 0.05f)
+                            )
+                        ),
+                        cornerRadius = CornerRadius(28.dp.toPx(), 28.dp.toPx()),
+                        style = Stroke(1.dp.toPx())
+                    )
+                }
+            )
+        ) {
+            content()
+        }
+    } else {
+        Box(
+            modifier = modifier.background(
+                Color(0xFF1A1A1A).copy(alpha = 0.92f),
+                shape
+            )
+        ) {
+            content()
+        }
+    }
+}
