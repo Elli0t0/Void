@@ -52,8 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.void_player.R
 import app.void_player.data.Song
-import app.void_player.ui.glass.GlassDialogRepository
-import app.void_player.data.Song
+import app.void_player.data.SongRepository
 import app.void_player.ui.glass.GlassDialog
 import app.void_player.playback.PlayerController
 import kotlinx.coroutines.launch
