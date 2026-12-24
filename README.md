@@ -2,4 +2,4 @@
 
 Local-first Android music player. English only, LTR.
 
-Version 0.0.1: empty Compose app, dark theme.
+Version 0.0.2: GitHub Actions builds a debug APK.
