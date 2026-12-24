@@ -155,11 +155,7 @@ private fun SongList() {
                 4 -> GenreList(list)
                 5 -> PlaylistList(list, repository)
                 6 -> FavoriteList(list, repository)
-                else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    items(list.withIndex().toList(), key = { it.value.id }) { (index, song) ->
-                        SongRow(song, list, index, repository)
-                    }
-                }
+                else -> SongsSection(list, repository)
             }
         }
     }
@@ -167,7 +163,7 @@ private fun SongList() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository) {
+fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository) {
     val context = LocalContext.current
     val currentId by PlayerController.currentSongId.collectAsState()
     val isPlaying by PlayerController.isPlaying.collectAsState()
