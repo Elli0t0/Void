@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.9
+- Selection Play/Favorite pills.
+
 ## 0.6.8
 - Playback speed chips in Settings.
 
