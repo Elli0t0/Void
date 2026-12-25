@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.4
+- Home screen widget with current song.
+
 ## 0.5.3
 - Backup export/import (favorites, playlists, settings).
 
