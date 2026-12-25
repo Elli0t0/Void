@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.7
+- Tag editor and AutoEQ import.
+
 ## 0.5.6
 - ReplayGain and crossfade.
 
