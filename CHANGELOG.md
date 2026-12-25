@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.8
+- Fix release: history counting, ReplayGain on track change, widget updates, back handling, status insets, library refresh at start, Fade naming.
+
 ## 0.5.7
 - Tag editor and AutoEQ import.
 

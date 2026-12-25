@@ -1,5 +1,6 @@
 package app.void_player.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,7 +62,9 @@ fun AppRoot() {
     LaunchedEffect(Unit) {
         app.void_player.ui.glass.GlassSettings.load(context)
         PlayerController.ensureConnected(context)
+        app.void_player.data.SongRepository(context).refresh(context)
     }
+    BackHandler(enabled = showFullPlayer) { showFullPlayer = false }
     if (showFullPlayer) {
         currentSong?.let { song ->
             FullPlayer(song = song, onClose = { showFullPlayer = false })
@@ -68,6 +72,7 @@ fun AppRoot() {
         }
     }
     Scaffold(
+        modifier = Modifier.statusBarsPadding(),
         bottomBar = {
             Column {
                 currentSong?.let { song ->

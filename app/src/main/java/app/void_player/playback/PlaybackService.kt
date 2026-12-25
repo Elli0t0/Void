@@ -18,6 +18,7 @@ import app.void_player.data.db.HistoryEntity
 import app.void_player.data.db.VoidDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @UnstableApi
@@ -57,6 +58,87 @@ class PlaybackService : MediaSessionService() {
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        var countedSongId: Long? = null
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(
+                mediaItem: MediaItem?,
+                reason: Int
+            ) {
+                val songId = mediaItem?.mediaId?.toLongOrNull() ?: return
+                countedSongId = null
+                // Widget update on track change.
+                val widgetIntent = Intent(
+                    android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                ).setClass(
+                    this@PlaybackService,
+                    app.void_player.widget.VoidWidget::class.java
+                )
+                val widgetManager =
+                    android.appwidget.AppWidgetManager.getInstance(
+                        this@PlaybackService
+                    )
+                val widgetIds = widgetManager.getAppWidgetIds(
+                    android.content.ComponentName(
+                        this@PlaybackService,
+                        app.void_player.widget.VoidWidget::class.java
+                    )
+                )
+                widgetIntent.putExtra(
+                    android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS,
+                    widgetIds
+                )
+                sendBroadcast(widgetIntent)
+                CoroutineScope(Dispatchers.IO).launch {
+                    // ReplayGain on every track change.
+                    EqState.replayGainDb = if (
+                        prefs.getBoolean("replaygain", false)
+                    ) {
+                        try {
+                            val uri = android.net.Uri.parse(
+                                "content://media/external/audio/media/$songId"
+                            )
+                            val bytes = contentResolver.openInputStream(uri)
+                                ?.use { it.readNBytes(262144) }
+                                ?: ByteArray(0)
+                            uniffi.void_core.replaygainDb(bytes)
+                        } catch (e: Exception) {
+                            0f
+                        }
+                    } else {
+                        0f
+                    }
+                    // Count a play after 30s or 50% of the track.
+                    while (true) {
+                        delay(1000)
+                        if (player.currentMediaItem?.mediaId
+                                ?.toLongOrNull() != songId
+                        ) {
+                            break
+                        }
+                        val duration = player.duration
+                        val position = player.currentPosition
+                        val threshold = if (duration > 0) {
+                            minOf(30_000L, duration / 2)
+                        } else {
+                            30_000L
+                        }
+                        if (position >= threshold &&
+                            countedSongId != songId
+                        ) {
+                            countedSongId = songId
+                            VoidDatabase.get(this@PlaybackService)
+                                .historyDao().insert(
+                                    HistoryEntity(
+                                        songId = songId,
+                                        playedAt = System.currentTimeMillis()
+                                    )
+                                )
+                            break
+                        }
+                    }
+                }
+            }
+        })
         session = MediaSession.Builder(this, player).build()
     }
 

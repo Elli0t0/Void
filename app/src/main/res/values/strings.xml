@@ -85,7 +85,7 @@
     <string name="import_backup">Import</string>
     <string name="pitch">Pitch</string>
     <string name="replaygain">ReplayGain</string>
-    <string name="crossfade">Crossfade</string>
+    <string name="crossfade">Fade</string>
     <string name="edit_tags">Edit tags</string>
     <string name="title">Title</string>
     <string name="artist">Artist</string>

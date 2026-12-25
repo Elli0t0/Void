@@ -1,5 +1,7 @@
 package app.void_player.ui.player
 
+import androidx.activity.compose.BackHandler
+
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,6 +26,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -135,6 +138,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .pointerInput(Unit) {
                 var total = 0f
                 detectVerticalDragGestures(
@@ -210,6 +214,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(16.dp))
             var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
+            BackHandler(enabled = showQueue) { showQueue = false }
             if (showQueue) {
                 QueueList(onClose = { showQueue = false })
                 return@Surface
@@ -294,6 +299,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.clickable { showLyrics = !showLyrics }
             )
+            BackHandler(enabled = showLyrics) { showLyrics = false }
             if (showLyrics) {
                 LyricsView(song = song, positionMs = positionMs)
             }
