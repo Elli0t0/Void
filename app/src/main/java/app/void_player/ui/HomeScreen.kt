@@ -46,7 +46,7 @@ fun HomeScreen() {
         recentIds.mapNotNull { byId[it] }.take(10).ifEmpty { queue.take(10) }
     }
     val recentlyAdded = remember(songs) {
-        songs.sortedByDescending { it.dateModified }.take(10)
+        songs.sortedByDescending { it.dateAdded }.take(10)
     }
     val favorites = remember(songs, favoriteIds) {
         val ids = favoriteIds.toSet()

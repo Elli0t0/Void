@@ -12,6 +12,8 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import app.void_player.data.Song
+import app.void_player.data.db.VoidDatabase
+import app.void_player.data.toSong
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
@@ -326,17 +328,8 @@ object PlayerController {
     private fun persist() {
         val context = appContext ?: return
         val index = controller?.currentMediaItemIndex ?: 0
-        val lines = _queue.value.joinToString("\n") { song ->
-            listOf(
-                song.id.toString(),
-                song.title.replace("|", " "),
-                song.artist.replace("|", " "),
-                song.album.replace("|", " "),
-                song.durationMs.toString()
-            ).joinToString("|")
-        }
         context.getSharedPreferences("queue", Context.MODE_PRIVATE).edit()
-            .putString("songs", lines)
+            .putString("ids", _queue.value.joinToString(",") { it.id.toString() })
             .putInt("index", index)
             .apply()
     }
@@ -344,30 +337,28 @@ object PlayerController {
     private fun restore(mediaController: MediaController) {
         val context = appContext ?: return
         val prefs = context.getSharedPreferences("queue", Context.MODE_PRIVATE)
-        val lines = prefs.getString("songs", null)?.lines()?.filter { it.isNotBlank() }
+        val ids = prefs.getString("ids", null)
+            ?.split(",")?.mapNotNull { it.toLongOrNull() }
             ?: return
-        val songs = lines.mapNotNull { line ->
-            val parts = line.split("|")
-            if (parts.size < 5) return@mapNotNull null
-            val id = parts[0].toLongOrNull() ?: return@mapNotNull null
-            Song(
-                id = id,
-                title = parts[1],
-                artist = parts[2],
-                album = parts[3],
-                durationMs = parts[4].toLongOrNull() ?: 0L,
-                uri = ContentUris.withAppendedId(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
-                )
+        if (ids.isEmpty()) return
+        scope.launch {
+            val rows = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO
+            ) {
+                VoidDatabase.get(context).songDao().byIds(ids)
+            }
+            val byId = rows.associateBy { it.id }
+            val songs = ids.mapNotNull { byId[it]?.toSong() }
+            if (songs.isEmpty()) return@launch
+            val index = prefs.getInt("index", 0).coerceIn(0, songs.lastIndex)
+            _queue.value = songs
+            _currentSong.value = songs[index]
+            _currentSongId.value = songs[index].id
+            mediaController.setMediaItems(
+                songs.map { it.toMediaItem() }, index, 0L
             )
+            mediaController.prepare()
         }
-        if (songs.isEmpty()) return
-        val index = prefs.getInt("index", 0).coerceIn(0, songs.lastIndex)
-        _queue.value = songs
-        _currentSong.value = songs[index]
-        _currentSongId.value = songs[index].id
-        mediaController.setMediaItems(songs.map { it.toMediaItem() }, index, 0L)
-        mediaController.prepare()
     }
 
     private fun Song.toMediaItem(): MediaItem = MediaItem.Builder()

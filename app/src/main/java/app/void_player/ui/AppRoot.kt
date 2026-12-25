@@ -135,6 +135,7 @@ fun AppRoot() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(bottom = padding.calculateBottomPadding())
                 .background(MaterialTheme.colorScheme.background)
                 .layerBackdrop(backdrop),
             contentAlignment = Alignment.Center

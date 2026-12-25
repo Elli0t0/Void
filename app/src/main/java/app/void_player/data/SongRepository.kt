@@ -54,19 +54,7 @@ class SongRepository(context: Context) {
     }
 
     val songs: Flow<List<Song>> = dao.observeAll().map { rows ->
-        rows.map { row ->
-            Song(
-                id = row.id,
-                title = row.title,
-                artist = row.artist,
-                album = row.album,
-                durationMs = row.durationMs,
-                uri = ContentUris.withAppendedId(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    row.id
-                )
-            )
-        }
+        rows.map { it.toSong() }
     }
 
     /** Incremental scan: upsert new/changed rows, delete removed ones. */
@@ -75,7 +63,8 @@ class SongRepository(context: Context) {
         val cached = dao.idAndModified().associateBy { it.id }
         val changed = scanned.filter {
             val row = cached[it.id]
-            row == null || row.dateModified != it.dateModified || row.albumId == 0L || row.folder.isEmpty()
+            row == null || row.dateModified != it.dateModified ||
+                row.albumId == 0L || row.folder.isEmpty() || row.dateAdded == 0L
         }
         if (changed.isNotEmpty()) {
             dao.upsertAll(changed.map { song ->
@@ -88,7 +77,11 @@ class SongRepository(context: Context) {
                     dateModified = song.dateModified,
                     albumId = song.albumId,
                     genre = song.genre,
-                    folder = song.folder
+                    folder = song.folder,
+                    dateAdded = song.dateAdded,
+                    year = song.year,
+                    mimeType = song.mimeType,
+                    sizeBytes = song.sizeBytes
                 )
             })
         }
@@ -98,4 +91,22 @@ class SongRepository(context: Context) {
             dao.deleteByIds(removed)
         }
     }
-}
+
+fun SongEntity.toSong(): Song = Song(
+    id = id,
+    title = title,
+    artist = artist,
+    album = album,
+    durationMs = durationMs,
+    dateModified = dateModified,
+    albumId = albumId,
+    genre = genre,
+    folder = folder,
+    dateAdded = dateAdded,
+    year = year,
+    mimeType = mimeType,
+    sizeBytes = sizeBytes,
+    uri = ContentUris.withAppendedId(
+        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
+    )
+)

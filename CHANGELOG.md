@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.11
+- Data bugs: full song fields (dateAdded/year/mime/size), DB v6, real Recently added, correct audio quality, queue restore from Room. Settings scroll fix included.
+
 ## 0.5.10
 - Fix crash: player accessed on wrong thread in history counting.
 

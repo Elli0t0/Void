@@ -11,8 +11,11 @@ interface SongDao {
     @Query("SELECT * FROM songs ORDER BY title COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<SongEntity>>
 
-    @Query("SELECT id, dateModified, albumId, folder FROM songs")
+    @Query("SELECT id, dateModified, albumId, folder, dateAdded FROM songs")
     suspend fun idAndModified(): List<IdAndModified>
+
+    @Query("SELECT * FROM songs WHERE id IN (:ids)")
+    suspend fun byIds(ids: List<Long>): List<SongEntity>
 
     @Upsert
     suspend fun upsertAll(songs: List<SongEntity>)
@@ -31,5 +34,6 @@ data class IdAndModified(
     val id: Long,
     val dateModified: Long,
     val albumId: Long,
-    val folder: String
+    val folder: String,
+    val dateAdded: Long
 )

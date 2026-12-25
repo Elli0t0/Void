@@ -18,7 +18,11 @@ object MediaStoreScanner {
             MediaStore.Audio.Media.ALBUM,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATE_MODIFIED,
-            MediaStore.Audio.Media.ALBUM_ID
+            MediaStore.Audio.Media.ALBUM_ID,
+            MediaStore.Audio.Media.DATE_ADDED,
+            MediaStore.Audio.Media.YEAR,
+            MediaStore.Audio.Media.MIME_TYPE,
+            MediaStore.Audio.Media.SIZE
         )
         if (Build.VERSION.SDK_INT >= 29) {
             projection += MediaStore.Audio.Media.RELATIVE_PATH
@@ -39,6 +43,10 @@ object MediaStoreScanner {
             val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val modifiedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
             val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+            val addedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val yearCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
+            val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
+            val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val pathCol = cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
             val genreCol = if (Build.VERSION.SDK_INT >= 30) {
                 cursor.getColumnIndex(MediaStore.Audio.Media.GENRE)
@@ -71,6 +79,10 @@ object MediaStoreScanner {
                     albumId = cursor.getLong(albumIdCol),
                     genre = if (genreCol >= 0) cursor.getString(genreCol) ?: "" else "",
                     folder = folder,
+                    dateAdded = cursor.getLong(addedCol),
+                    year = cursor.getInt(yearCol),
+                    mimeType = cursor.getString(mimeCol) ?: "",
+                    sizeBytes = cursor.getLong(sizeCol),
                     uri = ContentUris.withAppendedId(collection, id)
                 )
             }

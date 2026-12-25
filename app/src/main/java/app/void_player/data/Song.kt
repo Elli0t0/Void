@@ -12,5 +12,9 @@ data class Song(
     val albumId: Long = 0,
     val genre: String = "",
     val folder: String = "",
+    val dateAdded: Long = 0,
+    val year: Int = 0,
+    val mimeType: String = "",
+    val sizeBytes: Long = 0,
     val uri: Uri
 )

@@ -13,5 +13,9 @@ data class SongEntity(
     val dateModified: Long,
     val albumId: Long = 0,
     val genre: String = "",
-    val folder: String = ""
+    val folder: String = "",
+    val dateAdded: Long = 0,
+    val year: Int = 0,
+    val mimeType: String = "",
+    val sizeBytes: Long = 0
 )
