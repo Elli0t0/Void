@@ -35,6 +35,12 @@ fun HomeScreen() {
         .observeRecentSongIds().collectAsState(initial = emptyList())
     val playCount by VoidDatabase.get(context).historyDao()
         .observePlayCount().collectAsState(initial = 0)
+    val topSongs by VoidDatabase.get(context).historyDao()
+        .observeTopSongs().collectAsState(initial = emptyList())
+    val mostPlayed = remember(songs, topSongs) {
+        val byId = songs.associateBy { it.id }
+        topSongs.mapNotNull { byId[it.songId] }
+    }
     val recentlyPlayed = remember(songs, recentIds, queue) {
         val byId = songs.associateBy { it.id }
         recentIds.mapNotNull { byId[it] }.take(10).ifEmpty { queue.take(10) }
@@ -67,6 +73,7 @@ fun HomeScreen() {
         }
         section(R.string.recently_added, recentlyAdded, repository, favoriteIds)
         section(R.string.recently_played, recentlyPlayed, repository, favoriteIds)
+        section(R.string.most_played, mostPlayed, repository, favoriteIds)
         section(R.string.section_favorites, favorites, repository, favoriteIds)
     }
 }
