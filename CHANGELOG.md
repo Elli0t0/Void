@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.3
+- Backup export/import (favorites, playlists, settings).
+
 ## 0.5.2
 - Smart playlists: most played, recently added, favorites.
 

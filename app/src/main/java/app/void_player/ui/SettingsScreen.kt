@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Slider
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.void_player.R
+import kotlinx.coroutines.launch
 import app.void_player.ui.glass.GlassIntensity
+import app.void_player.data.Backup
 import app.void_player.playback.EqState
 import app.void_player.playback.PlayerController
 import app.void_player.ui.glass.GlassSettings
@@ -194,6 +199,45 @@ fun SettingsScreen() {
                         .clickable { PlayerController.setSleepTimer(minutes) }
                         .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
                 )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            stringResource(R.string.backup),
+            style = MaterialTheme.typography.titleMedium
+        )
+        val backupScope = androidx.compose.runtime.rememberCoroutineScope()
+        val exportLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json")
+        ) { uri ->
+            if (uri != null) {
+                backupScope.launch {
+                    val text = Backup.export(context)
+                    context.contentResolver.openOutputStream(uri)?.use {
+                        it.write(text.toByteArray())
+                    }
+                }
+            }
+        }
+        val importLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                backupScope.launch {
+                    val text = context.contentResolver.openInputStream(uri)
+                        ?.bufferedReader()?.readText() ?: return@launch
+                    Backup.import(context, text)
+                }
+            }
+        }
+        Row {
+            TextButton(onClick = { exportLauncher.launch("void-backup.json") }) {
+                Text(stringResource(R.string.export_backup))
+            }
+            TextButton(
+                onClick = { importLauncher.launch(arrayOf("application/json")) }
+            ) {
+                Text(stringResource(R.string.import_backup))
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
