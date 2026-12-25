@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.6
+- Bottom nav rounded icons, accent selected tab.
+
 ## 0.6.5
 - Date added sort + reverse toggle; lyrics Import/offset chips, accent current line.
 
