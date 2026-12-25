@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.3
+- Playlist 2x2 collage header + Shuffle/Play; mini player prev/filled play/progress bar; albums 2-column grid.
+
 ## 0.6.2
 - Home stat cards + Shuffle/Play + artwork carousels; search inside Library (no Search tab); full player redesign (top bar, heart, quality badge, remaining time, pill controls, icon row); waveform drag-scrub + instant cache; queue count/artwork/icon buttons; Settings glass chips; notification close button.
 
