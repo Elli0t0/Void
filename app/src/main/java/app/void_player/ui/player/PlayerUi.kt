@@ -96,6 +96,13 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
+    var positionMs by remember(song.id) { mutableLongStateOf(0L) }
+    LaunchedEffect(song.id, isPlaying) {
+        while (true) {
+            positionMs = PlayerController.positionMs()
+            delay(1000)
+        }
+    }
     GlassSurface(
         backdrop = backdrop,
         modifier = Modifier
@@ -125,23 +132,56 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
                     maxLines = 1
                 )
             }
-            IconButton(onClick = { PlayerController.togglePlayPause() }) {
+            IconButton(onClick = { PlayerController.previous() }) {
                 Icon(
-                    painter = painterResource(
-                        if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
-                    ),
-                    contentDescription = stringResource(
-                        if (isPlaying) R.string.pause else R.string.play
-                    )
+                    Icons.Rounded.SkipPrevious,
+                    contentDescription = "Previous"
+                )
+            }
+            FilledIconButton(
+                onClick = { PlayerController.togglePlayPause() }
+            ) {
+                Icon(
+                    if (isPlaying) {
+                        Icons.Rounded.Pause
+                    } else {
+                        Icons.Rounded.PlayArrow
+                    },
+                    contentDescription = null
                 )
             }
             IconButton(onClick = { PlayerController.next() }) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_next),
-                    contentDescription = stringResource(R.string.next)
+                    Icons.Rounded.SkipNext,
+                    contentDescription = "Next"
                 )
             }
         }
+        val fraction = if (song.durationMs > 0) {
+            (positionMs.toFloat() / song.durationMs.toFloat())
+                .coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                        .copy(alpha = 0.3f)
+                )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .height(3.dp)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
     }
 }
 
