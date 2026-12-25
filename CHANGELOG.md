@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.3
+- EQ presets and audio info in full player.
+
 ## 0.4.2
 - 10-band EQ in Rust through a Media3 AudioProcessor, sliders in Settings.
 

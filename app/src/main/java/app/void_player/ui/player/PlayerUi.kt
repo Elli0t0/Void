@@ -62,6 +62,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import app.void_player.data.AudioInfo
 import app.void_player.data.Lyrics
 import app.void_player.ui.Artwork
 import app.void_player.data.Waveform
@@ -176,6 +177,22 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
             )
+            val infoContext = LocalContext.current
+            var audioInfo by remember(song.id) {
+                androidx.compose.runtime.mutableStateOf("")
+            }
+            LaunchedEffect(song.id) {
+                audioInfo = withContext(Dispatchers.IO) {
+                    AudioInfo.describe(infoContext, song)
+                }
+            }
+            if (audioInfo.isNotEmpty()) {
+                Text(
+                    text = audioInfo,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(modifier = Modifier.height(24.dp))
             WaveformSeekbar(
                 song = song,
