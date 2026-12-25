@@ -1,6 +1,21 @@
 package app.void_player.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed as rowItems
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +45,6 @@ fun HomeScreen() {
     val repository = remember { SongRepository(context) }
     val songs by repository.songs.collectAsState(initial = emptyList())
     val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
-    val queue by PlayerController.queue.collectAsState()
     val recentIds by VoidDatabase.get(context).historyDao()
         .observeRecentSongIds().collectAsState(initial = emptyList())
     val playCount by VoidDatabase.get(context).historyDao()
@@ -41,9 +55,9 @@ fun HomeScreen() {
         val byId = songs.associateBy { it.id }
         topSongs.mapNotNull { byId[it.songId] }
     }
-    val recentlyPlayed = remember(songs, recentIds, queue) {
+    val recentlyPlayed = remember(songs, recentIds) {
         val byId = songs.associateBy { it.id }
-        recentIds.mapNotNull { byId[it] }.take(10).ifEmpty { queue.take(10) }
+        recentIds.mapNotNull { byId[it] }.take(10)
     }
     val recentlyAdded = remember(songs) {
         songs.sortedByDescending { it.dateAdded }.take(10)
@@ -64,39 +78,119 @@ fun HomeScreen() {
             )
         }
         item {
-            Text(
-                text = stringResource(R.string.total_plays, playCount),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatCard(songs.size.toString(), "Songs", Modifier.weight(1f))
+                StatCard(playCount.toString(), "Plays", Modifier.weight(1f))
+                StatCard(
+                    favorites.size.toString(),
+                    "Favorites",
+                    Modifier.weight(1f)
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PillButton(
+                    "Shuffle",
+                    Icons.Rounded.Shuffle,
+                    Modifier.weight(1f)
+                ) {
+                    if (songs.isNotEmpty()) {
+                        PlayerController.playQueue(
+                            context, songs.shuffled(), 0
+                        )
+                    }
+                }
+                PillButton(
+                    "Play",
+                    Icons.Rounded.PlayArrow,
+                    Modifier.weight(1f),
+                    filled = true
+                ) {
+                    if (songs.isNotEmpty()) {
+                        PlayerController.playQueue(context, songs, 0)
+                    }
+                }
+            }
         }
-        section(R.string.recently_added, recentlyAdded, repository, favoriteIds)
-        section(R.string.recently_played, recentlyPlayed, repository, favoriteIds)
-        section(R.string.most_played, mostPlayed, repository, favoriteIds)
-        section(R.string.section_favorites, favorites, repository, favoriteIds)
+        section(R.string.recently_added, recentlyAdded, context)
+        section(R.string.recently_played, recentlyPlayed, context)
+        section(R.string.most_played, mostPlayed, context)
+        section(R.string.section_favorites, favorites, context)
+    }
+}
+
+@Composable
+private fun StatCard(value: String, label: String, modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(16.dp)
+    ) {
+        Text(value, style = MaterialTheme.typography.headlineSmall)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.section(
     titleRes: Int,
     songs: List<Song>,
-    repository: SongRepository,
-    favoriteIds: List<Long>
+    context: android.content.Context
 ) {
     if (songs.isEmpty()) return
     item {
-        Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-            Spacer(modifier = Modifier.height(16.dp))
+        Column {
+            Spacer(modifier = Modifier.height(20.dp))
             Text(
                 text = stringResource(titleRes),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 24.dp)
             )
-        }
-    }
-    itemsIndexed(songs, key = { _, song -> "$titleRes-${song.id}" }) { index, song ->
-        Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-            SongRow(song, songs, index, repository, song.id in favoriteIds)
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                rowItems(songs, key = { _, song -> song.id }) { index, song ->
+                    Column(
+                        modifier = Modifier
+                            .width(140.dp)
+                            .clickable {
+                                PlayerController.playQueue(
+                                    context,
+                                    songs, index
+                                )
+                            }
+                    ) {
+                        Artwork(song = song, size = 140.dp)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            song.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            song.artist,
+                            style = MaterialTheme.typography.bodySmall,
+                            color =
+                                MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
         }
     }
 }

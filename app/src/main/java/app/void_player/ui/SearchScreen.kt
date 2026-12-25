@@ -10,6 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +45,17 @@ fun SearchScreen() {
     val repository = remember { SongRepository(context) }
     val songs by repository.songs.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
+    val prefs = remember {
+        context.getSharedPreferences("search", android.content.Context.MODE_PRIVATE)
+    }
+    var recents by remember {
+        mutableStateOf(
+            prefs.getString("recents", "")?.split("\n")
+                ?.filter { it.isNotBlank() } ?: emptyList()
+        )
+    }
+    val favoriteIds by repository.favoriteIds
+        .collectAsState(initial = emptyList())
     var results by remember { mutableStateOf<List<Song>>(emptyList()) }
 
     LaunchedEffect(query, songs) {
@@ -51,7 +68,18 @@ fun SearchScreen() {
                     SearchItem(song.id, song.title, song.artist, song.album)
                 }
                 val byId = songs.associateBy { it.id }
-                search(query, items).mapNotNull { byId[it] }
+                search(query, items).mapNotNull { byId[it] }.also { found ->
+                    if (found.isNotEmpty()) {
+                        val updated = (listOf(query) + recents)
+                            .distinct().take(8)
+                        if (updated != recents) {
+                            recents = updated
+                            prefs.edit()
+                                .putString("recents", updated.joinToString("\n"))
+                                .apply()
+                        }
+                    }
+                }
             }
         }
     }
@@ -65,9 +93,40 @@ fun SearchScreen() {
             value = query,
             onValueChange = { query = it },
             singleLine = true,
-            label = { Text(stringResource(R.string.search_hint)) },
+            placeholder = { Text(stringResource(R.string.search_hint)) },
+            leadingIcon = {
+                Icon(Icons.Rounded.Search, contentDescription = null)
+            },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(
+                            Icons.Rounded.Clear,
+                            contentDescription = "Clear"
+                        )
+                    }
+                }
+            },
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier.fillMaxWidth()
         )
+        if (query.isBlank() && recents.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                "Recent searches",
+                style = MaterialTheme.typography.titleMedium
+            )
+            recents.forEach { recent ->
+                Text(
+                    recent,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { query = recent }
+                        .padding(vertical = 10.dp)
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(8.dp))
         if (query.isNotBlank() && results.isEmpty()) {
             Text(
@@ -81,20 +140,7 @@ fun SearchScreen() {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
             items(results.withIndex().toList(), key = { it.value.id }) { (index, song) ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { PlayerController.playQueue(context, results, index) }
-                        .padding(vertical = 8.dp)
-                ) {
-                    Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                    Text(
-                        song.artist,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
+                SongRow(song, results, index, repository, song.id in favoriteIds)
             }
         }
     }
