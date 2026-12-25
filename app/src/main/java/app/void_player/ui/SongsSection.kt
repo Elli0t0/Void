@@ -42,7 +42,8 @@ private enum class SortOrder(val labelRes: Int) {
     Title(R.string.sort_title),
     Artist(R.string.sort_artist),
     Album(R.string.sort_album),
-    Duration(R.string.sort_duration)
+    Duration(R.string.sort_duration),
+    DateAdded(R.string.sort_date_added)
 }
 
 @Composable
@@ -57,13 +58,16 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
         )
     }
     var favoritesOnly by remember { mutableStateOf(false) }
+    var reversed by remember {
+        mutableStateOf(prefs.getBoolean("sort_reversed", false))
+    }
     var selecting by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var sortMenuOpen by remember { mutableStateOf(false) }
     val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
 
-    val visible = remember(songs, sort, favoritesOnly, favoriteIds) {
+    val visible = remember(songs, sort, favoritesOnly, favoriteIds, reversed) {
         val filtered = if (favoritesOnly) {
             songs.filter { it.id in favoriteIds }
         } else {
@@ -78,7 +82,9 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                 compareBy({ it.album.lowercase() }, { it.title.lowercase() })
             )
             SortOrder.Duration -> filtered.sortedBy { it.durationMs }
-        }
+            SortOrder.DateAdded ->
+                filtered.sortedByDescending { it.dateAdded }
+        }.let { if (reversed) it.reversed() else it }
     }
     val selectedSongs = visible.filter { it.id in selectedIds }
 
@@ -137,6 +143,15 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     )
                 }
             }
+            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+            FilterChip(
+                selected = reversed,
+                onClick = {
+                    reversed = !reversed
+                    prefs.edit().putBoolean("sort_reversed", reversed).apply()
+                },
+                label = { Text(if (reversed) "↑" else "↓") }
+            )
             Spacer(modifier = Modifier.padding(horizontal = 4.dp))
             FilterChip(
                 selected = favoritesOnly,
