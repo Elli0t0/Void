@@ -106,7 +106,7 @@ jobs:
               echo "KEY_PASSWORD=$KEY_PASSWORD"
             } >> "$GITHUB_ENV"
             echo "Using release signing secrets."
-        fi
+          fi
 
       - name: Build release APK
         run: gradle assembleRelease
