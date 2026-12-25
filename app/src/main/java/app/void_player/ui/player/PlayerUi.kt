@@ -46,6 +46,8 @@ import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -251,7 +253,61 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                RoundIconButton(Icons.Rounded.MoreVert, "More") { }
+                Box {
+                    var menuOpen by remember {
+                        androidx.compose.runtime.mutableStateOf(false)
+                    }
+                    val menuContext = LocalContext.current
+                    val menuRepository = remember {
+                        SongRepository(menuContext)
+                    }
+                    val menuFavorites by menuRepository.favoriteIds
+                        .collectAsState(initial = emptyList())
+                    val menuScope =
+                        androidx.compose.runtime.rememberCoroutineScope()
+                    RoundIconButton(Icons.Rounded.MoreVert, "More") {
+                        menuOpen = true
+                    }
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    if (song.id in menuFavorites) {
+                                        "Remove favorite"
+                                    } else {
+                                        "Add favorite"
+                                    }
+                                )
+                            },
+                            onClick = {
+                                menuScope.launch {
+                                    menuRepository.setFavorite(
+                                        song.id,
+                                        song.id !in menuFavorites
+                                    )
+                                }
+                                menuOpen = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Sleep timer 30 min") },
+                            onClick = {
+                                PlayerController.setSleepTimer(30)
+                                menuOpen = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Sleep timer off") },
+                            onClick = {
+                                PlayerController.setSleepTimer(0)
+                                menuOpen = false
+                            }
+                        )
+                    }
+                }
             }
             Spacer(modifier = Modifier.height(16.dp))
             Box(
