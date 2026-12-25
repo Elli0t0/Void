@@ -219,6 +219,22 @@ fun SettingsScreen() {
         var gains by androidx.compose.runtime.remember {
             androidx.compose.runtime.mutableStateOf(EqState.gains(context))
         }
+        val autoEqLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                val text = context.contentResolver.openInputStream(uri)
+                    ?.bufferedReader()?.readText() ?: ""
+                if (EqState.importAutoEq(context, text)) {
+                    gains = EqState.gains(context)
+                }
+            }
+        }
+        TextButton(onClick = {
+            autoEqLauncher.launch(arrayOf("text/plain"))
+        }) {
+            Text(stringResource(R.string.import_autoeq))
+        }
         Row(modifier = Modifier.padding(top = 8.dp)) {
             EqState.presets.keys.forEach { name ->
                 Text(

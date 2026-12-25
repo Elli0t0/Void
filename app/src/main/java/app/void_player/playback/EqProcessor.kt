@@ -45,6 +45,32 @@ object EqState {
         load(context)
     }
 
+    /** Import AutoEQ ParametricEQ.txt: map each peaking filter to the
+     *  nearest EQ band, summing gains. */
+    fun importAutoEq(context: Context, text: String): Boolean {
+        val gains = FloatArray(10)
+        var found = false
+        val pattern = Regex(
+            "Fc\s+(\d+(?:\.\d+)?)\s+Hz\s+Gain\s+(-?\d+(?:\.\d+)?)\s+dB"
+        )
+        pattern.findAll(text).forEach { match ->
+            val freq = match.groupValues[1].toFloat()
+            val gain = match.groupValues[2].toFloat()
+            val band = bands.indices.minByOrNull {
+                kotlin.math.abs(kotlin.math.ln(bands[it] / freq))
+            } ?: return@forEach
+            gains[band] = (gains[band] + gain).coerceIn(-12f, 12f)
+            found = true
+        }
+        if (!found) return false
+        val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        gains.forEachIndexed { band, gain -> editor.putFloat("eq-$band", gain) }
+        editor.apply()
+        load(context)
+        return true
+    }
+
     fun gains(context: Context): List<Float> {
         val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
         return bands.indices.map { prefs.getFloat("eq-$it", 0f) }
