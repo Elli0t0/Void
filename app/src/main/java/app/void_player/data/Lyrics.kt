@@ -44,7 +44,7 @@ object Lyrics {
                 header + rest.copyOf(read)
             }
         }.getOrNull() ?: return null
-        val text = id3Lyrics(bytes.toList())
+        val text = id3Lyrics(bytes)
         if (text.isBlank()) return null
         val synced = parseLrc(text)
         if (synced.isNotEmpty()) return synced
