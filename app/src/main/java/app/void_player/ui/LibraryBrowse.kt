@@ -35,6 +35,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.void_player.R
 import app.void_player.data.Song
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.runtime.collectAsState
+import app.void_player.data.SongRepository
 import app.void_player.playback.PlayerController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -113,18 +119,28 @@ fun ArtistList(songs: List<Song>) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
         items(artists, key = { it.key }) { (name, artistSongs) ->
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { opened = name }
-                    .padding(vertical = 12.dp)
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text(
-                    text = stringResource(R.string.song_count, artistSongs.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Artwork(song = artistSongs.first(), size = 56.dp)
+                Column(modifier = Modifier.padding(start = 16.dp)) {
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.song_count, artistSongs.size
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -133,45 +149,43 @@ fun ArtistList(songs: List<Song>) {
 @Composable
 private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
     val context = LocalContext.current
+    val repository = remember { SongRepository(context) }
+    val favoriteIds by repository.favoriteIds
+        .collectAsState(initial = emptyList())
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = stringResource(R.string.back),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.clickable { onBack() }
-        )
+        RoundIconButton(Icons.Rounded.ArrowBack, "Back") { onBack() }
         Spacer(modifier = Modifier.height(8.dp))
         Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-        Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.play_all),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.clickable {
-                PlayerController.playQueue(context, songs, 0)
-            }
+            "${songs.size} songs",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton(
+                "Shuffle", Icons.Rounded.Shuffle, Modifier.weight(1f)
+            ) {
+                if (songs.isNotEmpty()) {
+                    PlayerController.playQueue(context, songs.shuffled(), 0)
+                }
+            }
+            PillButton(
+                "Play", Icons.Rounded.PlayArrow,
+                Modifier.weight(1f), filled = true
+            ) {
+                if (songs.isNotEmpty()) {
+                    PlayerController.playQueue(context, songs, 0)
+                }
+            }
+        }
         Spacer(modifier = Modifier.height(8.dp))
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
             items(songs.withIndex().toList(), key = { it.value.id }) { (index, song) ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { PlayerController.playQueue(context, songs, index) }
-                        .padding(vertical = 8.dp)
-                ) {
-                    Column {
-                        Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                        Text(
-                            song.artist,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
-                    }
-                }
+                SongRow(song, songs, index, repository, song.id in favoriteIds)
             }
         }
     }
