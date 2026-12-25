@@ -30,8 +30,44 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import app.void_player.data.SongRepository
+import app.void_player.ui.RoundIconButton
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import app.void_player.data.SongRepository
+import app.void_player.ui.RoundIconButton
+import kotlinx.coroutines.launchButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -168,19 +204,78 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Artwork(song = song, size = 300.dp)
-            Spacer(modifier = Modifier.height(32.dp))
-            Text(song.title, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                song.artist,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                RoundIconButton(
+                    Icons.Rounded.KeyboardArrowDown, "Close"
+                ) { onClose() }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "NOW PLAYING",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Text(
+                        "Local songs",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                RoundIconButton(Icons.Rounded.MoreVert, "More") { }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Artwork(song = song, size = 320.dp)
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+            val favContext = LocalContext.current
+            val favRepository = remember { SongRepository(favContext) }
+            val favoriteIds by favRepository.favoriteIds
+                .collectAsState(initial = emptyList())
+            val isFavorite = song.id in favoriteIds
+            val favScope = androidx.compose.runtime.rememberCoroutineScope()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        song.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 1
+                    )
+                    Text(
+                        song.artist,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                RoundIconButton(
+                    if (isFavorite) {
+                        Icons.Rounded.Favorite
+                    } else {
+                        Icons.Rounded.FavoriteBorder
+                    },
+                    "Favorite",
+                    tint = if (isFavorite) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        null
+                    }
+                ) {
+                    favScope.launch {
+                        favRepository.setFavorite(song.id, !isFavorite)
+                    }
+                }
+            }
             val infoContext = LocalContext.current
             var audioInfo by remember(song.id) {
                 androidx.compose.runtime.mutableStateOf("")
@@ -189,13 +284,6 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 audioInfo = withContext(Dispatchers.IO) {
                     AudioInfo.describe(infoContext, song)
                 }
-            }
-            if (audioInfo.isNotEmpty()) {
-                Text(
-                    text = audioInfo,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
             Spacer(modifier = Modifier.height(24.dp))
             WaveformSeekbar(
@@ -210,7 +298,25 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(formatTime(positionMs), style = MaterialTheme.typography.labelMedium)
-                Text(formatTime(durationMs), style = MaterialTheme.typography.labelMedium)
+                if (audioInfo.isNotEmpty()) {
+                    Text(
+                        text = audioInfo,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    "-" + formatTime(
+                        (durationMs - positionMs).coerceAtLeast(0L)
+                    ),
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
             Spacer(modifier = Modifier.height(16.dp))
             var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -219,96 +325,81 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 QueueList(onClose = { showQueue = false })
                 return@Surface
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { PlayerController.previous() }, modifier = Modifier.size(56.dp)) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_previous),
-                    contentDescription = stringResource(R.string.previous),
-                    modifier = Modifier.size(36.dp)
-                )
-            }
-            IconButton(
-                onClick = { PlayerController.togglePlayPause() },
-                modifier = Modifier.size(72.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Icon(
-                    painter = painterResource(
-                        if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
-                    ),
-                    contentDescription = stringResource(
-                        if (isPlaying) R.string.pause else R.string.play
-                    ),
-                    modifier = Modifier.size(48.dp)
-                )
-            }
-            IconButton(onClick = { PlayerController.next() }, modifier = Modifier.size(56.dp)) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_next),
-                    contentDescription = stringResource(R.string.next),
-                    modifier = Modifier.size(36.dp)
-                )
-            }
+                RoundIconButton(
+                    Icons.Rounded.SkipPrevious, "Previous", size = 64.dp
+                ) { PlayerController.previous() }
+                FilledIconButton(
+                    onClick = { PlayerController.togglePlayPause() },
+                    modifier = Modifier.weight(1f).height(72.dp),
+                    shape = RoundedCornerShape(36.dp)
+                ) {
+                    Icon(
+                        if (isPlaying) {
+                            Icons.Rounded.Pause
+                        } else {
+                            Icons.Rounded.PlayArrow
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+                RoundIconButton(
+                    Icons.Rounded.SkipNext, "Next", size = 64.dp
+                ) { PlayerController.next() }
             }
             Spacer(modifier = Modifier.height(16.dp))
             val shuffle by PlayerController.shuffle.collectAsState()
             val repeatMode by PlayerController.repeatMode.collectAsState()
-            Row {
-                Text(
-                    text = stringResource(
-                        if (shuffle) R.string.shuffle_on else R.string.shuffle_off
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (shuffle) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.clickable { PlayerController.toggleShuffle() }
-                )
-                Text(
-                    text = stringResource(
-                        when (repeatMode) {
-                            Player.REPEAT_MODE_ALL -> R.string.repeat_all
-                            Player.REPEAT_MODE_ONE -> R.string.repeat_one
-                            else -> R.string.repeat_off
-                        }
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (repeatMode != Player.REPEAT_MODE_OFF) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier
-                        .padding(start = 32.dp)
-                        .clickable { PlayerController.cycleRepeat() }
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.queue),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable { showQueue = true }
-            )
-            Spacer(modifier = Modifier.height(16.dp))
             var showLyrics by remember(song.id) {
                 androidx.compose.runtime.mutableStateOf(false)
             }
-            Text(
-                text = stringResource(R.string.lyrics),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable { showLyrics = !showLyrics }
-            )
             BackHandler(enabled = showLyrics) { showLyrics = false }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                RoundIconButton(
+                    Icons.Rounded.Shuffle, "Shuffle",
+                    tint = if (shuffle) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        null
+                    }
+                ) { PlayerController.toggleShuffle() }
+                RoundIconButton(
+                    if (repeatMode == Player.REPEAT_MODE_ONE) {
+                        Icons.Rounded.RepeatOne
+                    } else {
+                        Icons.Rounded.Repeat
+                    },
+                    "Repeat",
+                    tint = if (repeatMode != Player.REPEAT_MODE_OFF) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        null
+                    }
+                ) { PlayerController.cycleRepeat() }
+                RoundIconButton(
+                    Icons.Rounded.Lyrics, "Lyrics",
+                    tint = if (showLyrics) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        null
+                    }
+                ) { showLyrics = !showLyrics }
+                RoundIconButton(Icons.Rounded.QueueMusic, "Queue") {
+                    showQueue = true
+                }
+            }
             if (showLyrics) {
+                Spacer(modifier = Modifier.height(16.dp))
                 LyricsView(song = song, positionMs = positionMs)
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.close),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable { onClose() }
-            )
         }
       }
     }
