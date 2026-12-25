@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.5
+- Android Auto descriptor, most played on Home, pitch control.
+
 ## 0.5.4
 - Home screen widget with current song.
 
