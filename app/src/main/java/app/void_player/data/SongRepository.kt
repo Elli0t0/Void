@@ -92,6 +92,8 @@ class SongRepository(context: Context) {
         }
     }
 
+}
+
 fun SongEntity.toSong(): Song = Song(
     id = id,
     title = title,
