@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.10
+- Opaque bottom bar (no bleed under mini/nav); Settings pitch/fade/EQ-preset/sleep chips; speed label no wrap; current-row indicator replaces duration.
+
 ## 0.6.9
 - Selection Play/Favorite pills.
 
