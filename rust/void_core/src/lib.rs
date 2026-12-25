@@ -546,3 +546,43 @@ mod shuffle_tests {
         }
     }
 }
+
+/// ReplayGain track gain in dB from ID3 TXXX / Vorbis comment bytes.
+/// Returns 0.0 when absent.
+#[uniffi::export]
+pub fn replaygain_db(bytes: Vec<u8>) -> f32 {
+    let text = String::from_utf8_lossy(&bytes).to_uppercase();
+    for key in ["REPLAYGAIN_TRACK_GAIN", "REPLAYGAIN_ALBUM_GAIN"] {
+        if let Some(start) = text.find(key) {
+            let rest = &text[start + key.len()..];
+            let mut number = String::new();
+            let mut seen_digit = false;
+            for ch in rest.chars().take(40) {
+                if ch.is_ascii_digit() || ch == '.' || (ch == '-' && !seen_digit) {
+                    number.push(ch);
+                    if ch.is_ascii_digit() {
+                        seen_digit = true;
+                    }
+                } else if seen_digit {
+                    break;
+                }
+            }
+            if let Ok(value) = number.parse::<f32>() {
+                return value.clamp(-24.0, 24.0);
+            }
+        }
+    }
+    0.0
+}
+
+#[cfg(test)]
+mod replaygain_tests {
+    use super::*;
+
+    #[test]
+    fn parses_track_gain() {
+        let bytes = b"TXXX\0REPLAYGAIN_TRACK_GAIN\0-6.50 dB".to_vec();
+        assert_eq!(replaygain_db(bytes), -6.5);
+        assert_eq!(replaygain_db(b"nothing".to_vec()), 0.0);
+    }
+}

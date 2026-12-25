@@ -152,6 +152,30 @@ fun SettingsScreen() {
             )
         }
         Spacer(modifier = Modifier.height(24.dp))
+        var replayGain by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(
+                context.getSharedPreferences("audio", android.content.Context.MODE_PRIVATE)
+                    .getBoolean("replaygain", false)
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.replaygain),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+            Switch(
+                checked = replayGain,
+                onCheckedChange = { value ->
+                    replayGain = value
+                    context.getSharedPreferences(
+                        "audio", android.content.Context.MODE_PRIVATE
+                    ).edit().putBoolean("replaygain", value).apply()
+                    if (!value) EqState.replayGainDb = 0f
+                }
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
         Text(
             stringResource(R.string.equalizer),
             style = MaterialTheme.typography.titleMedium

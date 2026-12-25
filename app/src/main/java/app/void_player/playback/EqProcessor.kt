@@ -10,6 +10,8 @@ import java.nio.ByteOrder
 import uniffi.void_core.Equalizer
 
 object EqState {
+    @Volatile
+    var replayGainDb: Float = 0f
     val equalizer: Equalizer = Equalizer()
     val bands = listOf(31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
 
@@ -76,8 +78,14 @@ class EqProcessor : BaseAudioProcessor() {
             samples[i] = if (isFloat) input.getFloat() else input.getShort() / 32768f
         }
         inputBuffer.position(inputBuffer.limit())
+        val gain = Math.pow(10.0, EqState.replayGainDb / 20.0).toFloat()
+        val adjusted = if (gain != 1f) {
+            FloatArray(count) { (samples[it] * gain).coerceIn(-1f, 1f) }
+        } else {
+            samples
+        }
         val processed = EqState.equalizer.process(
-            samples.toList(),
+            adjusted.toList(),
             format.channelCount.toUInt()
         )
         output.order(ByteOrder.nativeOrder())
