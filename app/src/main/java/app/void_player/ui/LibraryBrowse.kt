@@ -54,7 +54,10 @@ fun AlbumList(songs: List<Song>) {
         )
         return
     }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
         items(albums, key = { it.key }) { (name, albumSongs) ->
             Row(
                 modifier = Modifier
@@ -104,7 +107,10 @@ fun ArtistList(songs: List<Song>) {
         )
         return
     }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
         items(artists, key = { it.key }) { (name, artistSongs) ->
             Column(
                 modifier = Modifier
@@ -144,7 +150,10 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
             }
         )
         Spacer(modifier = Modifier.height(8.dp))
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
             items(songs.withIndex().toList(), key = { it.value.id }) { (index, song) ->
                 Box(
                     modifier = Modifier
@@ -188,7 +197,10 @@ private fun GroupList(groups: Map<String, List<Song>>) {
         GroupSongs(title = opened.orEmpty(), songs = openedSongs, onBack = { opened = null })
         return
     }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
         items(entries, key = { it.key }) { (name, groupSongs) ->
             Column(
                 modifier = Modifier

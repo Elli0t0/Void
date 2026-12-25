@@ -13,7 +13,7 @@ object Waveform {
     private const val BUCKETS = 64
 
     fun cached(context: Context, songId: Long): List<Float>? {
-        val file = File(context.cacheDir, "waveform-$songId.txt")
+        val file = File(context.cacheDir, "waveform-v2-$songId.txt")
         if (!file.exists()) return null
         return runCatching {
             file.readText().split(",").map { it.toFloat() }
@@ -25,7 +25,7 @@ object Waveform {
         val samples = decode(context, song)
         val peaks = waveformPeaks(samples, 64u)
         runCatching {
-            File(context.cacheDir, "waveform-${song.id}.txt")
+            File(context.cacheDir, "waveform-v2-${song.id}.txt")
                 .writeText(peaks.joinToString(","))
         }
         return peaks

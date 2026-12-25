@@ -69,4 +69,8 @@
     <string name="share_card">Share card</string>
     <string name="playback_speed">Playback speed</string>
     <string name="skip_silence">Skip silence</string>
+    <string name="excluded_folders">Excluded folders</string>
+    <string name="excluded_folders_hint">Comma separated, e.g. Recordings, Voice</string>
+    <string name="recently_added">Recently added</string>
+    <string name="recently_played">Recently played</string>
 </resources>

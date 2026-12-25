@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- Fixes: content scrolls behind glass, artwork everywhere, RMS waveform, scanner exclusions, home sections.
+
 ## 0.4.0
 - Playback speed and skip silence in Settings, persisted.
 

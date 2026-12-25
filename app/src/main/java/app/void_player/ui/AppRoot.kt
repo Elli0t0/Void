@@ -2,6 +2,7 @@ package app.void_player.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,11 +42,10 @@ import app.void_player.ui.glass.GlassSurface
 import app.void_player.ui.player.MiniPlayer
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import uniffi.void_core.coreVersion
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
     Home(R.string.tab_home, Icons.Filled.Home),
-    Library(R.string.tab_library, Icons.Filled.Star),
+    Library(R.string.tab_library, Icons.Filled.List),
     Search(R.string.tab_search, Icons.Filled.Search),
     Settings(R.string.tab_settings, Icons.Filled.Settings)
 }
@@ -95,6 +96,7 @@ fun AppRoot() {
                                         },
                                         RoundedCornerShape(26.dp)
                                     )
+                                    .clip(RoundedCornerShape(26.dp))
                                     .clickable { selected = tab }
                                     .padding(vertical = 8.dp)
                             ) {
@@ -126,22 +128,12 @@ fun AppRoot() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .layerBackdrop(backdrop)
-                .padding(padding),
+                .background(MaterialTheme.colorScheme.background)
+                .layerBackdrop(backdrop),
             contentAlignment = Alignment.Center
         ) {
             when (selected) {
-                Tab.Home -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineLarge
-                    )
-                    Text(
-                        text = coreVersion(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Tab.Home -> HomeScreen()
                 Tab.Library -> LibraryScreen()
                 Tab.Search -> SearchScreen()
                 Tab.Settings -> SettingsScreen()

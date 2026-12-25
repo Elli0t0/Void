@@ -148,7 +148,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
             if (selecting) {
                 items(visible, key = { it.id }) { song ->
                     Row(

@@ -63,6 +63,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import app.void_player.data.Lyrics
+import app.void_player.ui.Artwork
 import app.void_player.data.Waveform
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
@@ -88,15 +89,7 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AsyncImage(
-                model = albumArtUri(song.albumId),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
+            Artwork(song = song, size = 44.dp)
             Spacer(modifier = Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
@@ -173,16 +166,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            AsyncImage(
-                model = albumArtUri(song.albumId),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(MaterialTheme.shapes.extraLarge)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
+            Artwork(song = song, size = 300.dp)
             Spacer(modifier = Modifier.height(32.dp))
             Text(song.title, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
             Spacer(modifier = Modifier.height(4.dp))

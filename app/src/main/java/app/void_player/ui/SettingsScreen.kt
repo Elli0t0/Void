@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +64,28 @@ fun SettingsScreen() {
                 )
             }
         }
+        Spacer(modifier = Modifier.height(24.dp))
+        var excluded by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(
+                context.getSharedPreferences("library", Context.MODE_PRIVATE)
+                    .getString("excluded_folders", "") ?: ""
+            )
+        }
+        Text(
+            stringResource(R.string.excluded_folders),
+            style = MaterialTheme.typography.titleMedium
+        )
+        OutlinedTextField(
+            value = excluded,
+            onValueChange = {
+                excluded = it
+                context.getSharedPreferences("library", Context.MODE_PRIVATE)
+                    .edit().putString("excluded_folders", it).apply()
+            },
+            singleLine = true,
+            label = { Text(stringResource(R.string.excluded_folders_hint)) },
+            modifier = Modifier.padding(top = 8.dp)
+        )
         Spacer(modifier = Modifier.height(24.dp))
         val speed by PlayerController.speed.collectAsState()
         Text(

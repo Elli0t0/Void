@@ -45,26 +45,51 @@ object MediaStoreScanner {
             } else {
                 -1
             }
+            val excludedFolders = context
+                .getSharedPreferences("library", Context.MODE_PRIVATE)
+                .getString("excluded_folders", "")
+                ?.split(",")
+                ?.map { it.trim().lowercase() }
+                ?.filter { it.isNotEmpty() }
+                ?: emptyList()
             while (cursor.moveToNext()) {
+                val durationMs = cursor.getLong(durationCol)
+                val folder = if (pathCol >= 0) {
+                    (cursor.getString(pathCol) ?: "").trimEnd('/')
+                } else {
+                    ""
+                }
+                if (isExcluded(folder, durationMs, excludedFolders)) continue
                 val id = cursor.getLong(idCol)
                 songs += Song(
                     id = id,
                     title = cursor.getString(titleCol) ?: "",
                     artist = cursor.getString(artistCol) ?: "",
                     album = cursor.getString(albumCol) ?: "",
-                    durationMs = cursor.getLong(durationCol),
+                    durationMs = durationMs,
                     dateModified = cursor.getLong(modifiedCol),
                     albumId = cursor.getLong(albumIdCol),
                     genre = if (genreCol >= 0) cursor.getString(genreCol) ?: "" else "",
-                    folder = if (pathCol >= 0) {
-                        (cursor.getString(pathCol) ?: "").trimEnd('/')
-                    } else {
-                        ""
-                    },
+                    folder = folder,
                     uri = ContentUris.withAppendedId(collection, id)
                 )
             }
         }
         songs
+    }
+
+    private fun isExcluded(
+        folder: String,
+        durationMs: Long,
+        excludedFolders: List<String>
+    ): Boolean {
+        if (durationMs in 1 until 30_000) return true
+        val lower = folder.lowercase()
+        val recordingWords = listOf(
+            "recording", "recordings", "voice", "call", "calls",
+            "whatsapp audio", "telegram audio"
+        )
+        if (recordingWords.any { lower.contains(it) }) return true
+        return excludedFolders.any { lower.contains(it) }
     }
 }

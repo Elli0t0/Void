@@ -92,21 +92,29 @@ mod tests {
     }
 }
 
-/// Reduce PCM samples (interleaved, -1..1) to `buckets` peak amplitudes.
+/// Reduce PCM samples to `buckets` RMS amplitudes, normalized so
+/// the loudest bucket is 1.0.
 #[uniffi::export]
 pub fn waveform_peaks(samples: Vec<f32>, buckets: u32) -> Vec<f32> {
     if buckets == 0 || samples.is_empty() {
         return vec![0.0; buckets as usize];
     }
     let per = (samples.len() as f64 / buckets as f64).ceil() as usize;
-    (0..buckets as usize)
+    let rms: Vec<f32> = (0..buckets as usize)
         .map(|i| {
-            samples[i * per..((i + 1) * per).min(samples.len())]
-                .iter()
-                .fold(0.0f32, |peak, s| peak.max(s.abs()))
-                .clamp(0.0, 1.0)
+            let slice = &samples[i * per..((i + 1) * per).min(samples.len())];
+            if slice.is_empty() {
+                0.0
+            } else {
+                (slice.iter().map(|s| s * s).sum::<f32>() / slice.len() as f32).sqrt()
+            }
         })
-        .collect()
+        .collect();
+    let max = rms.iter().fold(0.0f32, |peak, value| peak.max(*value));
+    if max <= 0.0 {
+        return rms;
+    }
+    rms.iter().map(|value| (value / max).clamp(0.0, 1.0)).collect()
 }
 
 #[cfg(test)]
@@ -115,8 +123,8 @@ mod waveform_tests {
 
     #[test]
     fn peaks_reduce() {
-        let peaks = waveform_peaks(vec![0.1, -0.9, 0.2, 0.3], 2);
-        assert_eq!(peaks, vec![0.9, 0.3]);
+        let peaks = waveform_peaks(vec![0.0, 0.0, 1.0, 1.0], 2);
+        assert_eq!(peaks, vec![0.0, 1.0]);
         assert_eq!(waveform_peaks(vec![], 3), vec![0.0, 0.0, 0.0]);
     }
 }

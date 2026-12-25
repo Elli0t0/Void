@@ -78,7 +78,10 @@ fun PlaylistList(songs: List<Song>, repository: SongRepository) {
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
                 items(
                     playlistSongs.withIndex().toList(),
                     key = { it.value.id }
@@ -128,7 +131,10 @@ fun PlaylistList(songs: List<Song>, repository: SongRepository) {
             modifier = Modifier.clickable { showCreate = true }
         )
         Spacer(modifier = Modifier.height(8.dp))
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
             items(playlists, key = { it.id }) { playlist ->
                 Text(
                     text = playlist.name,
@@ -191,7 +197,10 @@ fun FavoriteList(songs: List<Song>, repository: SongRepository) {
         return
     }
     val context = LocalContext.current
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+        ) {
         items(favorites.withIndex().toList(), key = { it.value.id }) { (index, song) ->
             Column(
                 modifier = Modifier
