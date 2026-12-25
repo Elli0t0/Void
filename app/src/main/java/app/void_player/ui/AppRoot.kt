@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.Icon
@@ -52,7 +51,6 @@ val LocalBottomInset = compositionLocalOf { 0.dp }
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
     Home(R.string.tab_home, Icons.Filled.Home),
     Library(R.string.tab_library, Icons.Filled.List),
-    Search(R.string.tab_search, Icons.Filled.Search),
     Settings(R.string.tab_settings, Icons.Filled.Settings)
 }
 
@@ -157,7 +155,6 @@ fun AppRoot() {
                 when (selected) {
                     Tab.Home -> HomeScreen()
                     Tab.Library -> LibraryScreen()
-                    Tab.Search -> SearchScreen()
                     Tab.Settings -> SettingsScreen()
                 }
             }

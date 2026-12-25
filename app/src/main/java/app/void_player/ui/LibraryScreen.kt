@@ -31,7 +31,16 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import uniffi.void_core.SearchItem
+import uniffi.void_core.search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
@@ -133,6 +142,47 @@ private fun SongList() {
             )
         }
         else -> Column(modifier = Modifier.fillMaxSize()) {
+            var query by remember { mutableStateOf("") }
+            var results by remember { mutableStateOf<List<Song>>(emptyList()) }
+            val favoriteIds by repository.favoriteIds
+                .collectAsState(initial = emptyList())
+            LaunchedEffect(query, list) {
+                delay(150)
+                results = if (query.isBlank()) {
+                    emptyList()
+                } else {
+                    withContext(Dispatchers.Default) {
+                        val items = list.map { song ->
+                            SearchItem(
+                                song.id, song.title, song.artist, song.album
+                            )
+                        }
+                        val byId = list.associateBy { it.id }
+                        search(query, items).mapNotNull { byId[it] }
+                    }
+                }
+            }
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                placeholder = { Text("Search") },
+                leadingIcon = {
+                    Icon(Icons.Rounded.Search, contentDescription = null)
+                },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(
+                                Icons.Rounded.Clear,
+                                contentDescription = "Clear"
+                            )
+                        }
+                    }
+                },
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+            )
             var section by remember { mutableStateOf(0) }
             val counts = listOf(
                 list.size,
@@ -171,7 +221,32 @@ private fun SongList() {
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
-            when (section) {
+            if (query.isNotBlank()) {
+                if (results.isEmpty()) {
+                    Text(
+                        stringResource(R.string.search_no_results),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout
+                        .PaddingValues(
+                            bottom = LocalBottomInset.current + 16.dp
+                        )
+                ) {
+                    items(
+                        results.withIndex().toList(),
+                        key = { it.value.id }
+                    ) { (index, song) ->
+                        SongRow(
+                            song, results, index, repository,
+                            song.id in favoriteIds
+                        )
+                    }
+                }
+            } else when (section) {
                 1 -> AlbumList(list)
                 2 -> ArtistList(list)
                 3 -> FolderList(list)
