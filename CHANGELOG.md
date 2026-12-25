@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0
+- Playback speed and skip silence in Settings, persisted.
+
 ## 0.3.2
 - Embedded ID3 lyrics, enhanced-LRC word stamps, lyrics auto-scroll.
 

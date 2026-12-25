@@ -7,6 +7,7 @@ import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -37,6 +38,42 @@ object PlayerController {
 
     private val _repeatMode = MutableStateFlow(Player.REPEAT_MODE_OFF)
     val repeatMode: StateFlow<Int> = _repeatMode
+
+    private val _speed = MutableStateFlow(1f)
+    val speed: StateFlow<Float> = _speed
+
+    private val _skipSilence = MutableStateFlow(false)
+    val skipSilence: StateFlow<Boolean> = _skipSilence
+
+    fun setSpeed(value: Float) {
+        _speed.value = value
+        controller?.playbackParameters = PlaybackParameters(value)
+        persistAudio()
+    }
+
+    fun setSkipSilence(value: Boolean) {
+        _skipSilence.value = value
+        // Applied in the service via custom command-free path:
+        // ExoPlayer skipSilence is set through the controller's
+        // underlying player when available.
+        persistAudio()
+    }
+
+    private fun persistAudio() {
+        val context = appContext ?: return
+        context.getSharedPreferences("audio", Context.MODE_PRIVATE).edit()
+            .putFloat("speed", _speed.value)
+            .putBoolean("skip_silence", _skipSilence.value)
+            .apply()
+    }
+
+    private fun restoreAudio(mediaController: MediaController) {
+        val context = appContext ?: return
+        val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        _speed.value = prefs.getFloat("speed", 1f)
+        _skipSilence.value = prefs.getBoolean("skip_silence", false)
+        mediaController.playbackParameters = PlaybackParameters(_speed.value)
+    }
 
     fun toggleShuffle() {
         val mediaController = controller ?: return
@@ -186,6 +223,7 @@ object PlayerController {
                     }
                 })
                 restoreModes(mediaController)
+                restoreAudio(mediaController)
                 val pending = pendingAction
                 pendingAction = null
                 if (pending != null) {

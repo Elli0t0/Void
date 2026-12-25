@@ -1,6 +1,8 @@
 package app.void_player.playback
 
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
@@ -10,6 +12,7 @@ import androidx.media3.session.MediaSessionService
 class PlaybackService : MediaSessionService() {
 
     private var session: MediaSession? = null
+    private var prefsListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -21,6 +24,14 @@ class PlaybackService : MediaSessionService() {
             .setAudioAttributes(attrs, true)
             .setHandleAudioBecomingNoisy(true)
             .build()
+        val prefs = getSharedPreferences("audio", Context.MODE_PRIVATE)
+        player.skipSilenceEnabled = prefs.getBoolean("skip_silence", false)
+        prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { changed, key ->
+            if (key == "skip_silence") {
+                player.skipSilenceEnabled = changed.getBoolean("skip_silence", false)
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         session = MediaSession.Builder(this, player).build()
     }
 

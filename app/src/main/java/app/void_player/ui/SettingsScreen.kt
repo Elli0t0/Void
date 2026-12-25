@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.void_player.R
 import app.void_player.ui.glass.GlassIntensity
+import app.void_player.playback.PlayerController
 import app.void_player.ui.glass.GlassSettings
 
 @Composable
@@ -61,6 +62,41 @@ fun SettingsScreen() {
                         .padding(end = 24.dp, top = 8.dp, bottom = 8.dp)
                 )
             }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        val speed by PlayerController.speed.collectAsState()
+        Text(
+            stringResource(R.string.playback_speed),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Row(modifier = Modifier.padding(top = 8.dp)) {
+            listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { value ->
+                Text(
+                    text = "${value}x",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (speed == value) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .clickable { PlayerController.setSpeed(value) }
+                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        val skipSilence by PlayerController.skipSilence.collectAsState()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.skip_silence),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+            Switch(
+                checked = skipSilence,
+                onCheckedChange = { PlayerController.setSkipSilence(it) }
+            )
         }
         Spacer(modifier = Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
