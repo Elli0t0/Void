@@ -245,17 +245,11 @@ fun SettingsScreen() {
         )
         Row(modifier = Modifier.padding(top = 8.dp)) {
             listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { value ->
-                Text(
-                    text = "${value}x",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (speed == value) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier
-                        .clickable { PlayerController.setSpeed(value) }
-                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                FilterChip(
+                    selected = speed == value,
+                    onClick = { PlayerController.setSpeed(value) },
+                    label = { Text("${value}x") },
+                    modifier = Modifier.padding(end = 8.dp)
                 )
             }
         }
