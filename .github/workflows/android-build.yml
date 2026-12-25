@@ -74,6 +74,19 @@ jobs:
         if: steps.rust_outputs.outputs.cache-hit != 'true'
         run: bash ./scripts/build-rust.sh
 
+      - name: Require signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::Missing signing secret $name"; missing=1; fi
+          done
+          exit $missing
+          
       - name: Prepare signing
         id: prepare_signing
         shell: bash
@@ -134,27 +147,6 @@ jobs:
         with:
           name: Void-apk
           path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
-
-      - name: Prepare generated keystore artifact
-        if: steps.prepare_signing.outputs.key_generated == 'true'
-        shell: bash
-        env:
-          GEN_PASS: ${{ env.VOID_GENERATED_PASSWORD }}
-        run: |
-          set -euo pipefail
-          printf '%s' "$GEN_PASS" > "$RUNNER_TEMP/void-keystore-password.txt"
-          base64 -w0 "$RUNNER_TEMP/void-release.jks" > "$RUNNER_TEMP/void-keystore-base64.txt"
-
-      - name: Upload generated keystore artifact
-        if: steps.prepare_signing.outputs.key_generated == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: void-signing-keystore
-          path: |
-            ${{ runner.temp }}/void-release.jks
-            ${{ runner.temp }}/void-keystore-password.txt
-            ${{ runner.temp }}/void-keystore-base64.txt
           if-no-files-found: error
 
   publish:
