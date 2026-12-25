@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- Lyrics: import .lrc, per-song offset, long-press lines to select and share a lyric card.
+
 ## 0.3.0
 - Synced lyrics from sidecar .lrc files (Rust parser), tap line to seek, Persian lines RTL.
 - Battery saver reduces glass.

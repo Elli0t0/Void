@@ -66,4 +66,5 @@
     <string name="lyrics">Lyrics</string>
     <string name="no_lyrics">No lyrics found</string>
     <string name="import_lrc">Import .lrc</string>
+    <string name="share_card">Share card</string>
 </resources>

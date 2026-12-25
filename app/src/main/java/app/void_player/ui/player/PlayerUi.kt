@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import app.void_player.ui.albumArtUri
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -411,6 +413,7 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
 }
 
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LyricsView(song: Song, positionMs: Long) {
     val context = LocalContext.current
@@ -486,6 +489,23 @@ private fun LyricsView(song: Song, positionMs: Long) {
         return
     }
     val currentIndex = lines.indexOfLast { it.timeMs + offsetMs <= positionMs }
+    var selected by remember(song.id) {
+        androidx.compose.runtime.mutableStateOf<Set<Int>>(emptySet())
+    }
+    if (selected.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.share_card),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clickable {
+                ShareCard.share(
+                    context,
+                    song,
+                    selected.sorted().map { lines[it].text }
+                )
+            }
+        )
+    }
     LazyColumn(modifier = Modifier.height(220.dp)) {
         itemsIndexed(lines) { index, line ->
             val isCurrent = index == currentIndex
@@ -501,7 +521,23 @@ private fun LyricsView(song: Song, positionMs: Long) {
                 textAlign = if (isRtl) TextAlign.End else TextAlign.Start,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { PlayerController.seekTo(line.timeMs) }
+                    .background(
+                        if (index in selected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                        } else {
+                            androidx.compose.ui.graphics.Color.Transparent
+                        }
+                    )
+                    .combinedClickable(
+                        onClick = { PlayerController.seekTo(line.timeMs) },
+                        onLongClick = {
+                            selected = if (index in selected) {
+                                selected - index
+                            } else {
+                                selected + index
+                            }
+                        }
+                    )
                     .padding(vertical = 6.dp)
             )
         }
