@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.5
+- Date added sort + reverse toggle; lyrics Import/offset chips, accent current line.
+
 ## 0.6.4
 - Artist artwork rows; group detail (album/artist/folder/genre) back icon, count, Shuffle/Play, rich rows; Favorites count, Shuffle/Play, rich rows.
 
