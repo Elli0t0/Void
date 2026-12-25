@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.0
+- Player menu: favorite toggle, sleep timer.
+
 ## 0.6.10
 - Opaque bottom bar (no bleed under mini/nav); Settings pitch/fade/EQ-preset/sleep chips; speed label no wrap; current-row indicator replaces duration.
 
