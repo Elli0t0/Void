@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+- Library: rich rows (56dp art, album/year, duration, heart, menu, format badge, equalizer/pause icon, no play triangle), chip counts, songs count + Shuffle/Play pills.
+
 ## 0.6.0
 - Theme foundation: material-icons-extended, Rust accent colour from artwork (animated into primary), shared PillButton/RoundIconButton/SectionHeader/SongRow components.
 

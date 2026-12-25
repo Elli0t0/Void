@@ -23,7 +23,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
@@ -129,6 +136,14 @@ private fun SongList() {
         }
         else -> Column(modifier = Modifier.fillMaxSize()) {
             var section by remember { mutableStateOf(0) }
+            val counts = listOf(
+                list.size,
+                list.map { it.album }.distinct().size,
+                list.map { it.artist }.distinct().size,
+                list.map { it.folder }.distinct().size,
+                list.map { it.genre }.distinct().size,
+                -1, -1, -1
+            )
             Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 listOf(
                     R.string.section_songs,
@@ -143,7 +158,16 @@ private fun SongList() {
                     FilterChip(
                         selected = section == index,
                         onClick = { section = index },
-                        label = { Text(stringResource(label)) },
+                        label = {
+                            Text(
+                                if (counts[index] >= 0) {
+                                    stringResource(label) +
+                                        " " + counts[index]
+                                } else {
+                                    stringResource(label)
+                                }
+                            )
+                        },
                         modifier = Modifier.padding(end = 8.dp)
                     )
                 }
@@ -185,7 +209,7 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Artwork(song = song, size = 48.dp)
+        Artwork(song = song, size = 56.dp)
         Spacer(modifier = Modifier.size(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -204,20 +228,81 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
             )
+            val albumYear = listOf(
+                song.album,
+                if (song.year > 0) song.year.toString() else ""
+            ).filter { it.isNotEmpty() }.joinToString(" • ")
+            if (albumYear.isNotEmpty()) {
+                Text(
+                    text = albumYear,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
         }
-        if (isCurrent) {
+        val format = song.mimeType.substringAfter('/')
+            .removePrefix("x-").uppercase()
+        if (format.isNotEmpty()) {
             Text(
-                text = if (isPlaying) {
-                    stringResource(R.string.now_playing)
-                } else {
-                    stringResource(R.string.now_paused)
-                },
-                style = MaterialTheme.typography.labelMedium,
+                text = format,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        MaterialTheme.colorScheme.primaryContainer
+                    )
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = formatDuration(song.durationMs),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        } else {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null)
+            if (isCurrent) {
+                Icon(
+                    if (isPlaying) {
+                        Icons.Rounded.Equalizer
+                    } else {
+                        Icons.Rounded.Pause
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
+        Icon(
+            if (isFavorite) {
+                Icons.Rounded.Favorite
+            } else {
+                Icons.Rounded.FavoriteBorder
+            },
+            contentDescription = stringResource(R.string.favorite),
+            tint = if (isFavorite) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier
+                .clickable {
+                    scope.launch {
+                        repository.setFavorite(song.id, !isFavorite)
+                    }
+                }
+                .padding(8.dp)
+        )
+        Icon(
+            Icons.Filled.MoreVert,
+            contentDescription = null,
+            modifier = Modifier
+                .clickable { menuOpen = true }
+                .padding(4.dp)
+        )
     }
     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
         DropdownMenuItem(
@@ -342,4 +427,9 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
         }
     }
     }
+}
+
+fun formatDuration(ms: Long): String {
+    val total = ms / 1000
+    return "%d:%02d".format(total / 60, total % 60)
 }

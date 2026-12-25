@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -80,6 +83,39 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
     val selectedSongs = visible.filter { it.id in selectedIds }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            text = visible.size.toString() + " songs",
+            style = MaterialTheme.typography.titleMedium
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement =
+                androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+        ) {
+            PillButton(
+                "Shuffle",
+                Icons.Rounded.Shuffle,
+                Modifier.weight(1f)
+            ) {
+                if (visible.isNotEmpty()) {
+                    PlayerController.playQueue(
+                        context, visible.shuffled(), 0
+                    )
+                }
+            }
+            PillButton(
+                "Play",
+                Icons.Rounded.PlayArrow,
+                Modifier.weight(1f),
+                filled = true
+            ) {
+                if (visible.isNotEmpty()) {
+                    PlayerController.playQueue(context, visible, 0)
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             FilterChip(
                 selected = false,
