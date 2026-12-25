@@ -132,6 +132,21 @@ fun SettingsScreen() {
         var gains by androidx.compose.runtime.remember {
             androidx.compose.runtime.mutableStateOf(EqState.gains(context))
         }
+        Row(modifier = Modifier.padding(top = 8.dp)) {
+            EqState.presets.keys.forEach { name ->
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clickable {
+                            EqState.applyPreset(context, name)
+                            gains = EqState.gains(context)
+                        }
+                        .padding(end = 16.dp, top = 8.dp, bottom = 8.dp)
+                )
+            }
+        }
         EqState.bands.forEachIndexed { band, freq ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

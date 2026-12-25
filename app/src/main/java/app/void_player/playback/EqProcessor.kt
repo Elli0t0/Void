@@ -25,6 +25,24 @@ object EqState {
         load(context)
     }
 
+    val presets: Map<String, List<Float>> = mapOf(
+        "Flat" to listOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
+        "Bass" to listOf(6f, 5f, 4f, 2f, 0f, 0f, 0f, 0f, 0f, 0f),
+        "Treble" to listOf(0f, 0f, 0f, 0f, 0f, 0f, 2f, 4f, 5f, 6f),
+        "Vocal" to listOf(-2f, -1f, 0f, 2f, 4f, 4f, 3f, 1f, 0f, -1f),
+        "Rock" to listOf(5f, 3f, 1f, -1f, -2f, 0f, 2f, 4f, 5f, 5f),
+        "Jazz" to listOf(3f, 2f, 1f, 1f, -1f, -1f, 0f, 1f, 2f, 3f)
+    )
+
+    fun applyPreset(context: Context, name: String) {
+        val gains = presets[name] ?: return
+        val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        gains.forEachIndexed { band, gain -> editor.putFloat("eq-$band", gain) }
+        editor.apply()
+        load(context)
+    }
+
     fun gains(context: Context): List<Float> {
         val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
         return bands.indices.map { prefs.getFloat("eq-$it", 0f) }
