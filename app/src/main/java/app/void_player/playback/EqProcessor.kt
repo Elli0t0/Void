@@ -1,0 +1,77 @@
+package app.void_player.playback
+
+import android.content.Context
+import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.util.UnstableApi
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import uniffi.void_core.Equalizer
+
+object EqState {
+    val equalizer: Equalizer = Equalizer()
+    val bands = listOf(31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
+
+    fun load(context: Context) {
+        val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        val gains = bands.indices.map { prefs.getFloat("eq-$it", 0f) }
+        equalizer.setGains(gains)
+    }
+
+    fun setGain(context: Context, band: Int, gain: Float) {
+        val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        prefs.edit().putFloat("eq-$band", gain).apply()
+        load(context)
+    }
+
+    fun gains(context: Context): List<Float> {
+        val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        return bands.indices.map { prefs.getFloat("eq-$it", 0f) }
+    }
+}
+
+@UnstableApi
+class EqProcessor : BaseAudioProcessor() {
+    override fun onConfigure(
+        inputAudioFormat: AudioProcessor.AudioFormat
+    ): AudioProcessor.AudioFormat {
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+            inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT
+        ) {
+            throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
+        }
+        EqState.equalizer.setRate(inputAudioFormat.sampleRate.toFloat())
+        return inputAudioFormat
+    }
+
+    override fun queueInput(inputBuffer: ByteBuffer) {
+        val size = inputBuffer.remaining()
+        if (size == 0) return
+        val format = inputAudioFormat
+        val output = replaceOutputBuffer(size)
+        val isFloat = format.encoding == C.ENCODING_PCM_FLOAT
+        val count = if (isFloat) size / 4 else size / 2
+        val samples = FloatArray(count)
+        val input = inputBuffer.order(ByteOrder.nativeOrder())
+        for (i in 0 until count) {
+            samples[i] = if (isFloat) input.getFloat() else input.getShort() / 32768f
+        }
+        inputBuffer.position(inputBuffer.limit())
+        val processed = EqState.equalizer.process(
+            samples.toList(),
+            format.channelCount.toUInt()
+        )
+        output.order(ByteOrder.nativeOrder())
+        for (sample in processed) {
+            if (isFloat) {
+                output.putFloat(sample)
+            } else {
+                output.putShort(
+                    (sample * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+                )
+            }
+        }
+        output.flip()
+    }
+}

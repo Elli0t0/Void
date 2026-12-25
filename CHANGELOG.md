@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+- 10-band EQ in Rust through a Media3 AudioProcessor, sliders in Settings.
+
 ## 0.4.1
 - Fixes: content scrolls behind glass, artwork everywhere, RMS waveform, scanner exclusions, home sections.
 

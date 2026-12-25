@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.void_player.R
 import app.void_player.ui.glass.GlassIntensity
+import app.void_player.playback.EqState
 import app.void_player.playback.PlayerController
 import app.void_player.ui.glass.GlassSettings
 
@@ -121,6 +123,37 @@ fun SettingsScreen() {
                 checked = skipSilence,
                 onCheckedChange = { PlayerController.setSkipSilence(it) }
             )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            stringResource(R.string.equalizer),
+            style = MaterialTheme.typography.titleMedium
+        )
+        var gains by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(EqState.gains(context))
+        }
+        EqState.bands.forEachIndexed { band, freq ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (freq >= 1000) "${freq / 1000}k" else "$freq",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(end = 12.dp)
+                )
+                Slider(
+                    value = gains[band],
+                    onValueChange = { value ->
+                        gains = gains.toMutableList().also { it[band] = value }
+                        EqState.setGain(context, band, value)
+                    },
+                    valueRange = -12f..12f,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${gains[band].toInt()}",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+            }
         }
         Spacer(modifier = Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

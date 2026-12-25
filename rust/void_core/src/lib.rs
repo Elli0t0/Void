@@ -324,3 +324,152 @@ mod id3_tests {
         assert_eq!(id3_lyrics(vec![1, 2, 3]), "");
     }
 }
+
+pub struct Biquad {
+    b0: f32,
+    b1: f32,
+    b2: f32,
+    a1: f32,
+    a2: f32,
+    z1: f32,
+    z2: f32,
+}
+
+impl Biquad {
+    pub fn peaking(rate: f32, freq: f32, q: f32, gain_db: f32) -> Self {
+        let a = 10f32.powf(gain_db / 40.0);
+        let w = std::f32::consts::TAU * freq / rate;
+        let alpha = w.sin() / (2.0 * q);
+        let a0 = 1.0 + alpha / a;
+        Self {
+            b0: (1.0 + alpha * a) / a0,
+            b1: -2.0 * w.cos() / a0,
+            b2: (1.0 - alpha * a) / a0,
+            a1: -2.0 * w.cos() / a0,
+            a2: (1.0 - alpha / a) / a0,
+            z1: 0.0,
+            z2: 0.0,
+        }
+    }
+
+    #[inline]
+    pub fn process(&mut self, x: f32) -> f32 {
+        let y = self.b0 * x + self.z1;
+        self.z1 = self.b1 * x - self.a1 * y + self.z2;
+        self.z2 = self.b2 * x - self.a2 * y;
+        y
+    }
+}
+
+const EQ_FREQS: [f32; 10] = [
+    31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0,
+];
+
+/// 10-band EQ. State per channel (max 2).
+#[derive(uniffi::Object)]
+pub struct Equalizer {
+    inner: std::sync::Mutex<EqState>,
+}
+
+struct EqState {
+    rate: f32,
+    gains: [f32; 10],
+    filters: [[Option<Biquad>; 10]; 2],
+}
+
+#[uniffi::export]
+impl Equalizer {
+    #[uniffi::constructor]
+    pub fn new() -> std::sync::Arc<Self> {
+        std::sync::Arc::new(Self {
+            inner: std::sync::Mutex::new(EqState {
+                rate: 44100.0,
+                gains: [0.0; 10],
+                filters: [
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                ],
+            }),
+        })
+    }
+
+    pub fn set_gains(&self, gains: Vec<f32>) {
+        let mut state = self.inner.lock().unwrap();
+        for (i, gain) in gains.iter().take(10).enumerate() {
+            state.gains[i] = gain.clamp(-12.0, 12.0);
+        }
+        state.rebuild();
+    }
+
+    pub fn set_rate(&self, rate: f32) {
+        let mut state = self.inner.lock().unwrap();
+        if (state.rate - rate).abs() > 1.0 {
+            state.rate = rate;
+            state.rebuild();
+        }
+    }
+
+    /// Process interleaved samples in place semantics (returns new vec).
+    pub fn process(&self, samples: Vec<f32>, channels: u32) -> Vec<f32> {
+        let mut state = self.inner.lock().unwrap();
+        if state.gains.iter().all(|gain| *gain == 0.0) {
+            return samples;
+        }
+        let channels = channels.clamp(1, 2) as usize;
+        let mut out = samples;
+        for (index, sample) in out.iter_mut().enumerate() {
+            let channel = index % channels;
+            let mut value = *sample;
+            for band in 0..10 {
+                if let Some(filter) = &mut state.filters[channel][band] {
+                    value = filter.process(value);
+                }
+            }
+            *sample = value.clamp(-1.0, 1.0);
+        }
+        out
+    }
+}
+
+impl EqState {
+    fn rebuild(&mut self) {
+        for channel in 0..2 {
+            for band in 0..10 {
+                self.filters[channel][band] = if self.gains[band] == 0.0 {
+                    None
+                } else {
+                    Some(Biquad::peaking(
+                        self.rate,
+                        EQ_FREQS[band],
+                        1.41,
+                        self.gains[band],
+                    ))
+                };
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod eq_tests {
+    use super::*;
+
+    #[test]
+    fn flat_eq_is_identity() {
+        let eq = Equalizer::new();
+        assert_eq!(eq.process(vec![0.5, -0.5], 2), vec![0.5, -0.5]);
+    }
+
+    #[test]
+    fn boost_changes_signal() {
+        let eq = Equalizer::new();
+        eq.set_gains(vec![0.0, 0.0, 0.0, 0.0, 0.0, 12.0, 0.0, 0.0, 0.0, 0.0]);
+        let input: Vec<f32> = (0..4410)
+            .map(|i| (i as f32 * std::f32::consts::TAU * 1000.0 / 44100.0).sin() * 0.5)
+            .collect();
+        let output = eq.process(input.clone(), 1);
+        let in_peak = input.iter().fold(0.0f32, |p, s| p.max(s.abs()));
+        let out_peak = output.iter().fold(0.0f32, |p, s| p.max(s.abs()));
+        assert!(out_peak > in_peak);
+    }
+}

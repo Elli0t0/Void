@@ -73,4 +73,5 @@
     <string name="excluded_folders_hint">Comma separated, e.g. Recordings, Voice</string>
     <string name="recently_added">Recently added</string>
     <string name="recently_played">Recently played</string>
+    <string name="equalizer">Equalizer</string>
 </resources>
