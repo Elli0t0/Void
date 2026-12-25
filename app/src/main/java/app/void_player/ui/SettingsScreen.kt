@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -62,17 +63,11 @@ fun SettingsScreen() {
                 GlassIntensity.Light to R.string.glass_light,
                 GlassIntensity.Full to R.string.glass_full
             ).forEach { (value, label) ->
-                Text(
-                    text = stringResource(label),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (intensity == value) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier
-                        .clickable { GlassSettings.setIntensity(context, value) }
-                        .padding(end = 24.dp, top = 8.dp, bottom = 8.dp)
+                FilterChip(
+                    selected = intensity == value,
+                    onClick = { GlassSettings.setIntensity(context, value) },
+                    label = { Text(stringResource(label)) },
+                    modifier = Modifier.padding(end = 8.dp)
                 )
             }
         }
