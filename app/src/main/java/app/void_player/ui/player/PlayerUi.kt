@@ -506,7 +506,13 @@ private fun LyricsView(song: Song, positionMs: Long) {
             }
         )
     }
-    LazyColumn(modifier = Modifier.height(220.dp)) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(currentIndex) {
+        if (currentIndex >= 0) {
+            listState.animateScrollToItem(currentIndex)
+        }
+    }
+    LazyColumn(state = listState, modifier = Modifier.height(220.dp)) {
         itemsIndexed(lines) { index, line ->
             val isCurrent = index == currentIndex
             val isRtl = line.text.any { it in '\u0590'..'\u08FF' }

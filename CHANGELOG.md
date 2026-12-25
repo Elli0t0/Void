@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.2
+- Embedded ID3 lyrics, enhanced-LRC word stamps, lyrics auto-scroll.
+
 ## 0.3.1
 - Lyrics: import .lrc, per-song offset, long-press lines to select and share a lyric card.
 

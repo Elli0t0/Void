@@ -146,15 +146,36 @@ pub fn parse_lrc(content: String) -> Vec<LyricLine> {
         if stamps.is_empty() {
             continue;
         }
+        let text = strip_word_stamps(rest);
         for ms in stamps {
             lines.push(LyricLine {
                 time_ms: ms,
-                text: rest.to_string(),
+                text: text.clone(),
             });
         }
     }
     lines.sort_by_key(|line| line.time_ms);
     lines
+}
+
+/// Remove enhanced-LRC word stamps like <00:12.34> from a line.
+fn strip_word_stamps(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find('<') {
+        out.push_str(&rest[..start]);
+        let Some(end) = rest[start..].find('>') else {
+            out.push_str(&rest[start..]);
+            return out.trim().to_string();
+        };
+        let tag = &rest[start + 1..start + end];
+        if parse_stamp(tag).is_none() {
+            out.push_str(&rest[start..=start + end]);
+        }
+        rest = &rest[start + end + 1..];
+    }
+    out.push_str(rest);
+    out.trim().to_string()
 }
 
 fn parse_stamp(tag: &str) -> Option<i64> {
