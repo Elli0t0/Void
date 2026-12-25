@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import app.void_player.R
 import app.void_player.data.Song
 import app.void_player.data.SongRepository
+import app.void_player.data.db.VoidDatabase
 import app.void_player.playback.PlayerController
 
 @Composable
@@ -30,6 +31,14 @@ fun HomeScreen() {
     val songs by repository.songs.collectAsState(initial = emptyList())
     val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
     val queue by PlayerController.queue.collectAsState()
+    val recentIds by VoidDatabase.get(context).historyDao()
+        .observeRecentSongIds().collectAsState(initial = emptyList())
+    val playCount by VoidDatabase.get(context).historyDao()
+        .observePlayCount().collectAsState(initial = 0)
+    val recentlyPlayed = remember(songs, recentIds, queue) {
+        val byId = songs.associateBy { it.id }
+        recentIds.mapNotNull { byId[it] }.take(10).ifEmpty { queue.take(10) }
+    }
     val recentlyAdded = remember(songs) {
         songs.sortedByDescending { it.dateModified }.take(10)
     }
@@ -48,8 +57,16 @@ fun HomeScreen() {
                 modifier = Modifier.padding(24.dp)
             )
         }
+        item {
+            Text(
+                text = stringResource(R.string.total_plays, playCount),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
         section(R.string.recently_added, recentlyAdded, repository, favoriteIds)
-        section(R.string.recently_played, queue.take(10), repository, favoriteIds)
+        section(R.string.recently_played, recentlyPlayed, repository, favoriteIds)
         section(R.string.section_favorites, favorites, repository, favoriteIds)
     }
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0
+- Listening history, recently played from history, total plays stat.
+
 ## 0.4.3
 - EQ presets and audio info in full player.
 

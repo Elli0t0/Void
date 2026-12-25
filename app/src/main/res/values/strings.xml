@@ -74,4 +74,6 @@
     <string name="recently_added">Recently added</string>
     <string name="recently_played">Recently played</string>
     <string name="equalizer">Equalizer</string>
+    <string name="stats">Stats</string>
+    <string name="total_plays">Total plays: %1$d</string>
 </resources>
