@@ -35,7 +35,6 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.KeyboardArrowDown as ArrowDownIcon
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
@@ -464,7 +463,7 @@ private fun QueueList(onClose: () -> Unit) {
                         }
                     ) {
                         Icon(
-                            ArrowDownIcon,
+                            Icons.Rounded.KeyboardArrowDown,
                             contentDescription = "Move down"
                         )
                     }
