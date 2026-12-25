@@ -31,7 +31,18 @@ import androidx.compose.ui.unit.dp
 import app.void_player.R
 import kotlinx.coroutines.launch
 import app.void_player.ui.glass.GlassIntensity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
 import app.void_player.data.Backup
+import app.void_player.data.SongRepository
 import app.void_player.playback.EqState
 import app.void_player.playback.PlayerController
 import app.void_player.ui.glass.GlassSettings
@@ -72,27 +83,109 @@ fun SettingsScreen() {
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
-        var excluded by androidx.compose.runtime.remember {
+        Text(
+            "Library Structure",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        val repository = remember { SongRepository(context) }
+        val allSongs by repository.songs
+            .collectAsState(initial = emptyList())
+        val folders = remember(allSongs) {
+            allSongs.groupBy { it.folder }
+                .entries.sortedBy { it.key.lowercase() }
+        }
+        var excludedSet by remember {
             androidx.compose.runtime.mutableStateOf(
                 context.getSharedPreferences("library", Context.MODE_PRIVATE)
-                    .getString("excluded_folders", "") ?: ""
+                    .getString("excluded_folders", "")
+                    ?.split(",")?.map { it.trim() }
+                    ?.filter { it.isNotEmpty() }?.toSet()
+                    ?: emptySet()
             )
         }
-        Text(
-            stringResource(R.string.excluded_folders),
-            style = MaterialTheme.typography.titleMedium
-        )
-        OutlinedTextField(
-            value = excluded,
-            onValueChange = {
-                excluded = it
-                context.getSharedPreferences("library", Context.MODE_PRIVATE)
-                    .edit().putString("excluded_folders", it).apply()
-            },
-            singleLine = true,
-            label = { Text(stringResource(R.string.excluded_folders_hint)) },
-            modifier = Modifier.padding(top = 8.dp)
-        )
+        val refreshScope = rememberCoroutineScope()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Folder, contentDescription = null)
+                Column(modifier = Modifier.padding(start = 16.dp)) {
+                    Text(
+                        "Excluded Directories",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        "Folders here will be skipped when " +
+                            "scanning your library.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            val folderNames = (folders.map { it.key } + excludedSet)
+                .distinct().sortedBy { it.lowercase() }
+            folderNames.forEach { folder ->
+                val folderSongs = folders
+                    .firstOrNull { it.key == folder }?.value
+                    ?: emptyList()
+                val isExcluded = folder in excludedSet
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            folder.ifBlank { "Root" },
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 1
+                        )
+                        Text(
+                            "${folderSongs.size} songs",
+                            style = MaterialTheme.typography.bodySmall,
+                            color =
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = isExcluded,
+                        onCheckedChange = { checked ->
+                            excludedSet = if (checked) {
+                                excludedSet + folder
+                            } else {
+                                excludedSet - folder
+                            }
+                            context.getSharedPreferences(
+                                "library", Context.MODE_PRIVATE
+                            ).edit()
+                                .putString(
+                                    "excluded_folders",
+                                    excludedSet.joinToString(",")
+                                ).apply()
+                            refreshScope.launch {
+                                runCatching { repository.refresh(context) }
+                            }
+                        }
+                    )
+                }
+            }
+            if (folders.isEmpty()) {
+                Text(
+                    "No folders yet. Grant library access first.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(24.dp))
         val speed by PlayerController.speed.collectAsState()
         Text(
