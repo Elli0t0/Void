@@ -220,24 +220,36 @@ fun FavoriteList(songs: List<Song>, repository: SongRepository) {
         return
     }
     val context = LocalContext.current
-    LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
-        ) {
-        items(favorites.withIndex().toList(), key = { it.value.id }) { (index, song) ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { PlayerController.playQueue(context, favorites, index) }
-                    .padding(vertical = 8.dp)
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            "${favorites.size} songs",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton(
+                "Shuffle", Icons.Rounded.Shuffle, Modifier.weight(1f)
             ) {
-                Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text(
-                    song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
+                PlayerController.playQueue(context, favorites.shuffled(), 0)
+            }
+            PillButton(
+                "Play", Icons.Rounded.PlayArrow,
+                Modifier.weight(1f), filled = true
+            ) {
+                PlayerController.playQueue(context, favorites, 0)
+            }
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout
+                .PaddingValues(bottom = LocalBottomInset.current + 16.dp)
+        ) {
+            items(
+                favorites.withIndex().toList(),
+                key = { it.value.id }
+            ) { (index, song) ->
+                SongRow(song, favorites, index, repository, true)
             }
         }
     }
