@@ -105,26 +105,7 @@ jobs:
               echo "KEY_ALIAS=$KEY_ALIAS"
               echo "KEY_PASSWORD=$KEY_PASSWORD"
             } >> "$GITHUB_ENV"
-            echo "key_generated=false" >> "$GITHUB_OUTPUT"
             echo "Using release signing secrets."
-          else
-            echo "::warning::No KEYSTORE_B64 secret found. Generating a one-time release key and uploading it as artifact void-signing-keystore. Save it as KEYSTORE_B64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD secrets before the next release, then delete the artifact."
-            GEN_PASS=$(openssl rand -hex 16)
-            echo "::add-mask::$GEN_PASS"
-            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias void \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$GEN_PASS" -keypass "$GEN_PASS" \
-              -dname "CN=Void, OU=Void, O=Void, L=Unknown, ST=Unknown, C=US" > /dev/null 2>&1
-            cp "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/void-release.jks"
-            {
-              echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
-              echo "KEYSTORE_PASSWORD=$GEN_PASS"
-              echo "KEY_ALIAS=void"
-              echo "KEY_PASSWORD=$GEN_PASS"
-              echo "VOID_GENERATED_PASSWORD=$GEN_PASS"
-            } >> "$GITHUB_ENV"
-            echo "key_generated=true" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Build release APK
         run: gradle assembleRelease
