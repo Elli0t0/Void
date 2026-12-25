@@ -57,6 +57,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import app.void_player.data.Lyrics
 import app.void_player.data.Waveform
@@ -420,6 +422,61 @@ private fun LyricsView(song: Song, positionMs: Long) {
             runCatching { Lyrics.load(context, song) }.getOrDefault(emptyList())
         }
     }
+    var reload by remember(song.id) {
+        androidx.compose.runtime.mutableIntStateOf(0)
+    }
+    LaunchedEffect(song.id, reload) {
+        if (reload > 0) {
+            lines = withContext(Dispatchers.IO) {
+                runCatching { Lyrics.load(context, song) }.getOrDefault(emptyList())
+            }
+        }
+    }
+    val picker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            Lyrics.import(context, song.id, uri)
+            reload++
+        }
+    }
+    var offsetMs by remember(song.id) {
+        androidx.compose.runtime.mutableLongStateOf(
+            context.getSharedPreferences("lyrics", android.content.Context.MODE_PRIVATE)
+                .getLong("offset-${song.id}", 0L)
+        )
+    }
+    Row {
+        Text(
+            text = stringResource(R.string.import_lrc),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .clickable { picker.launch(arrayOf("*/*")) }
+                .padding(end = 24.dp)
+        )
+        Text(
+            text = "-0.5s",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .clickable {
+                    offsetMs -= 500
+                    context.getSharedPreferences(
+                        "lyrics", android.content.Context.MODE_PRIVATE
+                    ).edit().putLong("offset-${song.id}", offsetMs).apply()
+                }
+                .padding(end = 16.dp)
+        )
+        Text(
+            text = "+0.5s",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.clickable {
+                offsetMs += 500
+                context.getSharedPreferences(
+                    "lyrics", android.content.Context.MODE_PRIVATE
+                ).edit().putLong("offset-${song.id}", offsetMs).apply()
+            }
+        )
+    }
     if (lines.isEmpty()) {
         Text(
             text = stringResource(R.string.no_lyrics),
@@ -428,7 +485,7 @@ private fun LyricsView(song: Song, positionMs: Long) {
         )
         return
     }
-    val currentIndex = lines.indexOfLast { it.timeMs <= positionMs }
+    val currentIndex = lines.indexOfLast { it.timeMs + offsetMs <= positionMs }
     LazyColumn(modifier = Modifier.height(220.dp)) {
         itemsIndexed(lines) { index, line ->
             val isCurrent = index == currentIndex

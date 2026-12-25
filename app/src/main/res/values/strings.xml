@@ -65,4 +65,5 @@
     <string name="dynamic_color">Dynamic color</string>
     <string name="lyrics">Lyrics</string>
     <string name="no_lyrics">No lyrics found</string>
+    <string name="import_lrc">Import .lrc</string>
 </resources>
