@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Checkbox
@@ -173,29 +174,32 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
         }
         if (selecting && selectedSongs.isNotEmpty()) {
             Spacer(modifier = Modifier.height(8.dp))
-            Row {
-                Text(
-                    text = stringResource(R.string.play_selected, selectedSongs.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable {
-                        PlayerController.playQueue(context, selectedSongs, 0)
-                    }
-                )
-                Text(
-                    text = stringResource(R.string.favorite),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .padding(start = 24.dp)
-                        .clickable {
-                            scope.launch {
-                                selectedSongs.forEach {
-                                    repository.setFavorite(it.id, true)
-                                }
-                            }
+            Row(
+                horizontalArrangement =
+                    androidx.compose.foundation.layout.Arrangement
+                        .spacedBy(8.dp)
+            ) {
+                PillButton(
+                    stringResource(
+                        R.string.play_selected, selectedSongs.size
+                    ),
+                    Icons.Rounded.PlayArrow,
+                    Modifier.weight(1f),
+                    filled = true
+                ) {
+                    PlayerController.playQueue(context, selectedSongs, 0)
+                }
+                PillButton(
+                    stringResource(R.string.favorite),
+                    Icons.Rounded.Favorite,
+                    Modifier.weight(1f)
+                ) {
+                    scope.launch {
+                        selectedSongs.forEach {
+                            repository.setFavorite(it.id, true)
                         }
-                )
+                    }
+                }
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
