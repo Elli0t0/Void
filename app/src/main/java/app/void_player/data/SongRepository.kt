@@ -49,6 +49,10 @@ class SongRepository(context: Context) {
         }
     }
 
+    suspend fun updateTags(song: Song, title: String, artist: String, album: String) {
+        dao.updateTags(song.id, title, artist, album)
+    }
+
     val songs: Flow<List<Song>> = dao.observeAll().map { rows ->
         rows.map { row ->
             Song(

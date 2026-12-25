@@ -30,7 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -173,6 +172,7 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
     val isCurrent = currentId == song.id
     var menuOpen by remember { mutableStateOf(false) }
     var playlistPicker by remember { mutableStateOf(false) }
+    var tagEditor by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Box {
     Row(
@@ -248,12 +248,69 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             }
         )
         DropdownMenuItem(
+            text = { Text(stringResource(R.string.edit_tags)) },
+            onClick = {
+                menuOpen = false
+                tagEditor = true
+            }
+        )
+        DropdownMenuItem(
             text = { Text(stringResource(R.string.add_to_queue)) },
             onClick = {
                 menuOpen = false
                 PlayerController.addToQueue(context, song)
             }
         )
+    }
+    if (tagEditor) {
+        var title by remember(song.id) { mutableStateOf(song.title) }
+        var artist by remember(song.id) { mutableStateOf(song.artist) }
+        var album by remember(song.id) { mutableStateOf(song.album) }
+        GlassDialog(onDismiss = { tagEditor = false }) {
+            Column {
+                Text(
+                    stringResource(R.string.edit_tags),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                androidx.compose.material3.OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text(stringResource(R.string.title)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                androidx.compose.material3.OutlinedTextField(
+                    value = artist,
+                    onValueChange = { artist = it },
+                    label = { Text(stringResource(R.string.artist)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                androidx.compose.material3.OutlinedTextField(
+                    value = album,
+                    onValueChange = { album = it },
+                    label = { Text(stringResource(R.string.album)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row {
+                    TextButton(onClick = { tagEditor = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                    TextButton(onClick = {
+                        scope.launch {
+                            repository.updateTags(song, title, artist, album)
+                        }
+                        tagEditor = false
+                    }) {
+                        Text(stringResource(R.string.save))
+                    }
+                }
+            }
+        }
     }
     if (playlistPicker) {
         val playlists by repository.playlists.collectAsState(initial = emptyList())

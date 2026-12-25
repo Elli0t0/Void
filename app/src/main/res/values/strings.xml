@@ -86,4 +86,9 @@
     <string name="pitch">Pitch</string>
     <string name="replaygain">ReplayGain</string>
     <string name="crossfade">Crossfade</string>
+    <string name="edit_tags">Edit tags</string>
+    <string name="title">Title</string>
+    <string name="artist">Artist</string>
+    <string name="album">Album</string>
+    <string name="save">Save</string>
 </resources>
