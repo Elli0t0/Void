@@ -31,7 +31,7 @@ fun SmartPlaylistList(songs: List<Song>, repository: SongRepository) {
         songs.sortedByDescending { it.dateModified }.take(50)
     }
     val favorites = songs.filter { it.id in favoriteIds.toSet() }
-    LazyColumn(contentPadding = PaddingValues(bottom = 180.dp)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = LocalBottomInset.current + 16.dp)) {
         item {
             Text(
                 stringResource(R.string.most_played),

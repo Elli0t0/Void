@@ -80,7 +80,7 @@ fun PlaylistList(songs: List<Song>, repository: SongRepository) {
             Spacer(modifier = Modifier.height(8.dp))
             LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
                 items(
                     playlistSongs.withIndex().toList(),
@@ -133,7 +133,7 @@ fun PlaylistList(songs: List<Song>, repository: SongRepository) {
         Spacer(modifier = Modifier.height(8.dp))
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
             items(playlists, key = { it.id }) { playlist ->
                 Text(
@@ -199,7 +199,7 @@ fun FavoriteList(songs: List<Song>, repository: SongRepository) {
     val context = LocalContext.current
     LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
         items(favorites.withIndex().toList(), key = { it.value.id }) { (index, song) ->
             Column(

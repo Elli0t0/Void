@@ -44,7 +44,8 @@ fun SettingsScreen() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp)
+            .padding(horizontal = 24.dp)
+            .padding(bottom = LocalBottomInset.current + 16.dp)
     ) {
         Text(
             stringResource(R.string.tab_settings),

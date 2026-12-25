@@ -59,7 +59,7 @@ fun GlassSurface(
                     )
                 },
                 onDrawSurface = {
-                    drawRect(Color.Black.copy(alpha = 0.25f))
+                    drawRect(Color.Black.copy(alpha = 0.45f))
                     drawRoundRect(
                         brush = Brush.verticalGradient(
                             listOf(
@@ -78,7 +78,7 @@ fun GlassSurface(
     } else {
         Box(
             modifier = modifier.background(
-                Color(0xFF1A1A1A).copy(alpha = 0.92f),
+                Color(0xFF1A1A1A),
                 shape
             )
         ) {

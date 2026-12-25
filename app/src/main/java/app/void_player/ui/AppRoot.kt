@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -45,6 +47,8 @@ import app.void_player.ui.player.MiniPlayer
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
+val LocalBottomInset = compositionLocalOf { 0.dp }
+
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
     Home(R.string.tab_home, Icons.Filled.Home),
     Library(R.string.tab_library, Icons.Filled.List),
@@ -58,7 +62,11 @@ fun AppRoot() {
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val context = LocalContext.current
-    val backdrop = rememberLayerBackdrop()
+    val bg = MaterialTheme.colorScheme.background
+    val backdrop = rememberLayerBackdrop {
+        drawRect(bg)
+        drawContent()
+    }
     LaunchedEffect(Unit) {
         app.void_player.ui.glass.GlassSettings.load(context)
         PlayerController.ensureConnected(context)
@@ -135,16 +143,19 @@ fun AppRoot() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = padding.calculateBottomPadding())
                 .background(MaterialTheme.colorScheme.background)
                 .layerBackdrop(backdrop),
             contentAlignment = Alignment.Center
         ) {
-            when (selected) {
-                Tab.Home -> HomeScreen()
-                Tab.Library -> LibraryScreen()
-                Tab.Search -> SearchScreen()
-                Tab.Settings -> SettingsScreen()
+            CompositionLocalProvider(
+                LocalBottomInset provides padding.calculateBottomPadding()
+            ) {
+                when (selected) {
+                    Tab.Home -> HomeScreen()
+                    Tab.Library -> LibraryScreen()
+                    Tab.Search -> SearchScreen()
+                    Tab.Settings -> SettingsScreen()
+                }
             }
         }
     }

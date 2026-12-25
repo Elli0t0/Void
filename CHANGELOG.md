@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.12
+- Layout: backdrop includes background, real bottom inset for all lists, Settings scrolls fully, opaque Simple surfaces, Library padding fixed.
+
 ## 0.5.11
 - Data bugs: full song fields (dateAdded/year/mime/size), DB v6, real Recently added, correct audio quality, queue restore from Room. Settings scroll fix included.
 

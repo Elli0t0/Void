@@ -78,7 +78,7 @@ fun SearchScreen() {
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
             items(results.withIndex().toList(), key = { it.value.id }) { (index, song) ->
                 Column(
