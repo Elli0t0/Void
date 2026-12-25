@@ -189,3 +189,109 @@ mod lrc_tests {
         assert_eq!(lines[2].time_ms, 120_000);
     }
 }
+
+/// Extract unsynced lyrics (USLT) from ID3v2.3/2.4 tag bytes.
+/// Returns empty string when absent.
+#[uniffi::export]
+pub fn id3_lyrics(bytes: Vec<u8>) -> String {
+    if bytes.len() < 10 || &bytes[0..3] != b"ID3" {
+        return String::new();
+    }
+    let version = bytes[3];
+    let tag_size = ((bytes[6] as usize & 0x7f) << 21)
+        | ((bytes[7] as usize & 0x7f) << 14)
+        | ((bytes[8] as usize & 0x7f) << 7)
+        | (bytes[9] as usize & 0x7f);
+    let end = (10 + tag_size).min(bytes.len());
+    let mut pos = 10;
+    while pos + 10 <= end {
+        let id = &bytes[pos..pos + 4];
+        if id[0] == 0 {
+            break;
+        }
+        let size = if version >= 4 {
+            ((bytes[pos + 4] as usize & 0x7f) << 21)
+                | ((bytes[pos + 5] as usize & 0x7f) << 14)
+                | ((bytes[pos + 6] as usize & 0x7f) << 7)
+                | (bytes[pos + 7] as usize & 0x7f)
+        } else {
+            u32::from_be_bytes([
+                bytes[pos + 4],
+                bytes[pos + 5],
+                bytes[pos + 6],
+                bytes[pos + 7],
+            ]) as usize
+        };
+        let frame_start = pos + 10;
+        let frame_end = (frame_start + size).min(end);
+        if id == b"USLT" && frame_end > frame_start + 4 {
+            return decode_uslt(&bytes[frame_start..frame_end]);
+        }
+        pos = frame_start + size;
+    }
+    String::new()
+}
+
+fn decode_uslt(frame: &[u8]) -> String {
+    // encoding(1) + language(3) + descriptor(null-terminated) + text
+    let encoding = frame[0];
+    let rest = &frame[4..];
+    let text = match encoding {
+        1 | 2 => {
+            // UTF-16: descriptor ends at double null
+            let mut i = 0;
+            while i + 1 < rest.len() && !(rest[i] == 0 && rest[i + 1] == 0) {
+                i += 2;
+            }
+            let body = &rest[(i + 2).min(rest.len())..];
+            let units: Vec<u16> = body
+                .chunks_exact(2)
+                .map(|pair| {
+                    if encoding == 1 && body.len() >= 2 && body[0] == 0xFE && body[1] == 0xFF {
+                        u16::from_be_bytes([pair[0], pair[1]])
+                    } else {
+                        u16::from_le_bytes([pair[0], pair[1]])
+                    }
+                })
+                .collect();
+            String::from_utf16_lossy(&units)
+        }
+        _ => {
+            let start = rest.iter().position(|b| *b == 0).map(|i| i + 1).unwrap_or(0);
+            String::from_utf8_lossy(&rest[start..]).into_owned()
+        }
+    };
+    text.trim_matches('\u{feff}').trim().to_string()
+}
+
+#[cfg(test)]
+mod id3_tests {
+    use super::*;
+
+    #[test]
+    fn extracts_uslt() {
+        let mut frame = Vec::new();
+        frame.extend_from_slice(b"USLT");
+        let body: Vec<u8> = {
+            let mut b = vec![3u8];
+            b.extend_from_slice(b"eng");
+            b.push(0);
+            b.extend_from_slice(b"Hello lyrics");
+            b
+        };
+        frame.extend_from_slice(&(body.len() as u32).to_be_bytes());
+        frame.extend_from_slice(&[0, 0]);
+        frame.extend_from_slice(&body);
+        let mut tag = Vec::new();
+        tag.extend_from_slice(b"ID3");
+        tag.extend_from_slice(&[3, 0, 0]);
+        let size = frame.len();
+        tag.push(((size >> 21) & 0x7f) as u8);
+        tag.push(((size >> 14) & 0x7f) as u8);
+        tag.push(((size >> 7) & 0x7f) as u8);
+        tag.push((size & 0x7f) as u8);
+        tag.extend_from_slice(&frame);
+        assert_eq!(id3_lyrics(tag), "Hello lyrics");
+        assert_eq!(id3_lyrics(vec![1, 2, 3]), "");
+    }
+}

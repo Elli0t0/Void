@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import java.io.File
 import uniffi.void_core.LyricLine
+import uniffi.void_core.id3Lyrics
 import uniffi.void_core.parseLrc
 
 object Lyrics {
@@ -15,10 +16,40 @@ object Lyrics {
             return runCatching { parseLrc(imported.readText()) }
                 .getOrDefault(emptyList())
         }
+        embedded(context, song)?.let { return it }
         val path = queryPath(context, song.id) ?: return emptyList()
         val lrc = File(path.substringBeforeLast('.') + ".lrc")
         if (!lrc.exists()) return emptyList()
         return runCatching { parseLrc(lrc.readText()) }.getOrDefault(emptyList())
+    }
+
+    /** Embedded ID3 USLT lyrics, parsed in Rust. */
+    private fun embedded(context: Context, song: Song): List<LyricLine>? {
+        val uri = Uri.parse("content://media/external/audio/media/${song.id}")
+        val bytes = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                val header = ByteArray(10)
+                if (input.read(header) < 10) return@use null
+                val size = ((header[6].toInt() and 0x7f) shl 21) or
+                    ((header[7].toInt() and 0x7f) shl 14) or
+                    ((header[8].toInt() and 0x7f) shl 7) or
+                    (header[9].toInt() and 0x7f)
+                val rest = ByteArray(size.coerceAtMost(2_000_000))
+                var read = 0
+                while (read < rest.size) {
+                    val chunk = input.read(rest, read, rest.size - read)
+                    if (chunk < 0) break
+                    read += chunk
+                }
+                header + rest.copyOf(read)
+            }
+        }.getOrNull() ?: return null
+        val text = id3Lyrics(bytes.toList())
+        if (text.isBlank()) return null
+        val synced = parseLrc(text)
+        if (synced.isNotEmpty()) return synced
+        return text.lines().filter { it.isNotBlank() }
+            .map { LyricLine(0L, it) }
     }
 
     fun import(context: Context, songId: Long, uri: Uri) {
