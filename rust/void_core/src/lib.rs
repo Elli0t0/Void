@@ -612,3 +612,42 @@ mod loudness_tests {
         assert_eq!(loudness_gain_db(vec![]), 0.0);
     }
 }
+
+/// Most "colourful and common" colour of a small ARGB thumbnail.
+#[uniffi::export]
+pub fn accent_color(pixels: Vec<u32>) -> u32 {
+    let mut bins = vec![(0f32, 0f32, 0f32, 0f32); 4096];
+    for p in pixels {
+        let (r, g, b) = ((p >> 16) & 255, (p >> 8) & 255, p & 255);
+        let max = r.max(g).max(b) as f32;
+        let min = r.min(g).min(b) as f32;
+        let w = 0.1
+            + if max > 0.0 { (max - min) / max } else { 0.0 } * (max / 255.0);
+        let i = (((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4)) as usize;
+        let e = &mut bins[i];
+        e.0 += w;
+        e.1 += r as f32 * w;
+        e.2 += g as f32 * w;
+        e.3 += b as f32 * w;
+    }
+    let best = bins.iter().max_by(|a, b| a.0.total_cmp(&b.0)).unwrap();
+    if best.0 == 0.0 {
+        return 0xFF8AB4F8;
+    }
+    let c = |v: f32| (v / best.0) as u32;
+    0xFF00_0000 | (c(best.1) << 16) | (c(best.2) << 8) | c(best.3)
+}
+
+#[cfg(test)]
+mod accent_tests {
+    use super::*;
+
+    #[test]
+    fn picks_colourful() {
+        let mut px = vec![0xFF202020u32; 100];
+        px.extend(vec![0xFFFF00FFu32; 100]);
+        let c = accent_color(px);
+        assert!(c >> 16 & 255 > 150);
+        assert_eq!(accent_color(vec![]), 0xFF8AB4F8);
+    }
+}

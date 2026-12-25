@@ -6,10 +6,13 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import android.os.Build
 import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import app.void_player.ui.glass.GlassSettings
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val VoidColorScheme = darkColorScheme(
@@ -34,7 +37,11 @@ private val VoidShapes = Shapes(
 @Composable
 fun VoidTheme(content: @Composable () -> Unit) {
     val dynamic = GlassSettings.dynamicColor.collectAsState().value
-    val scheme = if (dynamic && Build.VERSION.SDK_INT >= 31) {
+    val accent by animateColorAsState(
+        Accent.color.collectAsState().value,
+        label = "accent"
+    )
+    val base = if (dynamic && Build.VERSION.SDK_INT >= 31) {
         dynamicDarkColorScheme(LocalContext.current).copy(
             background = VoidBlack,
             surface = VoidSurface
@@ -42,6 +49,12 @@ fun VoidTheme(content: @Composable () -> Unit) {
     } else {
         VoidColorScheme
     }
+    val scheme = base.copy(
+        primary = accent,
+        onPrimary = Color.Black,
+        primaryContainer = accent.copy(alpha = 0.25f),
+        onPrimaryContainer = accent
+    )
     MaterialTheme(
         colorScheme = scheme,
         typography = VoidTypography,

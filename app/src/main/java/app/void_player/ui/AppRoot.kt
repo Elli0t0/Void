@@ -61,6 +61,10 @@ fun AppRoot() {
     var selected by rememberSaveable { mutableStateOf(Tab.Home) }
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
+    val accentContext = LocalContext.current
+    LaunchedEffect(currentSong?.id) {
+        app.void_player.ui.theme.Accent.update(accentContext, currentSong)
+    }
     val context = LocalContext.current
     val bg = MaterialTheme.colorScheme.background
     val backdrop = rememberLayerBackdrop {

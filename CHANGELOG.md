@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+- Theme foundation: material-icons-extended, Rust accent colour from artwork (animated into primary), shared PillButton/RoundIconButton/SectionHeader/SongRow components.
+
 ## 0.5.12
 - Layout: backdrop includes background, real bottom inset for all lists, Settings scrolls fully, opaque Simple surfaces, Library padding fixed.
 
