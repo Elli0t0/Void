@@ -76,7 +76,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import app.void_player.data.Waveform
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -86,7 +88,6 @@ import androidx.compose.ui.platform.LocalContext
 import app.void_player.data.AudioInfo
 import app.void_player.data.Lyrics
 import app.void_player.ui.Artwork
-import app.void_player.data.Waveform
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
@@ -456,7 +457,9 @@ private fun QueueList(onClose: () -> Unit) {
 private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit) {
     val context = LocalContext.current
     var peaks by remember(song.id) {
-        androidx.compose.runtime.mutableStateOf<List<Float>>(emptyList())
+        androidx.compose.runtime.mutableStateOf(
+            Waveform.cached(context, song.id) ?: emptyList()
+        )
     }
     LaunchedEffect(song.id) {
         peaks = withContext(Dispatchers.IO) {
@@ -474,8 +477,15 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                     onSeek((offset.x / size.width).coerceIn(0f, 1f))
                 }
             }
+            .pointerInput(song.id) {
+                detectHorizontalDragGestures { change, _ ->
+                    onSeek(
+                        (change.position.x / size.width).coerceIn(0f, 1f)
+                    )
+                }
+            }
     ) {
-        val bars = if (peaks.isEmpty()) List(64) { 0.15f } else peaks
+        val bars = if (peaks.isEmpty()) List(96) { 0.15f } else peaks
         val barWidth = size.width / bars.size
         bars.forEachIndexed { index, peak ->
             val height = (peak.coerceIn(0.05f, 1f)) * size.height
