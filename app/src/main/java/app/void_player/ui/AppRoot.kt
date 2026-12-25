@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -49,9 +49,9 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 val LocalBottomInset = compositionLocalOf { 0.dp }
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
-    Home(R.string.tab_home, Icons.Filled.Home),
-    Library(R.string.tab_library, Icons.Filled.List),
-    Settings(R.string.tab_settings, Icons.Filled.Settings)
+    Home(R.string.tab_home, Icons.Rounded.Home),
+    Library(R.string.tab_library, Icons.Rounded.LibraryMusic),
+    Settings(R.string.tab_settings, Icons.Rounded.Settings)
 }
 
 @Composable
@@ -121,7 +121,7 @@ fun AppRoot() {
                                     tab.icon,
                                     contentDescription = stringResource(tab.labelRes),
                                     tint = if (isSelected) {
-                                        MaterialTheme.colorScheme.onSurface
+                                        MaterialTheme.colorScheme.primary
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     }
