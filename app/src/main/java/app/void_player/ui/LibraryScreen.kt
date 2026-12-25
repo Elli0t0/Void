@@ -330,24 +330,23 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             )
             Spacer(modifier = Modifier.size(8.dp))
         }
-        Column(horizontalAlignment = Alignment.End) {
+        if (isCurrent) {
+            Icon(
+                if (isPlaying) {
+                    Icons.Rounded.Equalizer
+                } else {
+                    Icons.Rounded.Pause
+                },
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
+        } else {
             Text(
                 text = formatDuration(song.durationMs),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (isCurrent) {
-                Icon(
-                    if (isPlaying) {
-                        Icons.Rounded.Equalizer
-                    } else {
-                        Icons.Rounded.Pause
-                    },
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
         Icon(
             if (isFavorite) {
