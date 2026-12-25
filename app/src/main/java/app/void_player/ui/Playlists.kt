@@ -1,6 +1,13 @@
 package app.void_player.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,35 +54,78 @@ fun PlaylistList(songs: List<Song>, repository: SongRepository) {
             .collectAsState(initial = emptyList())
         val byId = remember(songs) { songs.associateBy { it.id } }
         val playlistSongs = ids.mapNotNull { byId[it] }
+        val favoriteIds by repository.favoriteIds
+            .collectAsState(initial = emptyList())
         Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                RoundIconButton(Icons.Rounded.ArrowBack, "Back") {
+                    opened = null
+                }
+                RoundIconButton(Icons.Rounded.Delete, "Delete playlist") {
+                    scope.launch { repository.deletePlaylist(current) }
+                    opened = null
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            if (playlistSongs.isNotEmpty()) Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Column {
+                    Row {
+                        Artwork(song = playlistSongs.first(), size = 90.dp)
+                        Artwork(
+                            song = playlistSongs.getOrNull(1) ?: playlistSongs.first(),
+                            size = 90.dp
+                        )
+                    }
+                    Row {
+                        Artwork(
+                            song = playlistSongs.getOrNull(2) ?: playlistSongs.first(),
+                            size = 90.dp
+                        )
+                        Artwork(
+                            song = playlistSongs.getOrNull(3) ?: playlistSongs.first(),
+                            size = 90.dp
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.back),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable { opened = null }
+                current.name,
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(current.name, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-            Spacer(modifier = Modifier.height(8.dp))
-            Row {
-                Text(
-                    text = stringResource(R.string.play_all),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable {
+            Text(
+                "${playlistSongs.size} songs",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillButton(
+                    "Shuffle", Icons.Rounded.Shuffle,
+                    Modifier.weight(1f)
+                ) {
+                    if (playlistSongs.isNotEmpty()) {
+                        PlayerController.playQueue(
+                            context, playlistSongs.shuffled(), 0
+                        )
+                    }
+                }
+                PillButton(
+                    "Play", Icons.Rounded.PlayArrow,
+                    Modifier.weight(1f), filled = true
+                ) {
+                    if (playlistSongs.isNotEmpty()) {
                         PlayerController.playQueue(context, playlistSongs, 0)
                     }
-                )
-                Text(
-                    text = stringResource(R.string.delete_playlist),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .padding(start = 24.dp)
-                        .clickable {
-                            scope.launch { repository.deletePlaylist(current) }
-                            opened = null
-                        }
-                )
+                }
             }
             Spacer(modifier = Modifier.height(8.dp))
             LazyColumn(
@@ -86,37 +136,10 @@ fun PlaylistList(songs: List<Song>, repository: SongRepository) {
                     playlistSongs.withIndex().toList(),
                     key = { it.value.id }
                 ) { (index, song) ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                PlayerController.playQueue(context, playlistSongs, index)
-                            }
-                            .padding(vertical = 8.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                song.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1
-                            )
-                            Text(
-                                song.artist,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.remove),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.clickable {
-                                scope.launch {
-                                    repository.removeFromPlaylist(current.id, song.id)
-                                }
-                            }
-                        )
-                    }
+                    SongRow(
+                        song, playlistSongs, index, repository,
+                        song.id in favoriteIds
+                    )
                 }
             }
         }
