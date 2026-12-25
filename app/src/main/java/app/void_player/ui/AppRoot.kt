@@ -62,7 +62,9 @@ fun AppRoot() {
     LaunchedEffect(Unit) {
         app.void_player.ui.glass.GlassSettings.load(context)
         PlayerController.ensureConnected(context)
-        app.void_player.data.SongRepository(context).refresh(context)
+        runCatching {
+            app.void_player.data.SongRepository(context).refresh(context)
+        }
     }
     BackHandler(enabled = showFullPlayer) { showFullPlayer = false }
     if (showFullPlayer) {
