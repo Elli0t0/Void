@@ -174,6 +174,38 @@ object PlayerController {
         if (mediaController.isPlaying) mediaController.pause() else mediaController.play()
     }
 
+    private var fadeJob: kotlinx.coroutines.Job? = null
+
+    fun startCrossfadeMonitor(context: Context) {
+        if (fadeJob != null) return
+        fadeJob = scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(500)
+                val mediaController = controller ?: continue
+                val seconds = context.getSharedPreferences(
+                    "audio", Context.MODE_PRIVATE
+                ).getInt("crossfade", 0)
+                if (seconds <= 0 || !mediaController.isPlaying) {
+                    if (mediaController.volume != 1f) {
+                        mediaController.volume = 1f
+                    }
+                    continue
+                }
+                val remaining = mediaController.duration -
+                    mediaController.currentPosition
+                val fadeMs = seconds * 1000L
+                mediaController.volume = when {
+                    remaining in 0..fadeMs ->
+                        (remaining.toFloat() / fadeMs).coerceIn(0f, 1f)
+                    mediaController.currentPosition in 0..fadeMs ->
+                        (mediaController.currentPosition.toFloat() / fadeMs)
+                            .coerceIn(0f, 1f)
+                    else -> 1f
+                }
+            }
+        }
+    }
+
     fun seekTo(positionMs: Long) {
         controller?.seekTo(positionMs)
     }
@@ -278,6 +310,7 @@ object PlayerController {
                 })
                 restoreModes(mediaController)
                 restoreAudio(mediaController)
+                startCrossfadeMonitor(app)
                 val pending = pendingAction
                 pendingAction = null
                 if (pending != null) {

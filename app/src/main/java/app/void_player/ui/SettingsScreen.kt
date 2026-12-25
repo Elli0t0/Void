@@ -177,6 +177,42 @@ fun SettingsScreen() {
         }
         Spacer(modifier = Modifier.height(24.dp))
         Text(
+            stringResource(R.string.crossfade),
+            style = MaterialTheme.typography.titleMedium
+        )
+        var crossfade by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(
+                context.getSharedPreferences("audio", android.content.Context.MODE_PRIVATE)
+                    .getInt("crossfade", 0)
+            )
+        }
+        Row(modifier = Modifier.padding(top = 8.dp)) {
+            listOf(0, 3, 5, 8, 12).forEach { seconds ->
+                Text(
+                    text = if (seconds == 0) {
+                        stringResource(R.string.off)
+                    } else {
+                        "${seconds}s"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (crossfade == seconds) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .clickable {
+                            crossfade = seconds
+                            context.getSharedPreferences(
+                                "audio", android.content.Context.MODE_PRIVATE
+                            ).edit().putInt("crossfade", seconds).apply()
+                        }
+                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
             stringResource(R.string.equalizer),
             style = MaterialTheme.typography.titleMedium
         )
