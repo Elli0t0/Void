@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+- Sleep timer and Rust smart shuffle.
+
 ## 0.5.0
 - Listening history, recently played from history, total plays stat.
 

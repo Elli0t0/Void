@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.StateFlow
 object PlayerController {
 
     private var controller: MediaController? = null
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.Dispatchers.Main
+    )
     private var pendingAction: ((MediaController) -> Unit)? = null
     private var appContext: Context? = null
 
@@ -75,10 +78,49 @@ object PlayerController {
         mediaController.playbackParameters = PlaybackParameters(_speed.value)
     }
 
+    private var sleepJob: kotlinx.coroutines.Job? = null
+    private val _sleepMinutes = MutableStateFlow(0)
+    val sleepMinutes: StateFlow<Int> = _sleepMinutes
+
+    fun setSleepTimer(minutes: Int) {
+        sleepJob?.cancel()
+        _sleepMinutes.value = minutes
+        if (minutes <= 0) return
+        sleepJob = scope.launch {
+            kotlinx.coroutines.delay(minutes * 60_000L)
+            controller?.pause()
+            _sleepMinutes.value = 0
+        }
+    }
+
     fun toggleShuffle() {
         val mediaController = controller ?: return
         _shuffle.value = !_shuffle.value
-        mediaController.shuffleModeEnabled = _shuffle.value
+        mediaController.shuffleModeEnabled = false
+        if (_shuffle.value) {
+            // Smart shuffle: reorder upcoming items in Rust so the same
+            // artist/album are spread apart.
+            val queue = _queue.value
+            val current = mediaController.currentMediaItemIndex
+            val upcoming = queue.drop(current + 1)
+            if (upcoming.size > 1) {
+                val keys = upcoming.map { "${it.artist}|${it.album}" }
+                val order = uniffi.void_core.smartShuffle(
+                    keys,
+                    System.currentTimeMillis().toULong()
+                )
+                val reordered = order.map { upcoming[it.toInt()] }
+                for (index in reordered.indices) {
+                    val from = queue.indexOfFirst {
+                        it.id == reordered[index].id
+                    }
+                    val to = current + 1 + index
+                    if (from != to && from >= 0) {
+                        mediaController.moveMediaItem(from, to)
+                    }
+                }
+            }
+        }
         persistModes()
     }
 

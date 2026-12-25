@@ -171,6 +171,32 @@ fun SettingsScreen() {
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            stringResource(R.string.sleep_timer),
+            style = MaterialTheme.typography.titleMedium
+        )
+        val sleepMinutes by PlayerController.sleepMinutes.collectAsState()
+        Row(modifier = Modifier.padding(top = 8.dp)) {
+            listOf(0, 15, 30, 45, 60).forEach { minutes ->
+                Text(
+                    text = if (minutes == 0) {
+                        stringResource(R.string.off)
+                    } else {
+                        "$minutes"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (sleepMinutes == minutes) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .clickable { PlayerController.setSleepTimer(minutes) }
+                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.dynamic_color),

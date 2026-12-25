@@ -473,3 +473,76 @@ mod eq_tests {
         assert!(out_peak > in_peak);
     }
 }
+
+/// Smart shuffle: order indices so same artist/album are spread apart.
+/// `keys` holds "artist|album" per song. Deterministic for a given seed.
+#[uniffi::export]
+pub fn smart_shuffle(keys: Vec<String>, seed: u64) -> Vec<u32> {
+    let mut rng = seed.max(1);
+    let mut next = move || {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        rng
+    };
+    let mut remaining: Vec<usize> = (0..keys.len()).collect();
+    let mut result: Vec<u32> = Vec::with_capacity(keys.len());
+    let mut last_key = String::new();
+    while !remaining.is_empty() {
+        // Prefer the most frequent remaining key that is not last,
+        // random among its songs. Keeps same artist/album apart.
+        let mut counts: std::collections::HashMap<&str, usize> =
+            std::collections::HashMap::new();
+        for index in &remaining {
+            *counts.entry(keys[*index].as_str()).or_insert(0) += 1;
+        }
+        let best = counts
+            .iter()
+            .filter(|(key, _)| **key != last_key)
+            .map(|(_, count)| *count)
+            .max()
+            .unwrap_or(0);
+        let candidates: Vec<usize> = remaining
+            .iter()
+            .copied()
+            .filter(|index| {
+                keys[*index] != last_key
+                    && counts[keys[*index].as_str()] == best
+            })
+            .collect();
+        let pool = if candidates.is_empty() {
+            &remaining
+        } else {
+            &candidates
+        };
+        let pick = pool[(next() % pool.len() as u64) as usize];
+        last_key = keys[pick].clone();
+        result.push(pick as u32);
+        remaining.retain(|index| *index != pick);
+    }
+    result
+}
+
+#[cfg(test)]
+mod shuffle_tests {
+    use super::*;
+
+    #[test]
+    fn shuffle_is_permutation_and_spreads() {
+        let keys: Vec<String> = vec![
+            "a|x".into(),
+            "a|x".into(),
+            "a|x".into(),
+            "b|y".into(),
+            "b|y".into(),
+            "c|z".into(),
+        ];
+        let order = smart_shuffle(keys.clone(), 42);
+        let mut sorted = order.clone();
+        sorted.sort();
+        assert_eq!(sorted, vec![0, 1, 2, 3, 4, 5]);
+        for pair in order.windows(2) {
+            assert_ne!(keys[pair[0] as usize], keys[pair[1] as usize]);
+        }
+    }
+}
