@@ -13,7 +13,13 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.MediaSession
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import app.void_player.R
 import app.void_player.data.db.HistoryEntity
 import app.void_player.data.db.VoidDatabase
 import kotlinx.coroutines.CoroutineScope
@@ -146,7 +152,51 @@ class PlaybackService : MediaSessionService() {
                 }
             }
         })
-        session = MediaSession.Builder(this, player).build()
+        val closeCommand = SessionCommand("close", android.os.Bundle.EMPTY)
+        session = MediaSession.Builder(this, player)
+            .setCallback(object : MediaSession.Callback {
+                override fun onConnect(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo
+                ): MediaSession.ConnectionResult {
+                    val commands =
+                        MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+                            .buildUpon()
+                            .add(closeCommand)
+                            .build()
+                    return MediaSession.ConnectionResult.accept(
+                        commands,
+                        MediaSession.ConnectionResult
+                            .DEFAULT_PLAYER_COMMANDS
+                    )
+                }
+
+                override fun onCustomCommand(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo,
+                    customCommand: SessionCommand,
+                    args: android.os.Bundle
+                ): ListenableFuture<SessionResult> {
+                    if (customCommand.customAction == "close") {
+                        session.player.stop()
+                        session.player.clearMediaItems()
+                        stopSelf()
+                    }
+                    return Futures.immediateFuture(
+                        SessionResult(SessionResult.RESULT_SUCCESS)
+                    )
+                }
+            })
+            .build()
+        session?.setCustomLayout(
+            listOf(
+                CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                    .setSessionCommand(closeCommand)
+                    .setIconResId(R.drawable.ic_close)
+                    .setDisplayName("Close")
+                    .build()
+            )
+        )
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
