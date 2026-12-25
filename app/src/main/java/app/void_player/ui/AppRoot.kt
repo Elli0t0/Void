@@ -86,7 +86,11 @@ fun AppRoot() {
     Scaffold(
         modifier = Modifier.statusBarsPadding(),
         bottomBar = {
-            Column {
+            Column(
+                modifier = Modifier.background(
+                    MaterialTheme.colorScheme.background
+                )
+            ) {
                 currentSong?.let { song ->
                     MiniPlayer(song = song, backdrop = backdrop, onOpen = { showFullPlayer = true })
                 }

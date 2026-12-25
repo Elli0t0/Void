@@ -248,7 +248,7 @@ fun SettingsScreen() {
                 FilterChip(
                     selected = speed == value,
                     onClick = { PlayerController.setSpeed(value) },
-                    label = { Text("${value}x") },
+                    label = { Text("${value}x", maxLines = 1) },
                     modifier = Modifier.padding(end = 8.dp)
                 )
             }
@@ -261,17 +261,11 @@ fun SettingsScreen() {
         )
         Row(modifier = Modifier.padding(top = 8.dp)) {
             listOf(0.8f, 0.9f, 1f, 1.1f, 1.25f).forEach { value ->
-                Text(
-                    text = "${value}x",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (pitch == value) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier
-                        .clickable { PlayerController.setPitch(value) }
-                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                FilterChip(
+                    selected = pitch == value,
+                    onClick = { PlayerController.setPitch(value) },
+                    label = { Text("${value}x", maxLines = 1) },
+                    modifier = Modifier.padding(end = 8.dp)
                 )
             }
         }
@@ -325,26 +319,25 @@ fun SettingsScreen() {
         }
         Row(modifier = Modifier.padding(top = 8.dp)) {
             listOf(0, 3, 5, 8, 12).forEach { seconds ->
-                Text(
-                    text = if (seconds == 0) {
-                        stringResource(R.string.off)
-                    } else {
-                        "${seconds}s"
+                FilterChip(
+                    selected = crossfade == seconds,
+                    onClick = {
+                        crossfade = seconds
+                        context.getSharedPreferences(
+                            "audio", android.content.Context.MODE_PRIVATE
+                        ).edit().putInt("crossfade", seconds).apply()
                     },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (crossfade == seconds) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    label = {
+                        Text(
+                            if (seconds == 0) {
+                                stringResource(R.string.off)
+                            } else {
+                                "${seconds}s"
+                            },
+                            maxLines = 1
+                        )
                     },
-                    modifier = Modifier
-                        .clickable {
-                            crossfade = seconds
-                            context.getSharedPreferences(
-                                "audio", android.content.Context.MODE_PRIVATE
-                            ).edit().putInt("crossfade", seconds).apply()
-                        }
-                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                    modifier = Modifier.padding(end = 8.dp)
                 )
             }
         }
@@ -374,16 +367,14 @@ fun SettingsScreen() {
         }
         Row(modifier = Modifier.padding(top = 8.dp)) {
             EqState.presets.keys.forEach { name ->
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .clickable {
-                            EqState.applyPreset(context, name)
-                            gains = EqState.gains(context)
-                        }
-                        .padding(end = 16.dp, top = 8.dp, bottom = 8.dp)
+                FilterChip(
+                    selected = false,
+                    onClick = {
+                        EqState.applyPreset(context, name)
+                        gains = EqState.gains(context)
+                    },
+                    label = { Text(name, maxLines = 1) },
+                    modifier = Modifier.padding(end = 8.dp)
                 )
             }
         }
@@ -418,21 +409,11 @@ fun SettingsScreen() {
         val sleepMinutes by PlayerController.sleepMinutes.collectAsState()
         Row(modifier = Modifier.padding(top = 8.dp)) {
             listOf(0, 15, 30, 45, 60).forEach { minutes ->
-                Text(
-                    text = if (minutes == 0) {
-                        stringResource(R.string.off)
-                    } else {
-                        "$minutes"
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (sleepMinutes == minutes) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier
-                        .clickable { PlayerController.setSleepTimer(minutes) }
-                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                FilterChip(
+                    selected = sleepMinutes == minutes,
+                    onClick = { PlayerController.setSleepTimer(minutes) },
+                    label = { Text(if (minutes == 0) stringResource(R.string.off) else "$minutes", maxLines = 1) },
+                    modifier = Modifier.padding(end = 8.dp)
                 )
             }
         }
