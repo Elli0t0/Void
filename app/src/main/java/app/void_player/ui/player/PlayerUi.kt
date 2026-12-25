@@ -34,6 +34,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown as ArrowDownIcon
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
@@ -398,7 +401,23 @@ private fun QueueList(onClose: () -> Unit) {
     val queue by PlayerController.queue.collectAsState()
     val currentId by PlayerController.currentSongId.collectAsState()
     Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-        Text(stringResource(R.string.queue), style = MaterialTheme.typography.headlineSmall)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            val currentIndex = queue.indexOfFirst { it.id == currentId }
+            Text(
+                stringResource(R.string.queue) +
+                    if (queue.isNotEmpty()) {
+                        "  ${currentIndex + 1}/${queue.size}"
+                    } else {
+                        ""
+                    },
+                style = MaterialTheme.typography.headlineSmall
+            )
+            RoundIconButton(Icons.Rounded.Close, "Close") { onClose() }
+        }
         Spacer(modifier = Modifier.height(16.dp))
         LazyColumn(modifier = Modifier.weight(1f)) {
             itemsIndexed(queue, key = { index, song -> "$index-${song.id}" }) { index, song ->
@@ -409,6 +428,8 @@ private fun QueueList(onClose: () -> Unit) {
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Artwork(song = song, size = 48.dp)
+                    Spacer(modifier = Modifier.size(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             song.title,
@@ -427,28 +448,29 @@ private fun QueueList(onClose: () -> Unit) {
                             maxLines = 1
                         )
                     }
-                    Text(
-                        stringResource(R.string.move_up),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier
-                            .clickable { PlayerController.moveInQueue(index, index - 1) }
-                            .padding(8.dp)
-                    )
-                    Text(
-                        stringResource(R.string.move_down),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier
-                            .clickable { PlayerController.moveInQueue(index, index + 1) }
-                            .padding(8.dp)
-                    )
+                    IconButton(
+                        onClick = {
+                            PlayerController.moveInQueue(index, index - 1)
+                        }
+                    ) {
+                        Icon(
+                            Icons.Rounded.KeyboardArrowUp,
+                            contentDescription = "Move up"
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            PlayerController.moveInQueue(index, index + 1)
+                        }
+                    ) {
+                        Icon(
+                            ArrowDownIcon,
+                            contentDescription = "Move down"
+                        )
+                    }
                 }
             }
         }
-        Text(
-            text = stringResource(R.string.close),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.clickable { onClose() }
-        )
     }
 }
 
