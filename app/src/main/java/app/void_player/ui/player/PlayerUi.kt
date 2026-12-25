@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import app.void_player.data.SongRepository
 import app.void_player.ui.RoundIconButton
@@ -600,35 +601,33 @@ private fun LyricsView(song: Song, positionMs: Long) {
                 .getLong("offset-${song.id}", 0L)
         )
     }
-    Row {
-        Text(
-            text = stringResource(R.string.import_lrc),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier
-                .clickable { picker.launch(arrayOf("*/*")) }
-                .padding(end = 24.dp)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterChip(
+            selected = false,
+            onClick = { picker.launch(arrayOf("*/*")) },
+            label = { Text(stringResource(R.string.import_lrc)) }
         )
-        Text(
-            text = "-0.5s",
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier
-                .clickable {
-                    offsetMs -= 500
-                    context.getSharedPreferences(
-                        "lyrics", android.content.Context.MODE_PRIVATE
-                    ).edit().putLong("offset-${song.id}", offsetMs).apply()
-                }
-                .padding(end = 16.dp)
+        FilterChip(
+            selected = false,
+            onClick = {
+                offsetMs -= 500
+                context.getSharedPreferences(
+                    "lyrics", android.content.Context.MODE_PRIVATE
+                ).edit().putLong("offset-${song.id}", offsetMs).apply()
+            },
+            label = { Text("-0.5s") }
         )
-        Text(
-            text = "+0.5s",
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.clickable {
+        FilterChip(
+            selected = false,
+            onClick = {
                 offsetMs += 500
                 context.getSharedPreferences(
                     "lyrics", android.content.Context.MODE_PRIVATE
                 ).edit().putLong("offset-${song.id}", offsetMs).apply()
-            }
+            },
+            label = { Text("+0.5s") }
         )
     }
     if (lines.isEmpty()) {
@@ -671,7 +670,7 @@ private fun LyricsView(song: Song, positionMs: Long) {
                 text = line.text,
                 fontSize = if (isCurrent) 20.sp else 16.sp,
                 color = if (isCurrent) {
-                    MaterialTheme.colorScheme.onSurface
+                    MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
