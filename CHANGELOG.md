@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.8
+- Playback speed chips in Settings.
+
 ## 0.6.7
 - Settings: Excluded Directories folder picker with switches + rescan; Filtering minimum song duration slider wired to scanner.
 
