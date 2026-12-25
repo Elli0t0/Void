@@ -586,3 +586,29 @@ mod replaygain_tests {
         assert_eq!(replaygain_db(b"nothing".to_vec()), 0.0);
     }
 }
+
+/// Loudness gain in dB to reach -14 dBFS RMS from analyzed samples.
+#[uniffi::export]
+pub fn loudness_gain_db(samples: Vec<f32>) -> f32 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    let mean_square =
+        samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32;
+    if mean_square <= 0.0 {
+        return 0.0;
+    }
+    let rms_db = 10.0 * mean_square.log10();
+    (-14.0 - rms_db).clamp(-12.0, 12.0)
+}
+
+#[cfg(test)]
+mod loudness_tests {
+    use super::*;
+
+    #[test]
+    fn quiet_signal_gets_boost() {
+        assert!(loudness_gain_db(vec![0.01; 1000]) > 0.0);
+        assert_eq!(loudness_gain_db(vec![]), 0.0);
+    }
+}
