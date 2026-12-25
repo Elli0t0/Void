@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.9
+- Fix crash on open from library refresh.
+
 ## 0.5.8
 - Fix release: history counting, ReplayGain on track change, widget updates, back handling, status insets, library refresh at start, Fade naming.
 
