@@ -51,7 +51,7 @@ object EqState {
         val gains = FloatArray(10)
         var found = false
         val pattern = Regex(
-            "Fc\s+(\d+(?:\.\d+)?)\s+Hz\s+Gain\s+(-?\d+(?:\.\d+)?)\s+dB"
+            """Fc\s+(\d+(?:\.\d+)?)\s+Hz\s+Gain\s+(-?\d+(?:\.\d+)?)\s+dB"""
         )
         pattern.findAll(text).forEach { match ->
             val freq = match.groupValues[1].toFloat()
