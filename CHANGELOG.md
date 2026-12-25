@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.10
+- Fix crash: player accessed on wrong thread in history counting.
+
 ## 0.5.9
 - Fix crash on open from library refresh.
 

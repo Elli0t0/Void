@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @UnstableApi
 class PlaybackService : MediaSessionService() {
@@ -107,7 +108,10 @@ class PlaybackService : MediaSessionService() {
                     } else {
                         0f
                     }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
                     // Count a play after 30s or 50% of the track.
+                    // Player must be accessed on the main thread.
                     while (true) {
                         delay(1000)
                         if (player.currentMediaItem?.mediaId
@@ -126,13 +130,16 @@ class PlaybackService : MediaSessionService() {
                             countedSongId != songId
                         ) {
                             countedSongId = songId
-                            VoidDatabase.get(this@PlaybackService)
-                                .historyDao().insert(
-                                    HistoryEntity(
-                                        songId = songId,
-                                        playedAt = System.currentTimeMillis()
+                            withContext(Dispatchers.IO) {
+                                VoidDatabase.get(this@PlaybackService)
+                                    .historyDao().insert(
+                                        HistoryEntity(
+                                            songId = songId,
+                                            playedAt =
+                                                System.currentTimeMillis()
+                                        )
                                     )
-                                )
+                            }
                             break
                         }
                     }
