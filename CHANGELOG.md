@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.4
+- Artist artwork rows; group detail (album/artist/folder/genre) back icon, count, Shuffle/Play, rich rows; Favorites count, Shuffle/Play, rich rows.
+
 ## 0.6.3
 - Playlist 2x2 collage header + Shuffle/Play; mini player prev/filled play/progress bar; albums 2-column grid.
 
