@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.2
+- Smart playlists: most played, recently added, favorites.
+
 ## 0.5.1
 - Sleep timer and Rust smart shuffle.
 

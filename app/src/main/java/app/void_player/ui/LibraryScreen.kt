@@ -138,7 +138,8 @@ private fun SongList() {
                     R.string.section_folders,
                     R.string.section_genres,
                     R.string.section_playlists,
-                    R.string.section_favorites
+                    R.string.section_favorites,
+                    R.string.section_smart
                 ).forEachIndexed { index, label ->
                     FilterChip(
                         selected = section == index,
@@ -156,6 +157,7 @@ private fun SongList() {
                 4 -> GenreList(list)
                 5 -> PlaylistList(list, repository)
                 6 -> FavoriteList(list, repository)
+                7 -> SmartPlaylistList(list, repository)
                 else -> SongsSection(list, repository)
             }
         }

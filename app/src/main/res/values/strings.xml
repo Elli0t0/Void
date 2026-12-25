@@ -78,4 +78,6 @@
     <string name="total_plays">Total plays: %1$d</string>
     <string name="sleep_timer">Sleep timer (minutes)</string>
     <string name="off">Off</string>
+    <string name="section_smart">Smart</string>
+    <string name="most_played">Most played</string>
 </resources>
