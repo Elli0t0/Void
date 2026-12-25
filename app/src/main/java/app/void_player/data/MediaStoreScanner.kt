@@ -53,6 +53,9 @@ object MediaStoreScanner {
             } else {
                 -1
             }
+            val minDurationMs = context
+                .getSharedPreferences("library", Context.MODE_PRIVATE)
+                .getInt("min_duration_s", 30) * 1000L
             val excludedFolders = context
                 .getSharedPreferences("library", Context.MODE_PRIVATE)
                 .getString("excluded_folders", "")
@@ -67,7 +70,7 @@ object MediaStoreScanner {
                 } else {
                     ""
                 }
-                if (isExcluded(folder, durationMs, excludedFolders)) continue
+                if (isExcluded(folder, durationMs, excludedFolders, minDurationMs)) continue
                 val id = cursor.getLong(idCol)
                 songs += Song(
                     id = id,
@@ -93,9 +96,10 @@ object MediaStoreScanner {
     private fun isExcluded(
         folder: String,
         durationMs: Long,
-        excludedFolders: List<String>
+        excludedFolders: List<String>,
+        minDurationMs: Long = 30_000
     ): Boolean {
-        if (durationMs in 1 until 30_000) return true
+        if (durationMs in 1 until minDurationMs) return true
         val lower = folder.lowercase()
         val recordingWords = listOf(
             "recording", "recordings", "voice", "call", "calls",

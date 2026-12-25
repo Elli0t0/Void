@@ -187,6 +187,57 @@ fun SettingsScreen() {
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            "Filtering",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        var minDuration by remember {
+            androidx.compose.runtime.mutableFloatStateOf(
+                context.getSharedPreferences("library", Context.MODE_PRIVATE)
+                    .getInt("min_duration_s", 30).toFloat()
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    "Minimum Song Duration",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    "${minDuration.toInt()}s",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Slider(
+                value = minDuration,
+                onValueChange = { minDuration = it },
+                onValueChangeFinished = {
+                    context.getSharedPreferences(
+                        "library", Context.MODE_PRIVATE
+                    ).edit()
+                        .putInt("min_duration_s", minDuration.toInt())
+                        .apply()
+                    refreshScope.launch {
+                        runCatching { repository.refresh(context) }
+                    }
+                },
+                valueRange = 0f..60f,
+                steps = 59
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
         val speed by PlayerController.speed.collectAsState()
         Text(
             stringResource(R.string.playback_speed),
