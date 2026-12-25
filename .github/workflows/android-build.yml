@@ -1,8 +1,6 @@
 name: Android Build
 
 on:
-  push:
-    tags: [ 'v*' ]
   workflow_dispatch:
 
 concurrency:
@@ -30,14 +28,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.5.0"
-          cache-read-only: true
-
-      - name: Cache Gradle build cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: gradle-build-cache-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle.properties') }}
-          restore-keys: gradle-build-cache-${{ runner.os }}-
 
       - name: Cache Rust outputs
         id: rust_outputs
@@ -165,4 +155,4 @@ jobs:
           cp "$APK_SOURCE" "$FINAL_APK"
           awk -v v="## ${VERSION_NAME}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > release_notes.md
           if [ ! -s release_notes.md ]; then echo "Void ${VERSION_NAME}" > release_notes.md; fi
-          gh release create "$TAG" "$FINAL_APK" --title "Void ${VERSION_NAME}" --notes-file release_notes.md
+          gh release create "$TAG" "$FINAL_APK" --title "Void ${VERSION_NAME}" --notes-file release_notes.md --target "$GITHUB_SHA"
