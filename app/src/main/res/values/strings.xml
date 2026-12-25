@@ -83,4 +83,5 @@
     <string name="backup">Backup</string>
     <string name="export_backup">Export</string>
     <string name="import_backup">Import</string>
+    <string name="pitch">Pitch</string>
 </resources>

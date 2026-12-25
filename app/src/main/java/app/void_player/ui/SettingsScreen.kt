@@ -117,6 +117,28 @@ fun SettingsScreen() {
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
+        val pitch by PlayerController.pitch.collectAsState()
+        Text(
+            stringResource(R.string.pitch),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Row(modifier = Modifier.padding(top = 8.dp)) {
+            listOf(0.8f, 0.9f, 1f, 1.1f, 1.25f).forEach { value ->
+                Text(
+                    text = "${value}x",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (pitch == value) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .clickable { PlayerController.setPitch(value) }
+                        .padding(end = 20.dp, top = 8.dp, bottom = 8.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
         val skipSilence by PlayerController.skipSilence.collectAsState()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

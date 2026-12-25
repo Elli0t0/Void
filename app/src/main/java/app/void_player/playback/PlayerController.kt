@@ -49,9 +49,18 @@ object PlayerController {
     private val _skipSilence = MutableStateFlow(false)
     val skipSilence: StateFlow<Boolean> = _skipSilence
 
+    private val _pitch = MutableStateFlow(1f)
+    val pitch: StateFlow<Float> = _pitch
+
     fun setSpeed(value: Float) {
         _speed.value = value
-        controller?.playbackParameters = PlaybackParameters(value)
+        controller?.playbackParameters = PlaybackParameters(value, _pitch.value)
+        persistAudio()
+    }
+
+    fun setPitch(value: Float) {
+        _pitch.value = value
+        controller?.playbackParameters = PlaybackParameters(_speed.value, value)
         persistAudio()
     }
 
@@ -67,6 +76,7 @@ object PlayerController {
         val context = appContext ?: return
         context.getSharedPreferences("audio", Context.MODE_PRIVATE).edit()
             .putFloat("speed", _speed.value)
+            .putFloat("pitch", _pitch.value)
             .putBoolean("skip_silence", _skipSilence.value)
             .apply()
     }
@@ -75,8 +85,9 @@ object PlayerController {
         val context = appContext ?: return
         val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
         _speed.value = prefs.getFloat("speed", 1f)
+        _pitch.value = prefs.getFloat("pitch", 1f)
         _skipSilence.value = prefs.getBoolean("skip_silence", false)
-        mediaController.playbackParameters = PlaybackParameters(_speed.value)
+        mediaController.playbackParameters = PlaybackParameters(_speed.value, _pitch.value)
     }
 
     private var sleepJob: kotlinx.coroutines.Job? = null
