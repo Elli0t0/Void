@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.6
+- ReplayGain and crossfade.
+
 ## 0.5.5
 - Android Auto descriptor, most played on Home, pitch control.
 
