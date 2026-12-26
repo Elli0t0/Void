@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.4
+- Vivid artwork accent.
+
 ## 0.7.3
 - Queue full screen; Settings chip rows scroll; nav label on selected only.
 
