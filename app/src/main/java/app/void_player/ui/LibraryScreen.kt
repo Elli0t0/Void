@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -162,6 +163,35 @@ private fun SongList(initialSection: Int) {
                     }
                 }
             }
+            var section by remember(initialSection) { mutableStateOf(initialSection) }
+            var menuOpen by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(
+                        Icons.Rounded.Menu,
+                        contentDescription = "Menu"
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false }
+                ) {
+                    listOf(
+                        5 to R.string.section_playlists,
+                        6 to R.string.section_favorites,
+                        7 to R.string.section_smart,
+                        4 to R.string.section_genres
+                    ).forEach { (index, label) ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(label)) },
+                            onClick = {
+                                section = index
+                                menuOpen = false
+                            }
+                        )
+                    }
+                }
+            }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -183,7 +213,6 @@ private fun SongList(initialSection: Int) {
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             )
-            var section by remember(initialSection) { mutableStateOf(initialSection) }
             val counts = listOf(
                 list.size,
                 list.map { it.album }.distinct().size,
@@ -192,7 +221,7 @@ private fun SongList(initialSection: Int) {
                 list.map { it.genre }.distinct().size,
                 -1, -1, -1
             )
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            if (false) Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 listOf(
                     R.string.section_songs,
                     R.string.section_albums,
