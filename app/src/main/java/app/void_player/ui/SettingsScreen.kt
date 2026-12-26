@@ -426,7 +426,7 @@ fun SettingsScreen() {
                             selectedLabelColor =
                                 MaterialTheme.colorScheme.onPrimary
                         ),
-                    selected = false,
+                    selected = gains == EqState.presets[name],
                     onClick = {
                         EqState.applyPreset(context, name)
                         gains = EqState.gains(context)
