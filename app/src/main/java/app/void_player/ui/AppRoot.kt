@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Piano
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Person
@@ -141,12 +145,26 @@ fun AppRoot() {
                     modifier = Modifier.padding(24.dp)
                 )
                 listOf(
-                    "Home" to -1, "Albums" to 1, "Tracks" to 0,
-                    "Artists" to 2, "Genres" to 4, "Playlists" to 5,
-                    "Smart Playlists" to 7, "Favourites" to 6,
-                    "Folders" to 3
-                ).forEach { (label, section) ->
+                    Triple("Home", -1, Icons.Rounded.Home),
+                    Triple("Albums", 1, Icons.Rounded.Album),
+                    Triple("Tracks", 0, Icons.Rounded.MusicNote),
+                    Triple("Artists", 2, Icons.Rounded.Person),
+                    Triple("Genres", 4, Icons.Rounded.Piano),
+                    Triple(
+                        "Playlists", 5,
+                        Icons.Rounded.PlaylistPlay
+                    ),
+                    Triple(
+                        "Smart Playlists", 7,
+                        Icons.Rounded.AutoAwesome
+                    ),
+                    Triple("Favourites", 6, Icons.Rounded.Favorite),
+                    Triple("Folders", 3, Icons.Rounded.Folder)
+                ).forEach { (label, section, icon) ->
                     androidx.compose.material3.NavigationDrawerItem(
+                        icon = {
+                            Icon(icon, contentDescription = label)
+                        },
                         label = { Text(label) },
                         selected = false,
                         onClick = {
@@ -168,6 +186,12 @@ fun AppRoot() {
                     )
                 }
                 androidx.compose.material3.NavigationDrawerItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Settings,
+                            contentDescription = "Settings"
+                        )
+                    },
                     label = { Text("Settings") },
                     selected = showSettings,
                     onClick = {
