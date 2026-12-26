@@ -146,6 +146,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
         else -> Column(modifier = Modifier.fillMaxSize()) {
             var query by remember { mutableStateOf("") }
             var results by remember { mutableStateOf<List<Song>>(emptyList()) }
+            var searchedQuery by remember { mutableStateOf("") }
             val favoriteIds by repository.favoriteIds
                 .collectAsState(initial = emptyList())
             LaunchedEffect(query, list) {
@@ -161,6 +162,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                         }
                         val byId = list.associateBy { it.id }
                         search(query, items).mapNotNull { byId[it] }
+                            .also { searchedQuery = query }
                     }
                 }
             }
@@ -274,7 +276,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
             }
             Spacer(modifier = Modifier.height(8.dp))
             if (query.isNotBlank()) {
-                if (results.isEmpty()) {
+                if (results.isEmpty() && searchedQuery == query) {
                     Text(
                         stringResource(R.string.search_no_results),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
