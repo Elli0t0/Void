@@ -73,6 +73,19 @@ fun AppRoot() {
     val accentContext = LocalContext.current
     LaunchedEffect(currentSong?.id) {
         app.void_player.ui.theme.Accent.update(accentContext, currentSong)
+        val queue = PlayerController.queue.value
+        val index = queue.indexOfFirst { it.id == currentSong?.id }
+        listOfNotNull(queue.getOrNull(index), queue.getOrNull(index + 1))
+            .forEach { song ->
+                kotlinx.coroutines.withContext(
+                    kotlinx.coroutines.Dispatchers.IO
+                ) {
+                    runCatching {
+                        app.void_player.data.Waveform
+                            .compute(accentContext, song)
+                    }
+                }
+            }
     }
     val context = LocalContext.current
     val bg = MaterialTheme.colorScheme.background
