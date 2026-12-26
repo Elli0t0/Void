@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.5
+- Smaller player artwork and play pill.
+
 ## 0.9.4
 - Search no-results flash fixed.
 
