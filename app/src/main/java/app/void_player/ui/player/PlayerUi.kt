@@ -133,12 +133,14 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
             Artwork(song = song, size = 44.dp)
             Spacer(modifier = Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(
                     song.artist,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style
+                        .TextOverflow.Ellipsis
                 )
             }
             IconButton(onClick = { PlayerController.previous() }) {
