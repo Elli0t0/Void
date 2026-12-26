@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1
+- Solid surfaces (glass hidden), mini progress at bottom, shuffle queue fix, accent skips black/grey, artwork cache, player draggable sheet.
+
 ## 0.7.0
 - Player menu: favorite toggle, sleep timer.
 
