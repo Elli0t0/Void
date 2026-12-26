@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.remember
@@ -428,15 +430,22 @@ fun SettingsScreen() {
                 }
             }
         }
-        Row {
-            TextButton(onClick = { exportLauncher.launch("void-backup.json") }) {
-                Text(stringResource(R.string.export_backup))
-            }
-            TextButton(
-                onClick = { importLauncher.launch(arrayOf("application/json")) }
-            ) {
-                Text(stringResource(R.string.import_backup))
-            }
+        Row(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement =
+                androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+        ) {
+            PillButton(
+                stringResource(R.string.export_backup),
+                Icons.Rounded.Upload,
+                Modifier.weight(1f),
+                filled = true
+            ) { exportLauncher.launch("void-backup.json") }
+            PillButton(
+                stringResource(R.string.import_backup),
+                Icons.Rounded.Download,
+                Modifier.weight(1f)
+            ) { importLauncher.launch(arrayOf("application/json")) }
         }
         Spacer(modifier = Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
