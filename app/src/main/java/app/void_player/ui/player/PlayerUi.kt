@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -506,13 +507,18 @@ private fun formatTime(ms: Long): String {
 private fun QueueList(onClose: () -> Unit) {
     val queue by PlayerController.queue.collectAsState()
     val currentId by PlayerController.currentSongId.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+    val currentIndex = queue.indexOfFirst { it.id == currentId }
+    val listState = androidx.compose.foundation.lazy
+        .rememberLazyListState(
+            initialFirstVisibleItemIndex =
+                (currentIndex - 2).coerceAtLeast(0)
+        )
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            val currentIndex = queue.indexOfFirst { it.id == currentId }
             Text(
                 stringResource(R.string.queue) +
                     if (queue.isNotEmpty()) {
@@ -524,17 +530,36 @@ private fun QueueList(onClose: () -> Unit) {
             )
             RoundIconButton(Icons.Rounded.Close, "Close") { onClose() }
         }
-        Spacer(modifier = Modifier.height(16.dp))
-        LazyColumn(modifier = Modifier.weight(1f)) {
-            itemsIndexed(queue, key = { index, song -> "$index-${song.id}" }) { index, song ->
+        Spacer(modifier = Modifier.height(12.dp))
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f)
+        ) {
+            itemsIndexed(
+                queue,
+                key = { index, song -> "$index-${song.id}" }
+            ) { index, song ->
+                var dragY by remember(song.id, index) {
+                    androidx.compose.runtime.mutableFloatStateOf(0f)
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(vertical = 3.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (song.id == currentId) {
+                                MaterialTheme.colorScheme
+                                    .primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            }
+                        )
                         .clickable { PlayerController.jumpTo(index) }
-                        .padding(vertical = 8.dp),
+                        .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Artwork(song = song, size = 48.dp)
+                    Artwork(song = song, size = 56.dp)
                     Spacer(modifier = Modifier.size(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -550,31 +575,63 @@ private fun QueueList(onClose: () -> Unit) {
                         Text(
                             song.artist,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            maxLines = 1
+                        )
+                        Text(
+                            song.album,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
                             maxLines = 1
                         )
                     }
-                    IconButton(
-                        onClick = {
-                            PlayerController.moveInQueue(index, index - 1)
-                        }
-                    ) {
-                        Icon(
-                            Icons.Rounded.KeyboardArrowUp,
-                            contentDescription = "Move up"
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            PlayerController.moveInQueue(index, index + 1)
-                        }
-                    ) {
-                        Icon(
-                            Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = "Move down"
-                        )
-                    }
+                    Icon(
+                        Icons.Rounded.DragHandle,
+                        contentDescription = "Drag to reorder",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .pointerInput(index, queue.size) {
+                                detectVerticalDragGestures(
+                                        onDragEnd = { dragY = 0f },
+                                        onDragCancel = { dragY = 0f }
+                                    ) { change, amount ->
+                                        change.consume()
+                                        dragY += amount
+                                        if (dragY > 120f &&
+                                            index < queue.size - 1
+                                        ) {
+                                            PlayerController
+                                                .moveInQueue(
+                                                    index, index + 1
+                                                )
+                                            dragY = 0f
+                                        } else if (dragY < -120f &&
+                                            index > 0
+                                        ) {
+                                            PlayerController
+                                                .moveInQueue(
+                                                    index, index - 1
+                                                )
+                                            dragY = 0f
+                                        }
+                                    }
+                            }
+                    )
                 }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            PillButton(
+                label = "Shuffle",
+                icon = Icons.Rounded.Shuffle
+            ) {
+                PlayerController.toggleShuffle()
             }
         }
     }
