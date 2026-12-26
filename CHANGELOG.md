@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.2
+- Mini player ellipsis.
+
 ## 0.10.1
 - Excluded folders collapsed.
 
