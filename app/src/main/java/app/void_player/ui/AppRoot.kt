@@ -273,7 +273,6 @@ fun AppRoot() {
                         onSettings = { showSettings = true }
                     )
                 }
-                }
             }
         }
     }
