@@ -421,12 +421,12 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 RoundIconButton(
-                    Icons.Rounded.SkipPrevious, "Previous", size = 64.dp
+                    Icons.Rounded.SkipPrevious, "Previous", size = 56.dp
                 ) { PlayerController.previous() }
                 FilledIconButton(
                     onClick = { PlayerController.togglePlayPause() },
-                    modifier = Modifier.weight(1f).height(72.dp),
-                    shape = RoundedCornerShape(36.dp)
+                    modifier = Modifier.weight(1f).height(64.dp),
+                    shape = RoundedCornerShape(32.dp)
                 ) {
                     Icon(
                         if (isPlaying) {
@@ -439,7 +439,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                     )
                 }
                 RoundIconButton(
-                    Icons.Rounded.SkipNext, "Next", size = 64.dp
+                    Icons.Rounded.SkipNext, "Next", size = 56.dp
                 ) { PlayerController.next() }
             }
             Spacer(modifier = Modifier.height(16.dp))
