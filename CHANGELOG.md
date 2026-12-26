@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.8
+- Vertical EQ sliders.
+
 ## 0.7.7
 - Backup Export/Import pills.
 
