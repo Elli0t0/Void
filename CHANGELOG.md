@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.7
+- Navigation drawer; top bar gear fixed.
+
 ## 0.8.6
 - Waveform drag scrub with time bubble; faster waveform.
 
