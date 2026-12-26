@@ -153,7 +153,7 @@ fun AppRoot() {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     }
                                 )
-                                Text(
+                                if (isSelected) Text(
                                     text = stringResource(tab.labelRes),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (isSelected) {
