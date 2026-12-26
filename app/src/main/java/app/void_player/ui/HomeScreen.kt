@@ -72,25 +72,12 @@ fun HomeScreen() {
     ) {
         item {
             Text(
-                text = stringResource(R.string.app_name),
+                text = "Your music",
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.padding(24.dp)
             )
         }
         item {
-            Row(
-                modifier = Modifier.padding(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StatCard(songs.size.toString(), "Songs", Modifier.weight(1f))
-                StatCard(playCount.toString(), "Plays", Modifier.weight(1f))
-                StatCard(
-                    favorites.size.toString(),
-                    "Favorites",
-                    Modifier.weight(1f)
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.padding(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
