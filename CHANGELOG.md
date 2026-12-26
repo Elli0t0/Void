@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.4
+- Search no-results flash fixed.
+
 ## 0.9.3
 - Drawer icons.
 
