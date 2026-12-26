@@ -332,7 +332,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Artwork(song = song, size = 320.dp)
+                Artwork(song = song, size = 300.dp)
             }
             Spacer(modifier = Modifier.height(24.dp))
             val favContext = LocalContext.current
@@ -429,7 +429,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 ) { PlayerController.previous() }
                 FilledIconButton(
                     onClick = { PlayerController.togglePlayPause() },
-                    modifier = Modifier.weight(1f).height(64.dp),
+                    modifier = Modifier.weight(1f).height(56.dp),
                     shape = RoundedCornerShape(32.dp)
                 ) {
                     Icon(
