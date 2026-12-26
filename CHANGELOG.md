@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.3
+- Settings chips use accent.
+
 ## 0.10.2
 - Mini player ellipsis.
 
