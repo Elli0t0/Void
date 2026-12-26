@@ -119,7 +119,14 @@ fun SettingsScreen() {
             }
             val folderNames = (folders.map { it.key } + excludedSet)
                 .distinct().sortedBy { it.lowercase() }
-            folderNames.forEach { folder ->
+            var showAllFolders by remember { mutableStateOf(false) }
+            val shownFolders = if (showAllFolders) {
+                folderNames
+            } else {
+                folderNames.filter { it in excludedSet } +
+                    folderNames.filter { it !in excludedSet }.take(5)
+            }
+            shownFolders.forEach { folder ->
                 val folderSongs = folders
                     .firstOrNull { it.key == folder }?.value
                     ?: emptyList()
@@ -169,6 +176,21 @@ fun SettingsScreen() {
                         }
                     )
                 }
+            }
+            if (folderNames.size > shownFolders.size ||
+                showAllFolders
+            ) {
+                Text(
+                    if (showAllFolders) {
+                        "Show less"
+                    } else {
+                        "Show all ${folderNames.size} folders"
+                    },
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clickable { showAllFolders = !showAllFolders }
+                        .padding(top = 12.dp)
+                )
             }
             if (folders.isEmpty()) {
                 Text(
