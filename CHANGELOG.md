@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.8
+- Faster waveform decode.
+
 ## 0.9.7
 - Screen overlap fix.
 
