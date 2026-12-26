@@ -166,7 +166,11 @@ fun AppRoot() {
                             Icon(icon, contentDescription = label)
                         },
                         label = { Text(label) },
-                        selected = false,
+                        selected = if (section < 0) {
+                            selected == Tab.Home && !showSettings
+                        } else {
+                            librarySection == section && !showSettings
+                        },
                         onClick = {
                             showSettings = false
                             if (section < 0) {
