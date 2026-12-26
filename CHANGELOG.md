@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.3
+- Queue full screen; Settings chip rows scroll; nav label on selected only.
+
 ## 0.7.2
 - Home without stat cards; track card rows, current tinted, no format badge.
 
