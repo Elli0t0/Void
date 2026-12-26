@@ -75,7 +75,9 @@ object MediaStoreScanner {
                 songs += Song(
                     id = id,
                     title = cursor.getString(titleCol) ?: "",
-                    artist = cursor.getString(artistCol) ?: "",
+                    artist = cursor.getString(artistCol)
+                        ?.takeUnless { it == "<unknown>" }
+                        ?: "Unknown artist",
                     album = cursor.getString(albumCol) ?: "",
                     durationMs = durationMs,
                     dateModified = cursor.getLong(modifiedCol),

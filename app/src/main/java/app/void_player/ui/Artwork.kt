@@ -1,16 +1,18 @@
 package app.void_player.ui
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.util.LruCache
 import android.util.Size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -32,30 +34,40 @@ import app.void_player.data.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Song artwork: loadThumbnail (API 29+), embedded picture fallback. */
+object ArtCache : LruCache<String, Bitmap>(
+    (Runtime.getRuntime().maxMemory() / 8).toInt()
+) {
+    override fun sizeOf(key: String, value: Bitmap): Int =
+        value.allocationByteCount
+}
+
+/** Song artwork: cached, loadThumbnail (API 29+), embedded fallback. */
 @Composable
 fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var bitmap by remember(song.id) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(song.id) {
-        bitmap = withContext(Dispatchers.IO) {
-            runCatching {
+    val px = (size.value * 3).toInt().coerceIn(96, 1024)
+    val key = "${song.id}-$px"
+    var bitmap by remember(key) {
+        mutableStateOf(ArtCache.get(key)?.asImageBitmap())
+    }
+    LaunchedEffect(key) {
+        if (bitmap == null) {
+            bitmap = withContext(Dispatchers.IO) {
                 val uri = Uri.parse(
                     "content://media/external/audio/media/${song.id}"
                 )
-                if (Build.VERSION.SDK_INT >= 29) {
-                    context.contentResolver
-                        .loadThumbnail(uri, Size(512, 512), null)
-                        .asImageBitmap()
-                } else {
-                    embeddedPicture(context, uri)
-                }
-            }.getOrNull() ?: runCatching {
-                embeddedPicture(
-                    context,
-                    Uri.parse("content://media/external/audio/media/${song.id}")
-                )
-            }.getOrNull()
+                val loaded = runCatching {
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        context.contentResolver
+                            .loadThumbnail(uri, Size(px, px), null)
+                    } else {
+                        null
+                    }
+                }.getOrNull() ?: runCatching {
+                    embeddedBitmap(context, uri)
+                }.getOrNull()
+                loaded?.also { ArtCache.put(key, it) }?.asImageBitmap()
+            }
         }
     }
     val shape = RoundedCornerShape(10.dp)
@@ -76,7 +88,7 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
             )
         } else {
             Icon(
-                Icons.Filled.Star,
+                Icons.Rounded.MusicNote,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -84,15 +96,15 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-private fun embeddedPicture(
+private fun embeddedBitmap(
     context: android.content.Context,
     uri: Uri
-): ImageBitmap? {
+): Bitmap? {
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(context, uri)
         val bytes = retriever.embeddedPicture ?: return null
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     } finally {
         retriever.release()
     }
