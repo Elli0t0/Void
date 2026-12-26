@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.3
+- Drawer icons.
+
 ## 0.9.2
 - Tab fade/slide animation.
 
