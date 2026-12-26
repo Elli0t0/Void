@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2
+- Home without stat cards; track card rows, current tinted, no format badge.
+
 ## 0.7.1
 - Solid surfaces (glass hidden), mini progress at bottom, shuffle queue fix, accent skips black/grey, artwork cache, player draggable sheet.
 
