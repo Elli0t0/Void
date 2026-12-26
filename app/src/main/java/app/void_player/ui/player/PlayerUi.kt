@@ -16,6 +16,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -619,16 +621,14 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                 .height(72.dp)
                 .padding(top = 16.dp)
                 .pointerInput(song.id) {
-                    androidx.compose.foundation.gestures
-                        .detectTapGestures { offset ->
+                    detectTapGestures { offset ->
                             onSeek(
                                 (offset.x / size.width).coerceIn(0f, 1f)
                             )
                         }
                 }
                 .pointerInput(song.id) {
-                    androidx.compose.foundation.gestures
-                        .detectHorizontalDragGestures(
+                    detectHorizontalDragGestures(
                             onDragStart = { offset ->
                                 drag = (offset.x / size.width)
                                     .coerceIn(0f, 1f)
