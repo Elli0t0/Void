@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.2
+- Namida-style nav and track rows.
+
 ## 0.8.1
 - Waveform drag scrub; thin scrollbar; custom vertical EQ.
 
