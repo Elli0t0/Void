@@ -423,48 +423,86 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                 .padding(4.dp)
         )
     }
-    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.play_next)) },
-            onClick = {
-                menuOpen = false
-                PlayerController.playNext(context, song)
+    if (menuOpen) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { menuOpen = false }
+        ) {
+            androidx.compose.material3.Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Artwork(song = song, size = 64.dp)
+                        Spacer(modifier = Modifier.size(12.dp))
+                        Column {
+                            Text(
+                                song.title,
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                maxLines = 1
+                            )
+                            Text(
+                                song.artist,
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                maxLines = 1
+                            )
+                            Text(
+                                song.album,
+                                style = MaterialTheme.typography
+                                    .bodySmall,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    listOf(
+                        stringResource(R.string.play_next) to {
+                            PlayerController.playNext(context, song)
+                        },
+                        stringResource(R.string.add_to_queue) to {
+                            PlayerController.addToQueue(context, song)
+                        },
+                        stringResource(
+                            if (isFavorite) {
+                                R.string.unfavorite
+                            } else {
+                                R.string.favorite
+                            }
+                        ) to {
+                            scope.launch {
+                                repository.setFavorite(
+                                    song.id, !isFavorite
+                                )
+                            }
+                        },
+                        stringResource(R.string.add_to_playlist) to {
+                            playlistPicker = true
+                        },
+                        stringResource(R.string.edit_tags) to {
+                            tagEditor = true
+                        }
+                    ).forEach { (label, action) ->
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    menuOpen = false
+                                    action()
+                                }
+                                .padding(vertical = 12.dp)
+                        )
+                    }
+                }
             }
-        )
-        DropdownMenuItem(
-            text = {
-                Text(
-                    stringResource(
-                        if (isFavorite) R.string.unfavorite else R.string.favorite
-                    )
-                )
-            },
-            onClick = {
-                menuOpen = false
-                scope.launch { repository.setFavorite(song.id, !isFavorite) }
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.add_to_playlist)) },
-            onClick = {
-                menuOpen = false
-                playlistPicker = true
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.edit_tags)) },
-            onClick = {
-                menuOpen = false
-                tagEditor = true
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.add_to_queue)) },
-            onClick = {
-                menuOpen = false
-                PlayerController.addToQueue(context, song)
-            }
-        )
+        }
     }
     if (tagEditor) {
         var title by remember(song.id) { mutableStateOf(song.title) }
