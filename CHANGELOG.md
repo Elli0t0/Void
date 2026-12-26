@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.5
+- Smaller player controls.
+
 ## 0.7.4
 - Vivid artwork accent.
 
