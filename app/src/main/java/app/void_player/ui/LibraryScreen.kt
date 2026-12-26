@@ -79,7 +79,7 @@ private val audioPermission: String
     }
 
 @Composable
-fun LibraryScreen() {
+fun LibraryScreen(initialSection: Int = 0) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -183,7 +183,7 @@ private fun SongList() {
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             )
-            var section by remember { mutableStateOf(0) }
+            var section by remember(initialSection) { mutableStateOf(initialSection) }
             val counts = listOf(
                 list.size,
                 list.map { it.album }.distinct().size,

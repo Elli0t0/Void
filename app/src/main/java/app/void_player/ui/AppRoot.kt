@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -61,13 +65,16 @@ val LocalBottomInset = compositionLocalOf { 0.dp }
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
     Home(R.string.tab_home, Icons.Rounded.Home),
-    Library(R.string.tab_library, Icons.Rounded.LibraryMusic),
-    Settings(R.string.tab_settings, Icons.Rounded.Settings)
+    Tracks(R.string.section_songs, Icons.Rounded.MusicNote),
+    Artists(R.string.section_artists, Icons.Rounded.Person),
+    Albums(R.string.section_albums, Icons.Rounded.Album),
+    Folders(R.string.section_folders, Icons.Rounded.Folder)
 }
 
 @Composable
 fun AppRoot() {
     var selected by rememberSaveable { mutableStateOf(Tab.Home) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val accentContext = LocalContext.current
@@ -154,7 +161,7 @@ fun AppRoot() {
                                         RoundedCornerShape(26.dp)
                                     )
                                     .clip(RoundedCornerShape(26.dp))
-                                    .clickable { selected = tab }
+                                    .clickable { selected = tab; showSettings = false }
                                     .padding(vertical = 8.dp)
                             ) {
                                 Icon(
@@ -192,10 +199,29 @@ fun AppRoot() {
             CompositionLocalProvider(
                 LocalBottomInset provides padding.calculateBottomPadding()
             ) {
-                when (selected) {
+                if (showSettings) {
+                    SettingsScreen()
+                } else when (selected) {
                     Tab.Home -> HomeScreen()
-                    Tab.Library -> LibraryScreen()
-                    Tab.Settings -> SettingsScreen()
+                    Tab.Tracks -> LibraryScreen(0)
+                    Tab.Artists -> LibraryScreen(2)
+                    Tab.Albums -> LibraryScreen(1)
+                    Tab.Folders -> LibraryScreen(3)
+                }
+                if (!showSettings) {
+                    androidx.compose.material3.IconButton(
+                        onClick = { showSettings = true },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 40.dp, end = 16.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.Settings,
+                            contentDescription = stringResource(
+                                R.string.tab_settings
+                            )
+                        )
+                    }
                 }
             }
         }
