@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1
+- Waveform drag scrub; thin scrollbar; custom vertical EQ.
+
 ## 0.8.0
 - Long-press multi-select; fast scrollbar in Songs.
 
