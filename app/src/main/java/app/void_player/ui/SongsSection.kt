@@ -1,6 +1,15 @@
 package app.void_player.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -203,7 +212,12 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
+        val listState = androidx.compose.foundation.lazy
+            .rememberLazyListState()
+        val scrollScope = androidx.compose.runtime.rememberCoroutineScope()
+        Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
@@ -262,6 +276,43 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     )
                 }
             }
+        }
+        if (visible.size > 30) {
+            val fraction = if (visible.isEmpty()) {
+                0f
+            } else {
+                listState.firstVisibleItemIndex.toFloat() /
+                    visible.size.toFloat()
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight(0.7f)
+                    .width(28.dp)
+                    .pointerInput(visible.size) {
+                        detectVerticalDragGestures { change, _ ->
+                            change.consume()
+                            val f = (change.position.y / size.height)
+                                .coerceIn(0f, 1f)
+                            scrollScope.launch {
+                                listState.scrollToItem(
+                                    (f * visible.size).toInt()
+                                        .coerceIn(0, visible.size - 1)
+                                )
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Box(
+                    modifier = Modifier
+                        .offset(y = (fraction * 400).dp)
+                        .size(width = 6.dp, height = 64.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+            }
+        }
         }
     }
 }
