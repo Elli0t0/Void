@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.9
+- Waveform precompute for current and next track.
+
 ## 0.7.8
 - Vertical EQ sliders.
 
