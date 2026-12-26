@@ -599,15 +599,28 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
             .fillMaxWidth()
             .height(56.dp)
             .pointerInput(song.id) {
-                detectTapGestures { offset ->
-                    onSeek((offset.x / size.width).coerceIn(0f, 1f))
-                }
-            }
-            .pointerInput(song.id) {
-                detectHorizontalDragGestures { change, _ ->
-                    onSeek(
-                        (change.position.x / size.width).coerceIn(0f, 1f)
-                    )
+                awaitPointerEventScope {
+                    while (true) {
+                        val down = awaitPointerEvent()
+                            .changes.firstOrNull { it.pressed }
+                            ?: continue
+                        down.consume()
+                        onSeek(
+                            (down.position.x / size.width)
+                                .coerceIn(0f, 1f)
+                        )
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull()
+                                ?: break
+                            if (!change.pressed) break
+                            change.consume()
+                            onSeek(
+                                (change.position.x / size.width)
+                                    .coerceIn(0f, 1f)
+                            )
+                        }
+                    }
                 }
             }
     ) {

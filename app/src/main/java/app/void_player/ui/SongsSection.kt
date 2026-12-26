@@ -289,7 +289,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .fillMaxHeight(0.7f)
-                    .width(28.dp)
+                    .width(24.dp)
                     .pointerInput(visible.size) {
                         detectVerticalDragGestures { change, _ ->
                             change.consume()
@@ -307,10 +307,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
             ) {
                 Box(
                     modifier = Modifier
-                        .offset(y = (fraction * 400).dp)
-                        .size(width = 6.dp, height = 64.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(MaterialTheme.colorScheme.primary)
+                        .offset(y = (fraction * 520).dp)
+                        .size(width = 4.dp, height = 48.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
                 )
             }
         }
