@@ -151,7 +151,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
                 rowItems(songs, key = { _, song -> song.id }) { index, song ->
                     Column(
                         modifier = Modifier
-                            .width(140.dp)
+                            .width(120.dp)
                             .clickable {
                                 PlayerController.playQueue(
                                     context,
@@ -159,7 +159,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
                                 )
                             }
                     ) {
-                        Artwork(song = song, size = 140.dp)
+                        Artwork(song = song, size = 120.dp)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             song.title,
