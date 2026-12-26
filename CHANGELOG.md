@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.1
+- Excluded folders collapsed.
+
 ## 0.10.0
 - Track rows animate on sort/filter.
 
