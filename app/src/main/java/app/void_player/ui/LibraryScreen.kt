@@ -122,7 +122,7 @@ fun LibraryScreen(initialSection: Int = 0) {
 }
 
 @Composable
-private fun SongList(initialSection) {
+private fun SongList(initialSection: Int) {
     val context = LocalContext.current
     val repository = remember { SongRepository(context) }
     val list by repository.songs.collectAsState(initial = emptyList())
