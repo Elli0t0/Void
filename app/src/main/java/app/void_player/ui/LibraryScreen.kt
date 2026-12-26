@@ -279,10 +279,19 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                 onClick = { PlayerController.playQueue(context, songs, index) },
                 onLongClick = { menuOpen = true }
             )
-            .padding(vertical = 8.dp),
+            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (isCurrent) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                }
+            )
+            .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Artwork(song = song, size = 56.dp)
+        Artwork(song = song, size = 64.dp)
         Spacer(modifier = Modifier.size(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -313,22 +322,6 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                     maxLines = 1
                 )
             }
-        }
-        val format = song.mimeType.substringAfter('/')
-            .removePrefix("x-").uppercase()
-        if (format.isNotEmpty()) {
-            Text(
-                text = format,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        MaterialTheme.colorScheme.primaryContainer
-                    )
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            )
-            Spacer(modifier = Modifier.size(8.dp))
         }
         if (isCurrent) {
             Icon(
