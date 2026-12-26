@@ -99,7 +99,7 @@ fun LibraryScreen(initialSection: Int = 0) {
         verticalArrangement = Arrangement.Center
     ) {
         if (granted) {
-            SongList()
+            SongList(initialSection)
         } else {
             Text(
                 text = stringResource(R.string.permission_title),
@@ -122,7 +122,7 @@ fun LibraryScreen(initialSection: Int = 0) {
 }
 
 @Composable
-private fun SongList() {
+private fun SongList(initialSection) {
     val context = LocalContext.current
     val repository = remember { SongRepository(context) }
     val list by repository.songs.collectAsState(initial = emptyList())
