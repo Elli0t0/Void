@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.4
+- Floating jump-to-current and shuffle buttons in Tracks.
+
 ## 0.8.3
 - Top hamburger menu; section chips removed.
 
