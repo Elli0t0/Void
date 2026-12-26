@@ -202,6 +202,17 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
         }
     }
     val durationMs = song.durationMs.coerceAtLeast(1L)
+    var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
+    BackHandler(enabled = showQueue) { showQueue = false }
+    if (showQueue) {
+        Surface(
+            modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            QueueList(onClose = { showQueue = false })
+        }
+        return
+    }
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -404,12 +415,6 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
-            var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
-            BackHandler(enabled = showQueue) { showQueue = false }
-            if (showQueue) {
-                QueueList(onClose = { showQueue = false })
-                return@Surface
-            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

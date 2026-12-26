@@ -224,7 +224,7 @@ fun SettingsScreen() {
             stringResource(R.string.playback_speed),
             style = MaterialTheme.typography.titleMedium
         )
-        Row(modifier = Modifier.padding(top = 8.dp)) {
+        Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { value ->
                 FilterChip(
                     selected = speed == value,
@@ -240,7 +240,7 @@ fun SettingsScreen() {
             stringResource(R.string.pitch),
             style = MaterialTheme.typography.titleMedium
         )
-        Row(modifier = Modifier.padding(top = 8.dp)) {
+        Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0.8f, 0.9f, 1f, 1.1f, 1.25f).forEach { value ->
                 FilterChip(
                     selected = pitch == value,
@@ -298,7 +298,7 @@ fun SettingsScreen() {
                     .getInt("crossfade", 0)
             )
         }
-        Row(modifier = Modifier.padding(top = 8.dp)) {
+        Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0, 3, 5, 8, 12).forEach { seconds ->
                 FilterChip(
                     selected = crossfade == seconds,
@@ -346,7 +346,7 @@ fun SettingsScreen() {
         }) {
             Text(stringResource(R.string.import_autoeq))
         }
-        Row(modifier = Modifier.padding(top = 8.dp)) {
+        Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             EqState.presets.keys.forEach { name ->
                 FilterChip(
                     selected = false,
@@ -388,7 +388,7 @@ fun SettingsScreen() {
             style = MaterialTheme.typography.titleMedium
         )
         val sleepMinutes by PlayerController.sleepMinutes.collectAsState()
-        Row(modifier = Modifier.padding(top = 8.dp)) {
+        Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0, 15, 30, 45, 60).forEach { minutes ->
                 FilterChip(
                     selected = sleepMinutes == minutes,
