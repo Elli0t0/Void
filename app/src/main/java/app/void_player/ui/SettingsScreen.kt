@@ -268,6 +268,13 @@ fun SettingsScreen() {
         Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { value ->
                 FilterChip(
+                    colors = androidx.compose.material3
+                        .FilterChipDefaults.filterChipColors(
+                            selectedContainerColor =
+                                MaterialTheme.colorScheme.primary,
+                            selectedLabelColor =
+                                MaterialTheme.colorScheme.onPrimary
+                        ),
                     selected = speed == value,
                     onClick = { PlayerController.setSpeed(value) },
                     label = { Text("${value}x", maxLines = 1) },
@@ -284,6 +291,13 @@ fun SettingsScreen() {
         Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0.8f, 0.9f, 1f, 1.1f, 1.25f).forEach { value ->
                 FilterChip(
+                    colors = androidx.compose.material3
+                        .FilterChipDefaults.filterChipColors(
+                            selectedContainerColor =
+                                MaterialTheme.colorScheme.primary,
+                            selectedLabelColor =
+                                MaterialTheme.colorScheme.onPrimary
+                        ),
                     selected = pitch == value,
                     onClick = { PlayerController.setPitch(value) },
                     label = { Text("${value}x", maxLines = 1) },
@@ -350,6 +364,13 @@ fun SettingsScreen() {
         Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0, 3, 5, 8, 12).forEach { seconds ->
                 FilterChip(
+                    colors = androidx.compose.material3
+                        .FilterChipDefaults.filterChipColors(
+                            selectedContainerColor =
+                                MaterialTheme.colorScheme.primary,
+                            selectedLabelColor =
+                                MaterialTheme.colorScheme.onPrimary
+                        ),
                     selected = crossfade == seconds,
                     onClick = {
                         crossfade = seconds
@@ -398,6 +419,13 @@ fun SettingsScreen() {
         Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             EqState.presets.keys.forEach { name ->
                 FilterChip(
+                    colors = androidx.compose.material3
+                        .FilterChipDefaults.filterChipColors(
+                            selectedContainerColor =
+                                MaterialTheme.colorScheme.primary,
+                            selectedLabelColor =
+                                MaterialTheme.colorScheme.onPrimary
+                        ),
                     selected = false,
                     onClick = {
                         EqState.applyPreset(context, name)
@@ -507,6 +535,13 @@ fun SettingsScreen() {
         Row(modifier = Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
             listOf(0, 15, 30, 45, 60).forEach { minutes ->
                 FilterChip(
+                    colors = androidx.compose.material3
+                        .FilterChipDefaults.filterChipColors(
+                            selectedContainerColor =
+                                MaterialTheme.colorScheme.primary,
+                            selectedLabelColor =
+                                MaterialTheme.colorScheme.onPrimary
+                        ),
                     selected = sleepMinutes == minutes,
                     onClick = { PlayerController.setSleepTimer(minutes) },
                     label = { Text(if (minutes == 0) stringResource(R.string.off) else "$minutes", maxLines = 1) },
