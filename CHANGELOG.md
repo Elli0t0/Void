@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.9
+- Queue opens at current, drag reorder, Shuffle bar.
+
 ## 0.8.8
 - Tiny scrollbar grows on touch; small FABs.
 
