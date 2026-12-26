@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -382,21 +384,72 @@ fun SettingsScreen() {
                         text = "${gains[band].toInt()}",
                         style = MaterialTheme.typography.labelSmall
                     )
-                    Box(
-                        modifier = Modifier.width(28.dp).height(140.dp),
-                        contentAlignment = Alignment.Center
+                    val primary = MaterialTheme.colorScheme.primary
+                    val track = MaterialTheme.colorScheme
+                        .onSurfaceVariant.copy(alpha = 0.35f)
+                    Canvas(
+                        modifier = Modifier.width(28.dp).height(140.dp)
+                            .pointerInput(band) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val down = awaitPointerEvent()
+                                            .changes
+                                            .firstOrNull { it.pressed }
+                                            ?: continue
+                                        down.consume()
+                                        fun set(y: Float) {
+                                            val f = (y / size.height)
+                                                .coerceIn(0f, 1f)
+                                            val value = 12f - f * 24f
+                                            gains = gains.toMutableList()
+                                                .also { it[band] = value }
+                                            EqState.setGain(
+                                                context, band, value
+                                            )
+                                        }
+                                        set(down.position.y)
+                                        while (true) {
+                                            val change =
+                                                awaitPointerEvent()
+                                                    .changes.firstOrNull()
+                                                    ?: break
+                                            if (!change.pressed) break
+                                            change.consume()
+                                            set(change.position.y)
+                                        }
+                                    }
+                                }
+                            }
                     ) {
-                        Slider(
-                            value = gains[band],
-                            onValueChange = { value ->
-                                gains = gains.toMutableList()
-                                    .also { it[band] = value }
-                                EqState.setGain(context, band, value)
-                            },
-                            valueRange = -12f..12f,
-                            modifier = Modifier
-                                .width(140.dp)
-                                .graphicsLayer { rotationZ = -90f }
+                        val cx = size.width / 2f
+                        drawLine(
+                            track,
+                            androidx.compose.ui.geometry.Offset(cx, 0f),
+                            androidx.compose.ui.geometry.Offset(
+                                cx, size.height
+                            ),
+                            strokeWidth = 6f,
+                            cap = androidx.compose.ui.graphics
+                                .StrokeCap.Round
+                        )
+                        val f = (12f - gains[band]) / 24f
+                        drawLine(
+                            primary,
+                            androidx.compose.ui.geometry.Offset(
+                                cx, size.height / 2f
+                            ),
+                            androidx.compose.ui.geometry.Offset(
+                                cx, f * size.height
+                            ),
+                            strokeWidth = 6f,
+                            cap = androidx.compose.ui.graphics
+                                .StrokeCap.Round
+                        )
+                        drawCircle(
+                            primary,
+                            radius = 14f,
+                            center = androidx.compose.ui.geometry
+                                .Offset(cx, f * size.height)
                         )
                     }
                     Text(
