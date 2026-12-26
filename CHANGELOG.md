@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.3
+- Top hamburger menu; section chips removed.
+
 ## 0.8.2
 - Namida-style nav and track rows.
 
