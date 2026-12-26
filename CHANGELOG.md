@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.6
+- Drawer counts.
+
 ## 0.10.5
 - EQ preset highlight.
 
