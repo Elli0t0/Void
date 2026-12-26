@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.10
+- Settings category headers.
+
 ## 0.7.9
 - Waveform precompute for current and next track.
 
