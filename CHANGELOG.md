@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.7
+- Backup Export/Import pills.
+
 ## 0.7.6
 - Smaller Home cards.
 
