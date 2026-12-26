@@ -85,7 +85,7 @@ fun HomeScreen() {
                 PillButton(
                     "Shuffle",
                     Icons.Rounded.Shuffle,
-                    Modifier.weight(1f)
+                    Modifier
                 ) {
                     if (songs.isNotEmpty()) {
                         PlayerController.playQueue(
@@ -96,7 +96,7 @@ fun HomeScreen() {
                 PillButton(
                     "Play",
                     Icons.Rounded.PlayArrow,
-                    Modifier.weight(1f),
+                    Modifier,
                     filled = true
                 ) {
                     if (songs.isNotEmpty()) {
