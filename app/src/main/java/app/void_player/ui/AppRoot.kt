@@ -30,6 +30,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
@@ -76,11 +87,23 @@ fun AppRoot() {
             app.void_player.data.SongRepository(context).refresh(context)
         }
     }
-    BackHandler(enabled = showFullPlayer) { showFullPlayer = false }
-    if (showFullPlayer) {
-        currentSong?.let { song ->
-            FullPlayer(song = song, onClose = { showFullPlayer = false })
-            return
+    val expand = remember { Animatable(0f) }
+    val sheetScope = rememberCoroutineScope()
+    val sheetSpec = spring<Float>(dampingRatio = 0.85f, stiffness = 380f)
+    fun setPlayer(open: Boolean) {
+        showFullPlayer = open
+        sheetScope.launch {
+            expand.animateTo(if (open) 1f else 0f, sheetSpec)
+        }
+    }
+    BackHandler(enabled = showFullPlayer) { setPlayer(false) }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val sheetHeight = constraints.maxHeight.toFloat()
+    val dragState = rememberDraggableState { dy ->
+        sheetScope.launch {
+            expand.snapTo(
+                (expand.value - dy / sheetHeight).coerceIn(0f, 1f)
+            )
         }
     }
     Scaffold(
@@ -92,7 +115,7 @@ fun AppRoot() {
                 )
             ) {
                 currentSong?.let { song ->
-                    MiniPlayer(song = song, backdrop = backdrop, onOpen = { showFullPlayer = true })
+                    MiniPlayer(song = song, backdrop = backdrop, onOpen = { setPlayer(true) })
                 }
                 androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
@@ -163,6 +186,32 @@ fun AppRoot() {
                 }
             }
         }
+    }
+    if (expand.value > 0f) {
+        currentSong?.let { song ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        translationY = (1f - expand.value) * sheetHeight
+                    }
+                    .draggable(
+                        dragState,
+                        Orientation.Vertical,
+                        onDragStopped = { velocity ->
+                            val open = if (abs(velocity) > 800f) {
+                                velocity < 0
+                            } else {
+                                expand.value > 0.5f
+                            }
+                            setPlayer(open)
+                        }
+                    )
+            ) {
+                FullPlayer(song = song, onClose = { setPlayer(false) })
+            }
+        }
+    }
     }
 }
 
