@@ -1,6 +1,9 @@
 package app.void_player.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -362,27 +365,43 @@ fun SettingsScreen() {
                 )
             }
         }
-        EqState.bands.forEachIndexed { band, freq ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = if (freq >= 1000) "${freq / 1000}k" else "$freq",
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
-                Slider(
-                    value = gains[band],
-                    onValueChange = { value ->
-                        gains = gains.toMutableList().also { it[band] = value }
-                        EqState.setGain(context, band, value)
-                    },
-                    valueRange = -12f..12f,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = "${gains[band].toInt()}",
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(start = 12.dp)
-                )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            horizontalArrangement =
+                androidx.compose.foundation.layout.Arrangement.SpaceBetween
+        ) {
+            EqState.bands.forEachIndexed { band, freq ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "${gains[band].toInt()}",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    Box(
+                        modifier = Modifier.width(28.dp).height(140.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Slider(
+                            value = gains[band],
+                            onValueChange = { value ->
+                                gains = gains.toMutableList()
+                                    .also { it[band] = value }
+                                EqState.setGain(context, band, value)
+                            },
+                            valueRange = -12f..12f,
+                            modifier = Modifier
+                                .width(140.dp)
+                                .graphicsLayer { rotationZ = -90f }
+                        )
+                    }
+                    Text(
+                        text = if (freq >= 1000) {
+                            "${freq / 1000}k"
+                        } else {
+                            "$freq"
+                        },
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
