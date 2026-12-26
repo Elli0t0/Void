@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.5
+- EQ preset highlight.
+
 ## 0.10.4
 - AutoEQ import button.
 
