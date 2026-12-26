@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.4
+- AutoEQ import button.
+
 ## 0.10.3
 - Settings chips use accent.
 
