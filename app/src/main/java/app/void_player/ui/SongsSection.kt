@@ -259,6 +259,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     visible.withIndex().toList(),
                     key = { it.value.id }
                 ) { (index, song) ->
+                    Box(modifier = Modifier.animateItem()) {
                     SongRow(
                         song, visible, index, repository,
                         song.id in favoriteIds,
@@ -267,6 +268,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                             selectedIds = selectedIds + song.id
                         }
                     )
+                    }
                 }
             }
         }
