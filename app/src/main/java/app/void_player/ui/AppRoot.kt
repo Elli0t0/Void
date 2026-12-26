@@ -75,6 +75,10 @@ private enum class Tab(val labelRes: Int, val icon: ImageVector) {
 fun AppRoot() {
     var selected by rememberSaveable { mutableStateOf(Tab.Home) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var librarySection by rememberSaveable { mutableStateOf(0) }
+    val drawerState = androidx.compose.material3
+        .rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val accentContext = LocalContext.current
@@ -126,6 +130,54 @@ fun AppRoot() {
             )
         }
     }
+    androidx.compose.material3.ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            androidx.compose.material3.ModalDrawerSheet {
+                Text(
+                    "Void",
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(24.dp)
+                )
+                listOf(
+                    "Home" to -1, "Albums" to 1, "Tracks" to 0,
+                    "Artists" to 2, "Genres" to 4, "Playlists" to 5,
+                    "Smart Playlists" to 7, "Favourites" to 6,
+                    "Folders" to 3
+                ).forEach { (label, section) ->
+                    androidx.compose.material3.NavigationDrawerItem(
+                        label = { Text(label) },
+                        selected = false,
+                        onClick = {
+                            showSettings = false
+                            if (section < 0) {
+                                selected = Tab.Home
+                            } else {
+                                librarySection = section
+                                selected = when (section) {
+                                    1 -> Tab.Albums
+                                    2 -> Tab.Artists
+                                    3 -> Tab.Folders
+                                    else -> Tab.Tracks
+                                }
+                            }
+                            drawerScope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                }
+                androidx.compose.material3.NavigationDrawerItem(
+                    label = { Text("Settings") },
+                    selected = showSettings,
+                    onClick = {
+                        showSettings = true
+                        drawerScope.launch { drawerState.close() }
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+            }
+        }
+    ) {
     Scaffold(
         modifier = Modifier.statusBarsPadding(),
         bottomBar = {
@@ -161,7 +213,17 @@ fun AppRoot() {
                                         RoundedCornerShape(26.dp)
                                     )
                                     .clip(RoundedCornerShape(26.dp))
-                                    .clickable { selected = tab; showSettings = false }
+                                    .clickable {
+                                        selected = tab
+                                        showSettings = false
+                                        librarySection = when (tab) {
+                                            Tab.Tracks -> 0
+                                            Tab.Albums -> 1
+                                            Tab.Artists -> 2
+                                            Tab.Folders -> 3
+                                            Tab.Home -> librarySection
+                                        }
+                                    }
                                     .padding(vertical = 8.dp)
                             ) {
                                 Icon(
@@ -203,10 +265,9 @@ fun AppRoot() {
                     SettingsScreen()
                 } else when (selected) {
                     Tab.Home -> HomeScreen()
-                    Tab.Tracks -> LibraryScreen(0)
-                    Tab.Artists -> LibraryScreen(2)
-                    Tab.Albums -> LibraryScreen(1)
-                    Tab.Folders -> LibraryScreen(3)
+                    else -> LibraryScreen(librarySection) {
+                        drawerScope.launch { drawerState.open() }
+                    }
                 }
                 if (!showSettings) {
                     androidx.compose.material3.IconButton(
@@ -225,6 +286,7 @@ fun AppRoot() {
                 }
             }
         }
+    }
     }
     if (expand.value > 0f) {
         currentSong?.let { song ->

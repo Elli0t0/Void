@@ -80,7 +80,7 @@ private val audioPermission: String
     }
 
 @Composable
-fun LibraryScreen(initialSection: Int = 0) {
+fun LibraryScreen(initialSection: Int = 0, onMenu: () -> Unit = {}) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -100,7 +100,7 @@ fun LibraryScreen(initialSection: Int = 0) {
         verticalArrangement = Arrangement.Center
     ) {
         if (granted) {
-            SongList(initialSection)
+            SongList(initialSection, onMenu)
         } else {
             Text(
                 text = stringResource(R.string.permission_title),
@@ -123,7 +123,7 @@ fun LibraryScreen(initialSection: Int = 0) {
 }
 
 @Composable
-private fun SongList(initialSection: Int) {
+private fun SongList(initialSection: Int, onMenu: () -> Unit) {
     val context = LocalContext.current
     val repository = remember { SongRepository(context) }
     val list by repository.songs.collectAsState(initial = emptyList())
@@ -171,7 +171,7 @@ private fun SongList(initialSection: Int) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
             Box {
-                IconButton(onClick = { menuOpen = true }) {
+                IconButton(onClick = onMenu) {
                     Icon(
                         Icons.Rounded.Menu,
                         contentDescription = "Menu"
