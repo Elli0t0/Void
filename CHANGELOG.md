@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.0
+- Compact Tracks header, giant pills removed.
+
 ## 0.8.10
 - Song menu card with artwork header.
 
