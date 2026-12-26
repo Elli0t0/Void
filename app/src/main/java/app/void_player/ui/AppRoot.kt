@@ -265,24 +265,14 @@ fun AppRoot() {
                     SettingsScreen()
                 } else when (selected) {
                     Tab.Home -> HomeScreen()
-                    else -> LibraryScreen(librarySection) {
-                        drawerScope.launch { drawerState.open() }
-                    }
+                    else -> LibraryScreen(
+                        librarySection,
+                        onMenu = {
+                            drawerScope.launch { drawerState.open() }
+                        },
+                        onSettings = { showSettings = true }
+                    )
                 }
-                if (!showSettings) {
-                    androidx.compose.material3.IconButton(
-                        onClick = { showSettings = true },
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 40.dp, end = 16.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Settings,
-                            contentDescription = stringResource(
-                                R.string.tab_settings
-                            )
-                        )
-                    }
                 }
             }
         }

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Favorite
@@ -80,7 +81,7 @@ private val audioPermission: String
     }
 
 @Composable
-fun LibraryScreen(initialSection: Int = 0, onMenu: () -> Unit = {}) {
+fun LibraryScreen(initialSection: Int = 0, onMenu: () -> Unit = {}, onSettings: () -> Unit = {}) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -100,7 +101,7 @@ fun LibraryScreen(initialSection: Int = 0, onMenu: () -> Unit = {}) {
         verticalArrangement = Arrangement.Center
     ) {
         if (granted) {
-            SongList(initialSection, onMenu)
+            SongList(initialSection, onMenu, onSettings)
         } else {
             Text(
                 text = stringResource(R.string.permission_title),
@@ -123,7 +124,7 @@ fun LibraryScreen(initialSection: Int = 0, onMenu: () -> Unit = {}) {
 }
 
 @Composable
-private fun SongList(initialSection: Int, onMenu: () -> Unit) {
+private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
     val repository = remember { SongRepository(context) }
     val list by repository.songs.collectAsState(initial = emptyList())
@@ -207,7 +208,12 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit) {
                     contentDescription = "Search"
                 )
             }
-            Spacer(modifier = Modifier.size(48.dp))
+            IconButton(onClick = onSettings) {
+                Icon(
+                    Icons.Rounded.Settings,
+                    contentDescription = "Settings"
+                )
+            }
             }
             if (showSearch) OutlinedTextField(
                 value = query,
