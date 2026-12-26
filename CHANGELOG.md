@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.10
+- Song menu card with artwork header.
+
 ## 0.8.9
 - Queue opens at current, drag reorder, Shuffle bar.
 
