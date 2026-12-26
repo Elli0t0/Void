@@ -71,7 +71,7 @@ fun SettingsScreen() {
         )
         Spacer(modifier = Modifier.height(24.dp))
         Text(
-            "Library Structure",
+            "Library",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -225,6 +225,12 @@ fun SettingsScreen() {
             )
         }
         Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            "Playback",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         val speed by PlayerController.speed.collectAsState()
         Text(
             stringResource(R.string.playback_speed),
@@ -467,6 +473,12 @@ fun SettingsScreen() {
             ) { importLauncher.launch(arrayOf("application/json")) }
         }
         Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            "Appearance",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.dynamic_color),
