@@ -589,54 +589,87 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
     }
     LaunchedEffect(song.id) {
         peaks = withContext(Dispatchers.IO) {
-            runCatching { Waveform.compute(context, song) }.getOrDefault(emptyList())
+            runCatching { Waveform.compute(context, song) }
+                .getOrDefault(emptyList())
         }
+    }
+    var drag by remember(song.id) {
+        androidx.compose.runtime.mutableStateOf<Float?>(null)
     }
     val played = MaterialTheme.colorScheme.primary
     val rest = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .pointerInput(song.id) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val down = awaitPointerEvent()
-                            .changes.firstOrNull { it.pressed }
-                            ?: continue
-                        down.consume()
-                        onSeek(
-                            (down.position.x / size.width)
-                                .coerceIn(0f, 1f)
-                        )
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull()
-                                ?: break
-                            if (!change.pressed) break
-                            change.consume()
+    val shown = drag ?: progress
+    Box(modifier = Modifier.fillMaxWidth()) {
+        if (drag != null) {
+            val targetMs = (drag!! * song.durationMs).toLong()
+            val deltaMs = targetMs - (progress * song.durationMs).toLong()
+            val sign = if (deltaMs >= 0) "+" else "-"
+            val absSec = kotlin.math.abs(deltaMs) / 1000
+            Text(
+                text = sign + (absSec / 60) + ":" +
+                    (absSec % 60).toString().padStart(2, '0'),
+                color = played,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
+        }
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .padding(top = 16.dp)
+                .pointerInput(song.id) {
+                    androidx.compose.foundation.gestures
+                        .detectTapGestures { offset ->
                             onSeek(
-                                (change.position.x / size.width)
-                                    .coerceIn(0f, 1f)
+                                (offset.x / size.width).coerceIn(0f, 1f)
                             )
                         }
-                    }
                 }
+                .pointerInput(song.id) {
+                    androidx.compose.foundation.gestures
+                        .detectHorizontalDragGestures(
+                            onDragStart = { offset ->
+                                drag = (offset.x / size.width)
+                                    .coerceIn(0f, 1f)
+                            },
+                            onHorizontalDrag = { change, _ ->
+                                change.consume()
+                                drag = (change.position.x / size.width)
+                                    .coerceIn(0f, 1f)
+                            },
+                            onDragEnd = {
+                                drag?.let { onSeek(it) }
+                                drag = null
+                            },
+                            onDragCancel = { drag = null }
+                        )
+                }
+        ) {
+            val bars = if (peaks.isEmpty()) List(96) { 0.05f } else peaks
+            val barWidth = size.width / bars.size
+            bars.forEachIndexed { index, peak ->
+                val fraction = index.toFloat() / bars.size
+                val near = if (drag == null) {
+                    1f
+                } else {
+                    val distance = kotlin.math.abs(fraction - drag!!)
+                    1f + (1f - (distance * 8f).coerceIn(0f, 1f)) * 0.6f
+                }
+                val height = (peak.coerceIn(0.05f, 1f) * near)
+                    .coerceAtMost(1f) * size.height
+                drawRoundRect(
+                    color = if (fraction <= shown) played else rest,
+                    topLeft = Offset(
+                        index * barWidth + barWidth * 0.2f,
+                        (size.height - height) / 2f
+                    ),
+                    size = Size(barWidth * 0.6f, height),
+                    cornerRadius = CornerRadius(
+                        barWidth * 0.3f, barWidth * 0.3f
+                    )
+                )
             }
-    ) {
-        val bars = if (peaks.isEmpty()) List(96) { 0.05f } else peaks
-        val barWidth = size.width / bars.size
-        bars.forEachIndexed { index, peak ->
-            val height = (peak.coerceIn(0.05f, 1f)) * size.height
-            drawRoundRect(
-                color = if (index.toFloat() / bars.size <= progress) played else rest,
-                topLeft = Offset(
-                    index * barWidth + barWidth * 0.2f,
-                    (size.height - height) / 2f
-                ),
-                size = Size(barWidth * 0.6f, height),
-                cornerRadius = CornerRadius(barWidth * 0.3f, barWidth * 0.3f)
-            )
         }
     }
 }
