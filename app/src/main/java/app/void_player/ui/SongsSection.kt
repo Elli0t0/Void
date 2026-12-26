@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
@@ -276,6 +277,45 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                         }
                     )
                 }
+            }
+        }
+        val currentId by PlayerController.currentSongId.collectAsState()
+        Column(
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .padding(end = 36.dp, bottom = 96.dp),
+            verticalArrangement =
+                androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+        ) {
+            androidx.compose.material3.FloatingActionButton(
+                onClick = {
+                    val index = visible.indexOfFirst {
+                        it.id == currentId
+                    }
+                    if (index >= 0) {
+                        scrollScope.launch {
+                            listState.animateScrollToItem(index)
+                        }
+                    }
+                }
+            ) {
+                androidx.compose.material3.Icon(
+                    Icons.Rounded.MyLocation,
+                    contentDescription = "Current track"
+                )
+            }
+            androidx.compose.material3.FloatingActionButton(
+                onClick = {
+                    if (visible.isNotEmpty()) {
+                        PlayerController.playQueue(
+                            context, visible.shuffled(), 0
+                        )
+                    }
+                }
+            ) {
+                androidx.compose.material3.Icon(
+                    Icons.Rounded.Shuffle,
+                    contentDescription = "Shuffle"
+                )
             }
         }
         if (visible.size > 30) {
