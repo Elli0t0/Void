@@ -101,76 +101,67 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
     val selectedSongs = visible.filter { it.id in selectedIds }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = visible.size.toString() + " songs",
-            style = MaterialTheme.typography.titleMedium
-        )
-        Spacer(modifier = Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement =
-                androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            PillButton(
-                "Shuffle",
-                Icons.Rounded.Shuffle,
-                Modifier.weight(1f)
-            ) {
-                if (visible.isNotEmpty()) {
-                    PlayerController.playQueue(
-                        context, visible.shuffled(), 0
-                    )
-                }
-            }
-            PillButton(
-                "Play",
-                Icons.Rounded.PlayArrow,
-                Modifier.weight(1f),
-                filled = true
-            ) {
-                if (visible.isNotEmpty()) {
-                    PlayerController.playQueue(context, visible, 0)
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(
-                selected = false,
-                onClick = { sortMenuOpen = true },
-                label = { Text(stringResource(sort.labelRes)) }
+            Text(
+                text = visible.size.toString() + " Tracks",
+                style = MaterialTheme.typography.titleMedium
             )
-            DropdownMenu(
-                expanded = sortMenuOpen,
-                onDismissRequest = { sortMenuOpen = false }
-            ) {
-                SortOrder.entries.forEachIndexed { index, order ->
+            Spacer(modifier = Modifier.weight(1f))
+            Box {
+                Text(
+                    text = stringResource(sort.labelRes) +
+                        if (reversed) " ↑" else " ↓",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable {
+                        sortMenuOpen = true
+                    }.padding(8.dp)
+                )
+                DropdownMenu(
+                    expanded = sortMenuOpen,
+                    onDismissRequest = { sortMenuOpen = false }
+                ) {
+                    SortOrder.entries.forEachIndexed { index, order ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(stringResource(order.labelRes))
+                            },
+                            onClick = {
+                                sort = order
+                                prefs.edit().putInt("sort", index)
+                                    .apply()
+                                sortMenuOpen = false
+                            }
+                        )
+                    }
                     DropdownMenuItem(
-                        text = { Text(stringResource(order.labelRes)) },
+                        text = { Text("Reverse") },
                         onClick = {
-                            sort = order
-                            prefs.edit().putInt("sort", index).apply()
+                            reversed = !reversed
+                            prefs.edit()
+                                .putBoolean("sort_reversed", reversed)
+                                .apply()
+                            sortMenuOpen = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(
+                                    R.string.section_favorites
+                                )
+                            )
+                        },
+                        onClick = {
+                            favoritesOnly = !favoritesOnly
                             sortMenuOpen = false
                         }
                     )
                 }
             }
-            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            FilterChip(
-                selected = reversed,
-                onClick = {
-                    reversed = !reversed
-                    prefs.edit().putBoolean("sort_reversed", reversed).apply()
-                },
-                label = { Text(if (reversed) "↑" else "↓") }
-            )
-            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            FilterChip(
-                selected = favoritesOnly,
-                onClick = { favoritesOnly = !favoritesOnly },
-                label = { Text(stringResource(R.string.section_favorites)) }
-            )
-            Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = stringResource(
                     if (selecting) R.string.cancel else R.string.select
@@ -180,7 +171,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                 modifier = Modifier.clickable {
                     selecting = !selecting
                     if (!selecting) selectedIds = emptySet()
-                }
+                }.padding(8.dp)
             )
         }
         if (selecting && selectedSongs.isNotEmpty()) {
