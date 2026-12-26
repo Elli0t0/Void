@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -261,6 +262,22 @@ fun AppRoot() {
             CompositionLocalProvider(
                 LocalBottomInset provides padding.calculateBottomPadding()
             ) {
+                androidx.compose.animation.AnimatedContent(
+                    targetState = if (showSettings) {
+                        "settings"
+                    } else {
+                        selected.name + librarySection
+                    },
+                    transitionSpec = {
+                        (androidx.compose.animation.fadeIn() +
+                            androidx.compose.animation
+                                .slideInHorizontally { it / 8 })
+                            .togetherWith(
+                                androidx.compose.animation.fadeOut()
+                            )
+                    },
+                    label = "tab"
+                ) { _ ->
                 if (showSettings) {
                     SettingsScreen()
                 } else when (selected) {
@@ -272,6 +289,7 @@ fun AppRoot() {
                         },
                         onSettings = { showSettings = true }
                     )
+                }
                 }
             }
         }
