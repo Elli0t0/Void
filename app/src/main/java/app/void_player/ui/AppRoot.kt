@@ -86,8 +86,9 @@ fun AppRoot() {
     val drawerScope = rememberCoroutineScope()
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
+    val drawerContext = LocalContext.current
     val drawerSongs by remember {
-        app.void_player.data.SongRepository(LocalContext.current).songs
+        app.void_player.data.SongRepository(drawerContext).songs
     }.collectAsState(initial = emptyList())
     val accentContext = LocalContext.current
     LaunchedEffect(currentSong?.id) {
