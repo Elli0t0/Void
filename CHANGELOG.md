@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.2
+- Tab fade/slide animation.
+
 ## 0.9.1
 - Waveform precompute next queue songs.
 
