@@ -282,11 +282,11 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
         val currentId by PlayerController.currentSongId.collectAsState()
         Column(
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = 36.dp, bottom = 96.dp),
+                .padding(end = 16.dp, bottom = 24.dp),
             verticalArrangement =
                 androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
         ) {
-            androidx.compose.material3.FloatingActionButton(
+            androidx.compose.material3.SmallFloatingActionButton(
                 onClick = {
                     val index = visible.indexOfFirst {
                         it.id == currentId
@@ -303,7 +303,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     contentDescription = "Current track"
                 )
             }
-            androidx.compose.material3.FloatingActionButton(
+            androidx.compose.material3.SmallFloatingActionButton(
                 onClick = {
                     if (visible.isNotEmpty()) {
                         PlayerController.playQueue(
@@ -319,6 +319,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
             }
         }
         if (visible.size > 30) {
+            var touching by remember { mutableStateOf(false) }
             val fraction = if (visible.isEmpty()) {
                 0f
             } else {
@@ -331,7 +332,11 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     .fillMaxHeight(0.7f)
                     .width(24.dp)
                     .pointerInput(visible.size) {
-                        detectVerticalDragGestures { change, _ ->
+                        detectVerticalDragGestures(
+                            onDragStart = { touching = true },
+                            onDragEnd = { touching = false },
+                            onDragCancel = { touching = false }
+                        ) { change, _ ->
                             change.consume()
                             val f = (change.position.y / this.size.height)
                                 .coerceIn(0f, 1f)
@@ -348,7 +353,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                 Box(
                     modifier = Modifier
                         .offset(y = (fraction * 520).dp)
-                        .size(width = 4.dp, height = 48.dp)
+                        .size(width = if (touching) 8.dp else 3.dp, height = if (touching) 56.dp else 36.dp)
                         .clip(RoundedCornerShape(2.dp))
                         .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
                 )
