@@ -165,6 +165,11 @@ private fun SongList(initialSection: Int) {
             }
             var section by remember(initialSection) { mutableStateOf(initialSection) }
             var menuOpen by remember { mutableStateOf(false) }
+            var showSearch by remember { mutableStateOf(false) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(
@@ -192,7 +197,19 @@ private fun SongList(initialSection: Int) {
                     }
                 }
             }
-            OutlinedTextField(
+            Spacer(modifier = Modifier.weight(1f))
+            IconButton(onClick = {
+                showSearch = !showSearch
+                if (!showSearch) query = ""
+            }) {
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = "Search"
+                )
+            }
+            Spacer(modifier = Modifier.size(48.dp))
+            }
+            if (showSearch) OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
