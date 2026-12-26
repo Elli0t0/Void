@@ -621,8 +621,11 @@ pub fn accent_color(pixels: Vec<u32>) -> u32 {
         let (r, g, b) = ((p >> 16) & 255, (p >> 8) & 255, p & 255);
         let max = r.max(g).max(b) as f32;
         let min = r.min(g).min(b) as f32;
-        let w = 0.1
-            + if max > 0.0 { (max - min) / max } else { 0.0 } * (max / 255.0);
+        let sat = if max > 0.0 { (max - min) / max } else { 0.0 };
+        if max < 48.0 || sat < 0.25 {
+            continue;
+        }
+        let w = sat * (max / 255.0);
         let i = (((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4)) as usize;
         let e = &mut bins[i];
         e.0 += w;
@@ -649,5 +652,9 @@ mod accent_tests {
         let c = accent_color(px);
         assert!(c >> 16 & 255 > 150);
         assert_eq!(accent_color(vec![]), 0xFF8AB4F8);
+        let mut dark = vec![0xFF000000u32; 1000];
+        dark.extend(vec![0xFF00C853u32; 10]);
+        let g = accent_color(dark);
+        assert!(g >> 8 & 255 > 150, "green wins over black: {g:x}");
     }
 }

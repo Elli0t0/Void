@@ -107,34 +107,40 @@ object PlayerController {
         }
     }
 
+    private var originalOrder: List<Song> = emptyList()
+
     fun toggleShuffle() {
         val mediaController = controller ?: return
-        _shuffle.value = !_shuffle.value
-        mediaController.shuffleModeEnabled = false
-        if (_shuffle.value) {
-            // Smart shuffle: reorder upcoming items in Rust so the same
-            // artist/album are spread apart.
-            val queue = _queue.value
-            val current = mediaController.currentMediaItemIndex
-            val upcoming = queue.drop(current + 1)
+        val queue = _queue.value
+        val from = mediaController.currentMediaItemIndex + 1
+        if (from > queue.size) return
+        val enable = !_shuffle.value
+        val upcoming = queue.drop(from)
+        val next = if (enable) {
+            originalOrder = queue
             if (upcoming.size > 1) {
-                val keys = upcoming.map { "${it.artist}|${it.album}" }
                 val order = uniffi.void_core.smartShuffle(
-                    keys,
+                    upcoming.map { "${it.artist}|${it.album}" },
                     System.currentTimeMillis().toULong()
                 )
-                val reordered = order.map { upcoming[it.toInt()] }
-                for (index in reordered.indices) {
-                    val from = queue.indexOfFirst {
-                        it.id == reordered[index].id
-                    }
-                    val to = current + 1 + index
-                    if (from != to && from >= 0) {
-                        mediaController.moveMediaItem(from, to)
-                    }
-                }
+                order.map { upcoming[it.toInt()] }
+            } else {
+                upcoming
             }
+        } else {
+            val rank = originalOrder.withIndex()
+                .associate { it.value.id to it.index }
+            upcoming.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
         }
+        mediaController.shuffleModeEnabled = false
+        if (next.isNotEmpty()) {
+            mediaController.replaceMediaItems(
+                from, queue.size, next.map { it.toMediaItem() }
+            )
+        }
+        _queue.value = queue.take(from) + next
+        _shuffle.value = enable
+        persist()
         persistModes()
     }
 

@@ -94,8 +94,8 @@ fun AppRoot() {
                 currentSong?.let { song ->
                     MiniPlayer(song = song, backdrop = backdrop, onOpen = { showFullPlayer = true })
                 }
-                GlassSurface(
-                    backdrop = backdrop,
+                androidx.compose.material3.Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(32.dp),
                     modifier = Modifier
                         .fillMaxWidth()

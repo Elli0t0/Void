@@ -106,8 +106,9 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
             delay(1000)
         }
     }
-    GlassSurface(
-        backdrop = backdrop,
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(24.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -120,6 +121,7 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
             }
             .clickable { onOpen() }
     ) {
+      Column {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -185,6 +187,7 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
+      }
     }
 }
 
@@ -603,7 +606,7 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                 }
             }
     ) {
-        val bars = if (peaks.isEmpty()) List(96) { 0.15f } else peaks
+        val bars = if (peaks.isEmpty()) List(96) { 0.05f } else peaks
         val barWidth = size.width / bars.size
         bars.forEachIndexed { index, peak ->
             val height = (peak.coerceIn(0.05f, 1f)) * size.height

@@ -65,25 +65,6 @@ fun SettingsScreen() {
         )
         Spacer(modifier = Modifier.height(24.dp))
         Text(
-            stringResource(R.string.glass_intensity),
-            style = MaterialTheme.typography.titleMedium
-        )
-        Row(modifier = Modifier.padding(top = 8.dp)) {
-            listOf(
-                GlassIntensity.Off to R.string.glass_off,
-                GlassIntensity.Light to R.string.glass_light,
-                GlassIntensity.Full to R.string.glass_full
-            ).forEach { (value, label) ->
-                FilterChip(
-                    selected = intensity == value,
-                    onClick = { GlassSettings.setIntensity(context, value) },
-                    label = { Text(stringResource(label)) },
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(24.dp))
-        Text(
             "Library Structure",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary
