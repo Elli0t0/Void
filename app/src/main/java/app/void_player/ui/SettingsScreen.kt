@@ -145,6 +145,10 @@ fun SettingsScreen() {
                         )
                     }
                     Switch(
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = 0.8f
+                            scaleY = 0.8f
+                        },
                         checked = isExcluded,
                         onCheckedChange = { checked ->
                             excludedSet = if (checked) {
@@ -273,6 +277,10 @@ fun SettingsScreen() {
                 modifier = Modifier.weight(1f)
             )
             Switch(
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = 0.8f
+                            scaleY = 0.8f
+                        },
                 checked = skipSilence,
                 onCheckedChange = { PlayerController.setSkipSilence(it) }
             )
@@ -291,6 +299,10 @@ fun SettingsScreen() {
                 modifier = Modifier.weight(1f)
             )
             Switch(
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = 0.8f
+                            scaleY = 0.8f
+                        },
                 checked = replayGain,
                 onCheckedChange = { value ->
                     replayGain = value
@@ -539,6 +551,10 @@ fun SettingsScreen() {
                 modifier = Modifier.weight(1f)
             )
             Switch(
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = 0.8f
+                            scaleY = 0.8f
+                        },
                 checked = dynamicColor,
                 onCheckedChange = { GlassSettings.setDynamicColor(context, it) }
             )
