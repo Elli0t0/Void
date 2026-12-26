@@ -86,6 +86,9 @@ fun AppRoot() {
     val drawerScope = rememberCoroutineScope()
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
+    val drawerSongs by remember {
+        app.void_player.data.SongRepository(LocalContext.current).songs
+    }.collectAsState(initial = emptyList())
     val accentContext = LocalContext.current
     LaunchedEffect(currentSong?.id) {
         app.void_player.ui.theme.Accent.update(accentContext, currentSong)
@@ -166,6 +169,22 @@ fun AppRoot() {
                             Icon(icon, contentDescription = label)
                         },
                         label = { Text(label) },
+                        badge = {
+                            val count = when (section) {
+                                0 -> drawerSongs.size
+                                1 -> drawerSongs.map { it.album }
+                                    .distinct().size
+                                2 -> drawerSongs.map { it.artist }
+                                    .distinct().size
+                                3 -> drawerSongs.map {
+                                    it.folder
+                                }.distinct().size
+                                4 -> drawerSongs.map { it.genre }
+                                    .distinct().size
+                                else -> 0
+                            }
+                            if (count > 0) Text(count.toString())
+                        },
                         selected = if (section < 0) {
                             selected == Tab.Home && !showSettings
                         } else {
