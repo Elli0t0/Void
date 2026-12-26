@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.9
+- Compact Home pills.
+
 ## 0.9.8
 - Faster waveform decode.
 
