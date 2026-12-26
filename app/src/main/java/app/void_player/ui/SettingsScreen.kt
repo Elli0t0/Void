@@ -411,7 +411,7 @@ fun SettingsScreen() {
                 }
             }
         }
-        TextButton(onClick = {
+        androidx.compose.material3.OutlinedButton(onClick = {
             autoEqLauncher.launch(arrayOf("text/plain"))
         }) {
             Text(stringResource(R.string.import_autoeq))
