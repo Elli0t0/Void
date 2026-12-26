@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.10
+- Drawer selected highlight.
+
 ## 0.9.9
 - Compact Home pills.
 
