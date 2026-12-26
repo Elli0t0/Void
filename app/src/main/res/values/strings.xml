@@ -25,7 +25,7 @@
     <string name="add_to_queue">Add to queue</string>
     <string name="move_up">Up</string>
     <string name="move_down">Down</string>
-    <string name="section_songs">Songs</string>
+    <string name="section_songs">Tracks</string>
     <string name="section_albums">Albums</string>
     <string name="section_artists">Artists</string>
     <string name="song_count">%1$d songs</string>

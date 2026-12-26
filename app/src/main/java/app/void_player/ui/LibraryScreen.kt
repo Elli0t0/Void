@@ -323,44 +323,46 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                 )
             }
         }
-        if (isCurrent) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (isCurrent) {
+                Icon(
+                    if (isPlaying) {
+                        Icons.Rounded.Equalizer
+                    } else {
+                        Icons.Rounded.Pause
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            } else {
+                Text(
+                    text = formatDuration(song.durationMs),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Icon(
-                if (isPlaying) {
-                    Icons.Rounded.Equalizer
+                if (isFavorite) {
+                    Icons.Rounded.Favorite
                 } else {
-                    Icons.Rounded.Pause
+                    Icons.Rounded.FavoriteBorder
                 },
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-        } else {
-            Text(
-                text = formatDuration(song.durationMs),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                contentDescription = stringResource(R.string.favorite),
+                tint = if (isFavorite) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier
+                    .clickable {
+                        scope.launch {
+                            repository.setFavorite(song.id, !isFavorite)
+                        }
+                    }
+                    .padding(4.dp)
             )
         }
-        Icon(
-            if (isFavorite) {
-                Icons.Rounded.Favorite
-            } else {
-                Icons.Rounded.FavoriteBorder
-            },
-            contentDescription = stringResource(R.string.favorite),
-            tint = if (isFavorite) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            modifier = Modifier
-                .clickable {
-                    scope.launch {
-                        repository.setFavorite(song.id, !isFavorite)
-                    }
-                }
-                .padding(8.dp)
-        )
         Icon(
             Icons.Filled.MoreVert,
             contentDescription = null,
