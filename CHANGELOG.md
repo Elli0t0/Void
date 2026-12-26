@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.7
+- Screen overlap fix.
+
 ## 0.9.6
 - Smaller Settings switches.
 
