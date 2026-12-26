@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.6
+- Smaller Settings switches.
+
 ## 0.9.5
 - Smaller player artwork and play pill.
 
