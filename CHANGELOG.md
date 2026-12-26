@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.8
+- Tiny scrollbar grows on touch; small FABs.
+
 ## 0.8.7
 - Navigation drawer; top bar gear fixed.
 
