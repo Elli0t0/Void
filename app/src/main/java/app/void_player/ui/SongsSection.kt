@@ -292,7 +292,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     .pointerInput(visible.size) {
                         detectVerticalDragGestures { change, _ ->
                             change.consume()
-                            val f = (change.position.y / size.height)
+                            val f = (change.position.y / this.size.height)
                                 .coerceIn(0f, 1f)
                             scrollScope.launch {
                                 listState.scrollToItem(
