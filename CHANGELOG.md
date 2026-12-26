@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.5
+- Namida-style top bar with search toggle.
+
 ## 0.8.4
 - Floating jump-to-current and shuffle buttons in Tracks.
 
