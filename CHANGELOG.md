@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.0
+- Track rows animate on sort/filter.
+
 ## 0.9.10
 - Drawer selected highlight.
 
