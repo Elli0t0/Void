@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.1
+- Waveform precompute next queue songs.
+
 ## 0.9.0
 - Compact Tracks header, giant pills removed.
 
