@@ -287,6 +287,8 @@ fun AppRoot() {
                 LocalBottomInset provides padding.calculateBottomPadding()
             ) {
                 androidx.compose.animation.AnimatedContent(
+                    modifier = Modifier.fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
                     targetState = if (showSettings) {
                         "settings"
                     } else {
