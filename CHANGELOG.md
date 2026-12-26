@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.6
+- Smaller Home cards.
+
 ## 0.7.5
 - Smaller player controls.
 
