@@ -252,7 +252,14 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
                     visible.withIndex().toList(),
                     key = { it.value.id }
                 ) { (index, song) ->
-                    SongRow(song, visible, index, repository, song.id in favoriteIds)
+                    SongRow(
+                        song, visible, index, repository,
+                        song.id in favoriteIds,
+                        onLongPress = {
+                            selecting = true
+                            selectedIds = selectedIds + song.id
+                        }
+                    )
                 }
             }
         }

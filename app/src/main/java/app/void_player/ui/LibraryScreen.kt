@@ -262,7 +262,7 @@ private fun SongList() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository, isFavorite: Boolean) {
+fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository, isFavorite: Boolean, onLongPress: (() -> Unit)? = null) {
     val context = LocalContext.current
     val currentId by PlayerController.currentSongId.collectAsState()
     val isPlaying by PlayerController.isPlaying.collectAsState()
@@ -277,7 +277,7 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             .fillMaxWidth()
             .combinedClickable(
                 onClick = { PlayerController.playQueue(context, songs, index) },
-                onLongClick = { menuOpen = true }
+                onLongClick = { if (onLongPress != null) onLongPress() else menuOpen = true }
             )
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(16.dp))
