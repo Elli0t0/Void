@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.0
+- Long-press multi-select; fast scrollbar in Songs.
+
 ## 0.7.10
 - Settings category headers.
 
