@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import app.void_player.ui.albumArtUri
@@ -302,21 +303,12 @@ fun FullPlayer(
         color = MaterialTheme.colorScheme.background
     ) {
       Box(modifier = Modifier.fillMaxSize()) {
-        if (Build.VERSION.SDK_INT >= 31) {
-            AsyncImage(
-                model = albumArtUri(song.albumId),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(16.dp)
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f))
-            )
-        }
+        BlurredBackground(song)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.55f))
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -488,17 +480,40 @@ fun FullPlayer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        song.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 1
-                    )
-                    Text(
-                        song.artist,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
+                    androidx.compose.animation.AnimatedContent(
+                        targetState = song.id,
+                        transitionSpec = {
+                            (androidx.compose.animation
+                                .slideInHorizontally { it / 3 } +
+                                androidx.compose.animation.fadeIn())
+                                .togetherWith(
+                                    androidx.compose.animation
+                                        .slideOutHorizontally {
+                                            -it / 3
+                                        } +
+                                        androidx.compose.animation
+                                            .fadeOut()
+                                )
+                        },
+                        label = "playerTitle"
+                    ) { _ ->
+                        Column {
+                            Text(
+                                song.title,
+                                style = MaterialTheme.typography
+                                    .headlineSmall,
+                                maxLines = 1
+                            )
+                            Text(
+                                song.artist,
+                                style = MaterialTheme.typography
+                                    .bodyLarge,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
                 RoundIconButton(
                     if (isFavorite) {
@@ -968,6 +983,94 @@ private fun QueueList(
 
 
 @Composable
+private fun BlurredBackground(song: Song) {
+    val context = LocalContext.current
+    var bitmap by remember {
+        androidx.compose.runtime.mutableStateOf<
+            androidx.compose.ui.graphics.ImageBitmap?
+        >(null)
+    }
+    LaunchedEffect(song.id) {
+        val loaded = withContext(Dispatchers.IO) {
+            runCatching {
+                val uri = android.net.Uri.parse(
+                    "content://media/external/audio/media/" +
+                        song.id
+                )
+                val source = if (
+                    android.os.Build.VERSION.SDK_INT >= 29
+                ) {
+                    context.contentResolver.loadThumbnail(
+                        uri,
+                        android.util.Size(128, 128),
+                        null
+                    )
+                } else {
+                    null
+                } ?: return@runCatching null
+                val small = android.graphics.Bitmap
+                    .createScaledBitmap(source, 48, 48, true)
+                val pixels = IntArray(48 * 48)
+                small.getPixels(pixels, 0, 48, 0, 0, 48, 48)
+                repeat(3) {
+                    val copy = pixels.copyOf()
+                    for (y in 0 until 48) {
+                        for (x in 0 until 48) {
+                            var r = 0; var g = 0; var b = 0
+                            var n = 0
+                            for (dy in -1..1) {
+                                for (dx in -1..1) {
+                                    val nx = x + dx
+                                    val ny = y + dy
+                                    if (nx in 0 until 48 &&
+                                        ny in 0 until 48
+                                    ) {
+                                        val c = copy[ny * 48 + nx]
+                                        r += android.graphics.Color
+                                            .red(c)
+                                        g += android.graphics.Color
+                                            .green(c)
+                                        b += android.graphics.Color
+                                            .blue(c)
+                                        n++
+                                    }
+                                }
+                            }
+                            pixels[y * 48 + x] =
+                                android.graphics.Color.rgb(
+                                    r / n, g / n, b / n
+                                )
+                        }
+                    }
+                }
+                android.graphics.Bitmap.createBitmap(
+                    pixels, 48, 48,
+                    android.graphics.Bitmap.Config.ARGB_8888
+                ).asImageBitmap()
+            }.getOrNull()
+        }
+        if (loaded != null) bitmap = loaded
+    }
+    androidx.compose.animation.Crossfade(
+        targetState = bitmap,
+        animationSpec = androidx.compose.animation.core
+            .tween(400),
+        label = "blurredBg"
+    ) { image ->
+        if (image != null) {
+            androidx.compose.foundation.Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize())
+        }
+    }
+}
+
+@Composable
 private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit) {
     val context = LocalContext.current
     var peaks by remember(song.id) {
@@ -1207,9 +1310,16 @@ private fun LyricsView(song: Song, positionMs: Long) {
         itemsIndexed(lines) { index, line ->
             val isCurrent = index == currentIndex
             val isRtl = line.text.any { it in '\u0590'..'\u08FF' }
+            val lyricSize by androidx.compose.animation.core
+                .animateFloatAsState(
+                    targetValue = if (isCurrent) 20f else 16f,
+                    animationSpec = androidx.compose.animation
+                        .core.tween(250),
+                    label = "lyricSize"
+                )
             Text(
                 text = line.text,
-                fontSize = if (isCurrent) 20.sp else 16.sp,
+                fontSize = lyricSize.sp,
                 color = if (isCurrent) {
                     MaterialTheme.colorScheme.primary
                 } else {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+- Step 6 player details: artwork keeps old image until new ready, title/artist slide on track change.
+- Pre-blurred 48px background bitmap crossfade instead of live blur, lyrics current-line size animation.
+
 ## 1.1.5
 - Step 5 menus/drawer/settings/search: menu sheet skip partial, menu icons, compact drawer, settings size animation, search empty state.
 

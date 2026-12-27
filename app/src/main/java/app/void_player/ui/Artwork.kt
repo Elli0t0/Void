@@ -57,12 +57,14 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
     }
     val key = "${song.id}-$px"
     val cachedBitmap = remember(key) { ArtCache.get(key) }
-    var bitmap by remember(key) {
+    var bitmap by remember {
         mutableStateOf(cachedBitmap?.asImageBitmap())
     }
     LaunchedEffect(key) {
-        if (bitmap == null) {
-            bitmap = withContext(Dispatchers.IO) {
+        if (cachedBitmap != null) {
+            bitmap = cachedBitmap.asImageBitmap()
+        } else {
+            val loadedBitmap = withContext(Dispatchers.IO) {
                 val uri = Uri.parse(
                     "content://media/external/audio/media/${song.id}"
                 )
@@ -78,6 +80,7 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
                 }.getOrNull()
                 loaded?.also { ArtCache.put(key, it) }?.asImageBitmap()
             }
+            if (loadedBitmap != null) bitmap = loadedBitmap
         }
     }
     val imageAlpha by androidx.compose.animation.core
