@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.8
+- Queue swipe-remove, player haptic, menu Play Last.
+
 ## 0.10.7
 - Top bar hides on scroll, drawer sleep timer, waveform grow-in, Home greeting, recent searches.
 
