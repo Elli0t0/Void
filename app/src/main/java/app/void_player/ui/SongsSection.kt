@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Favorite
@@ -277,10 +278,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                     }
                 }
             } else {
-                items(
-                    visible.withIndex().toList(),
-                    key = { it.value.id }
-                ) { (index, song) ->
+                itemsIndexed(
+                    visible,
+                    key = { _, song -> song.id }
+                ) { index, song ->
                     Box(modifier = Modifier.animateItem()) {
                     SongRow(
                         song, visible, index, repository,
