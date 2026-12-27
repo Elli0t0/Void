@@ -331,10 +331,29 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(16.dp))
             Box(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
+                    .pointerInput(song.id) {
+                        var total = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { total = 0f },
+                            onDragEnd = {
+                                if (total < -120f) {
+                                    PlayerController.next()
+                                } else if (total > 120f) {
+                                    PlayerController.previous()
+                                }
+                            },
+                            onDragCancel = { total = 0f }
+                        ) { _, amount -> total += amount }
+                    },
                 contentAlignment = Alignment.Center
             ) {
-                Artwork(song = song, size = 300.dp)
+                androidx.compose.animation.Crossfade(
+                    targetState = song.id,
+                    label = "artwork"
+                ) {
+                    Artwork(song = song, size = 300.dp)
+                }
             }
             Spacer(modifier = Modifier.height(24.dp))
             val favContext = LocalContext.current
