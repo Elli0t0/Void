@@ -256,20 +256,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                     ),
                 keyboardActions = androidx.compose.foundation.text
                     .KeyboardActions(onSearch = {
-                        if (showSearch && query.isNotBlank()) {
-                Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                    listOf("All", "Title", "Artist").forEachIndexed {
-                        index, label ->
-                        FilterChip(
-                            selected = searchFilter == index,
-                            onClick = { searchFilter = index },
-                            label = { Text(label) },
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                    }
-                }
-            }
-            if (query.isNotBlank()) {
+                        if (query.isNotBlank()) {
                             val prefs = context.getSharedPreferences(
                                 "search", android.content.Context.MODE_PRIVATE
                             )
@@ -305,6 +292,19 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                                 modifier = Modifier.padding(end = 8.dp)
                             )
                         }
+                    }
+                }
+            }
+            if (showSearch && query.isNotBlank()) {
+                Row(modifier = Modifier.padding(vertical = 4.dp)) {
+                    listOf("All", "Title", "Artist").forEachIndexed {
+                        index, label ->
+                        FilterChip(
+                            selected = searchFilter == index,
+                            onClick = { searchFilter = index },
+                            label = { Text(label) },
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
                     }
                 }
             }
