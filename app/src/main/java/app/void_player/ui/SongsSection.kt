@@ -297,7 +297,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         val currentId by PlayerController.currentSongId.collectAsState()
         Column(
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 24.dp),
+                .padding(end = 16.dp, bottom = LocalBottomInset.current + 24.dp),
             verticalArrangement =
                 androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
         ) {
