@@ -41,6 +41,7 @@ fun VoidTheme(content: @Composable () -> Unit) {
     val light = GlassSettings.lightTheme.collectAsState().value
     val accent by animateColorAsState(
         Accent.color.collectAsState().value,
+        animationSpec = androidx.compose.animation.core.tween(400),
         label = "accent"
     )
     val base = if (light) {
