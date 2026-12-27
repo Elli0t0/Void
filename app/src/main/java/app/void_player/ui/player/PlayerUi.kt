@@ -212,14 +212,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .pointerInput(Unit) {
-                var total = 0f
-                detectVerticalDragGestures(
-                    onDragStart = { total = 0f },
-                    onDragEnd = { if (total > 120f) onClose() }
-                ) { _, dragAmount -> total += dragAmount }
-            },
+            .statusBarsPadding(),
         color = MaterialTheme.colorScheme.background
     ) {
       Box(modifier = Modifier.fillMaxSize()) {
@@ -230,7 +223,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(64.dp)
+                    .blur(32.dp)
             )
             Box(
                 modifier = Modifier
