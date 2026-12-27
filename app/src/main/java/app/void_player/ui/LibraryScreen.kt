@@ -553,6 +553,20 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                         "Play Last" to {
                             PlayerController.addToQueue(context, song)
                         },
+                        "Go to Album" to {
+                            PlayerController.playQueue(
+                                context,
+                                songs.filter { it.album == song.album },
+                                0
+                            )
+                        },
+                        "Go to Artist" to {
+                            PlayerController.playQueue(
+                                context,
+                                songs.filter { it.artist == song.artist },
+                                0
+                            )
+                        },
                         stringResource(
                             if (isFavorite) {
                                 R.string.unfavorite
