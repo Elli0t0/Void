@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Mini drag, lyrics replace artwork, saveable tabs, menu sheet, top bar slide.
+
 ## 1.0.3
 - Artwork density, scrollbar measured, accent 400ms, mini swipe.
 
