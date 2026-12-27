@@ -209,6 +209,25 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
     var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
     BackHandler(enabled = showQueue) { showQueue = false }
     Box(modifier = Modifier.fillMaxSize()) {
+    androidx.compose.material3.MaterialTheme(
+        colorScheme = androidx.compose.material3.darkColorScheme(
+            primary = MaterialTheme.colorScheme.primary,
+            onPrimary = MaterialTheme.colorScheme.onPrimary,
+            primaryContainer = MaterialTheme.colorScheme
+                .primaryContainer,
+            onPrimaryContainer = MaterialTheme.colorScheme
+                .onPrimaryContainer,
+            background = androidx.compose.ui.graphics.Color.Black,
+            surface = androidx.compose.ui.graphics.Color(0xFF0A0A0A),
+            surfaceVariant = androidx.compose.ui.graphics.Color(
+                0xFF1A1A1A
+            ),
+            onSurface = androidx.compose.ui.graphics.Color(0xFFF2F2F2),
+            onSurfaceVariant = androidx.compose.ui.graphics.Color(
+                0xFFB3B3B3
+            )
+        )
+    ) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -532,6 +551,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
         ) {
             QueueList(onClose = { showQueue = false })
         }
+    }
     }
     }
 }
