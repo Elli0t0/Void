@@ -365,6 +365,32 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                     },
                 contentAlignment = Alignment.TopCenter
             ) {
+                if (touching) {
+                    val letter = visible.getOrNull(
+                        listState.firstVisibleItemIndex
+                    )?.title?.firstOrNull()?.uppercaseChar()
+                        ?.toString() ?: ""
+                    Box(
+                        modifier = Modifier
+                            .offset(
+                                x = (-36).dp,
+                                y = (fraction * 520).dp
+                            )
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                MaterialTheme.colorScheme.primary
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            letter,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            style = MaterialTheme.typography
+                                .titleMedium
+                        )
+                    }
+                }
                 Box(
                     modifier = Modifier
                         .offset(y = (fraction * 520).dp)
