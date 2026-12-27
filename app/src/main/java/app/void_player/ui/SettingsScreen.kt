@@ -436,6 +436,30 @@ fun SettingsScreen() {
                 )
             }
         }
+        val curveColor = MaterialTheme.colorScheme.primary
+        Canvas(
+            modifier = Modifier.fillMaxWidth().height(64.dp)
+                .padding(top = 16.dp)
+        ) {
+            val points = gains.mapIndexed { index, gain ->
+                androidx.compose.ui.geometry.Offset(
+                    x = size.width * index / (gains.size - 1),
+                    y = size.height / 2f -
+                        gain / 15f * size.height / 2f
+                )
+            }
+            for (i in 0 until points.size - 1) {
+                drawLine(
+                    color = curveColor,
+                    start = points[i],
+                    end = points[i + 1],
+                    strokeWidth = 4f
+                )
+            }
+            points.forEach { point ->
+                drawCircle(color = curveColor, radius = 6f, center = point)
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             horizontalArrangement =
