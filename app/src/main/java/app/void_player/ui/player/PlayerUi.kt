@@ -208,15 +208,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
     val durationMs = song.durationMs.coerceAtLeast(1L)
     var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
     BackHandler(enabled = showQueue) { showQueue = false }
-    androidx.compose.animation.AnimatedVisibility(
-        visible = showQueue,
-        enter = androidx.compose.animation.slideInVertically {
-            it / 4
-        } + androidx.compose.animation.fadeIn(),
-        exit = androidx.compose.animation.slideOutVertically {
-            it / 4
-        } + androidx.compose.animation.fadeOut()
-    ) {
+    if (showQueue) {
         Surface(
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
             color = MaterialTheme.colorScheme.background
