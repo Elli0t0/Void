@@ -341,7 +341,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 listState.firstVisibleItemIndex.toFloat() /
                     visible.size.toFloat()
             }
-            Box(
+            androidx.compose.foundation.layout.BoxWithConstraints(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .fillMaxHeight(0.7f)
@@ -374,7 +374,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                         modifier = Modifier
                             .offset(
                                 x = (-36).dp,
-                                y = (fraction * 520).dp
+                                y = maxHeight * fraction
                             )
                             .size(40.dp)
                             .clip(RoundedCornerShape(20.dp))
@@ -393,7 +393,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 }
                 Box(
                     modifier = Modifier
-                        .offset(y = (fraction * 520).dp)
+                        .offset(y = maxHeight * fraction)
                         .size(width = if (touching) 8.dp else 3.dp, height = if (touching) 56.dp else 36.dp)
                         .clip(RoundedCornerShape(2.dp))
                         .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
