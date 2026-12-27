@@ -72,7 +72,24 @@ fun SettingsScreen() {
             stringResource(R.string.tab_settings),
             style = MaterialTheme.typography.headlineMedium
         )
+        var section by remember {
+            androidx.compose.runtime.mutableIntStateOf(0)
+        }
+        Row(modifier = Modifier.horizontalScroll(
+            androidx.compose.foundation.rememberScrollState()
+        )) {
+            listOf("Library", "Filtering", "Playback", "Appearance")
+                .forEachIndexed { i, label ->
+                    FilterChip(
+                        selected = section == i,
+                        onClick = { section = i },
+                        label = { Text(label) },
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                }
+        }
         Spacer(modifier = Modifier.height(24.dp))
+        if (section == 0) {
         Text(
             "Library",
             style = MaterialTheme.typography.labelLarge,
@@ -206,7 +223,8 @@ fun SettingsScreen() {
                 )
             }
         }
-        Spacer(modifier = Modifier.height(24.dp))
+        }
+        if (section == 1) {
         Text(
             "Filtering",
             style = MaterialTheme.typography.labelLarge,
@@ -257,7 +275,8 @@ fun SettingsScreen() {
                 steps = 59
             )
         }
-        Spacer(modifier = Modifier.height(24.dp))
+        }
+        if (section == 2) {
         Text(
             "Playback",
             style = MaterialTheme.typography.labelLarge,
@@ -623,7 +642,8 @@ fun SettingsScreen() {
                 Modifier.weight(1f)
             ) { importLauncher.launch(arrayOf("application/json")) }
         }
-        Spacer(modifier = Modifier.height(24.dp))
+        }
+        if (section == 3) {
         Text(
             "Appearance",
             style = MaterialTheme.typography.labelLarge,
@@ -645,5 +665,6 @@ fun SettingsScreen() {
                 onCheckedChange = { GlassSettings.setDynamicColor(context, it) }
             )
         }
+    }        }
     }
 }
