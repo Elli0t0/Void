@@ -220,6 +220,9 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
     }
     val durationMs = song.durationMs.coerceAtLeast(1L)
     var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var showLyrics by remember(song.id) {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
     BackHandler(enabled = showQueue) { showQueue = false }
     Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.material3.MaterialTheme(
@@ -364,10 +367,22 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.animation.Crossfade(
-                    targetState = song.id,
-                    label = "artwork"
-                ) {
-                    Artwork(song = song, size = 300.dp)
+                    targetState = showLyrics,
+                    label = "artworkLyrics"
+                ) { lyrics ->
+                    if (lyrics) {
+                        Box(
+                            modifier = Modifier.size(300.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LyricsView(
+                                song = song,
+                                positionMs = positionMs
+                            )
+                        }
+                    } else {
+                        Artwork(song = song, size = 300.dp)
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
@@ -493,9 +508,6 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
             val shuffle by PlayerController.shuffle.collectAsState()
             val repeatMode by PlayerController.repeatMode.collectAsState()
-            var showLyrics by remember(song.id) {
-                androidx.compose.runtime.mutableStateOf(false)
-            }
             BackHandler(enabled = showLyrics) { showLyrics = false }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -532,18 +544,6 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 ) { showLyrics = !showLyrics }
                 RoundIconButton(Icons.Rounded.QueueMusic, "Queue") {
                     showQueue = true
-                }
-            }
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showLyrics,
-                enter = androidx.compose.animation.expandVertically() +
-                    androidx.compose.animation.fadeIn(),
-                exit = androidx.compose.animation.shrinkVertically() +
-                    androidx.compose.animation.fadeOut()
-            ) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    LyricsView(song = song, positionMs = positionMs)
                 }
             }
         }
