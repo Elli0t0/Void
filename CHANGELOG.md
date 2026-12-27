@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.9
+- Artwork swipe/crossfade, lyrics animated.
+
 ## 0.10.8
 - Queue swipe-remove, player haptic, menu Play Last.
 
