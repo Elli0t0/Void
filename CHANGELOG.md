@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.6
+- itemsIndexed list performance.
+
 ## 1.0.5
 - Namida motion values, repository singleton, fake Go to removed.
 
