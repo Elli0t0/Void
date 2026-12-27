@@ -592,6 +592,10 @@ private fun QueueList(onClose: () -> Unit) {
             initialFirstVisibleItemIndex =
                 (currentIndex - 2).coerceAtLeast(0)
         )
+    val reorderState = sh.calvin.reorderable
+        .rememberReorderableLazyListState(listState) { from, to ->
+            PlayerController.moveInQueue(from.index, to.index)
+        }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -635,6 +639,10 @@ private fun QueueList(onClose: () -> Unit) {
                             }
                         }
                     )
+                sh.calvin.reorderable.ReorderableItem(
+                    reorderState,
+                    key = queueKeys[index]
+                ) { isDragging ->
                 androidx.compose.material3.SwipeToDismissBox(
                     state = dismissState,
                     backgroundContent = {},
@@ -691,30 +699,7 @@ private fun QueueList(onClose: () -> Unit) {
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .padding(8.dp)
-                            .pointerInput(index, queue.size) {
-                                detectVerticalDragGestures(
-                                        onDragEnd = { dragY = 0f },
-                                        onDragCancel = { dragY = 0f }
-                                    ) { change, amount ->
-                                        change.consume()
-                                        dragY += amount
-                                        if (dragY > 120f &&
-                                            index < queue.size - 1
-                                        ) {
-                                            PlayerController
-                                                .moveInQueue(
-                                                    index, index + 1
-                                                )
-                                            dragY = 0f
-                                        } else if (dragY < -120f &&
-                                            index > 0
-                                        ) {
-                                            PlayerController
-                                                .moveInQueue(
-                                                    index, index - 1
-                                                )
-                                            dragY = 0f
-                                        }
+                            .draggableHandle()
                                     }
                             }
                     )
