@@ -430,7 +430,10 @@ fun AppRoot() {
         }
     }
     }
-    if (expand.value > 0f) {
+    val playerVisible by androidx.compose.runtime.derivedStateOf {
+        expand.value > 0f
+    }
+    if (playerVisible) {
         currentSong?.let { song ->
             Box(
                 modifier = Modifier
