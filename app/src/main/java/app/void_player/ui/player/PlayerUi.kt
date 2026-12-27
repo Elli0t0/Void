@@ -258,7 +258,7 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(32.dp)
+                    .blur(16.dp)
             )
             Box(
                 modifier = Modifier
