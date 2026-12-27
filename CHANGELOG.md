@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- Waveform faster, Go to Album/Artist, album animate, light theme, queue morph.
+
 ## 1.0.0
 - Search filters. Plan batch complete.
 
