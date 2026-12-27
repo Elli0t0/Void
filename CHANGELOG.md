@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.10
+- Settings sections.
+
 ## 1.0.9
 - Queue reorderable drag.
 
