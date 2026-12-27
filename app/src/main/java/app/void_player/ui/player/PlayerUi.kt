@@ -85,8 +85,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import app.void_player.data.Waveform
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -519,9 +517,17 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                     showQueue = true
                 }
             }
-            if (showLyrics) {
-                Spacer(modifier = Modifier.height(16.dp))
-                LyricsView(song = song, positionMs = positionMs)
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showLyrics,
+                enter = androidx.compose.animation.expandVertically() +
+                    androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.shrinkVertically() +
+                    androidx.compose.animation.fadeOut()
+            ) {
+                Column {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    LyricsView(song = song, positionMs = positionMs)
+                }
             }
         }
       }
