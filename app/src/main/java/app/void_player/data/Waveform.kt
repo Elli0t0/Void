@@ -11,30 +11,64 @@ import uniffi.void_core.waveformPeaks
 
 object Waveform {
     private const val BUCKETS = 64
+    private val workerLock = Any()
 
     fun cached(context: Context, songId: Long): List<Float>? {
         val file = File(context.cacheDir, "waveform-v3-$songId.txt")
         if (!file.exists()) return null
-        return runCatching {
+        val peaks = runCatching {
             file.readText().split(",").map { it.toFloat() }
         }.getOrNull()
-    }
-
-    fun compute(context: Context, song: Song): List<Float> {
-        cached(context, song.id)?.let { return it }
-        val samples = decode(context, song)
-        val peaks = waveformPeaks(samples, 96u)
-        if (peaks.isEmpty() || peaks.all { it == 0f }) {
-            return peaks
-        }
-        runCatching {
-            File(context.cacheDir, "waveform-v3-${song.id}.txt")
-                .writeText(peaks.joinToString(","))
+        if (peaks == null || peaks.size != 96 ||
+            peaks.any { !it.isFinite() } ||
+            peaks.all { it == 0f }
+        ) {
+            runCatching { file.delete() }
+            return null
         }
         return peaks
     }
 
-    private fun decode(context: Context, song: Song): List<Float> {
+    fun compute(
+        context: Context,
+        song: Song,
+        shouldContinue: () -> Boolean = { true }
+    ): List<Float> {
+        cached(context, song.id)?.let { return it }
+        synchronized(workerLock) {
+            cached(context, song.id)?.let { return it }
+            if (!shouldContinue()) return emptyList()
+            val samples = decode(context, song, shouldContinue)
+            if (!shouldContinue()) return emptyList()
+            val peaks = waveformPeaks(samples, 96u)
+            if (peaks.size != 96 || peaks.all { it == 0f }) {
+                return peaks
+            }
+            runCatching {
+                val target = File(
+                    context.cacheDir,
+                    "waveform-v3-${song.id}.txt"
+                )
+                val temp = File(
+                    context.cacheDir,
+                    "waveform-v3-${song.id}.tmp-" +
+                        Thread.currentThread().id
+                )
+                temp.writeText(peaks.joinToString(","))
+                if (!temp.renameTo(target)) {
+                    target.delete()
+                    if (!temp.renameTo(target)) temp.delete()
+                }
+            }
+            return peaks
+        }
+    }
+
+    private fun decode(
+        context: Context,
+        song: Song,
+        shouldContinue: () -> Boolean
+    ): List<Float> {
         val extractor = MediaExtractor()
         val uri = Uri.parse("content://media/external/audio/media/${song.id}")
         extractor.setDataSource(context, uri, null)
@@ -63,7 +97,9 @@ object Waveform {
         var inputDone = false
         var outputDone = false
         var guard = 0
-        while (!outputDone && guard++ < 100_000) {
+        while (!outputDone && guard++ < 100_000 &&
+            shouldContinue()
+        ) {
             if (!inputDone) {
                 val index = codec.dequeueInputBuffer(10_000)
                 if (index >= 0) {

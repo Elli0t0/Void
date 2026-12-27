@@ -2,7 +2,11 @@ package app.void_player.ui
 
 import android.content.ContentUris
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,17 +55,22 @@ fun albumArtUri(albumId: Long): Uri = ContentUris.withAppendedId(
 )
 
 @Composable
-fun AlbumList(songs: List<Song>) {
-    var opened by remember { mutableStateOf<String?>(null) }
+fun AlbumList(
+    songs: List<Song>,
+    openedName: String? = null,
+    onOpenedChange: (String?) -> Unit = {}
+) {
     val albums = remember(songs) {
         songs.groupBy { it.album }.entries.sortedBy { it.key.lowercase() }
     }
-    val openedSongs = opened?.let { name -> albums.firstOrNull { it.key == name }?.value }
+    val openedSongs = openedName?.let { name ->
+        albums.firstOrNull { it.key == name }?.value
+    }
     if (openedSongs != null) {
         GroupSongs(
-            title = opened.orEmpty(),
+            title = openedName.orEmpty(),
             songs = openedSongs,
-            onBack = { opened = null }
+            onBack = { onOpenedChange(null) }
         )
         return
     }
@@ -77,15 +86,19 @@ fun AlbumList(songs: List<Song>) {
         gridItems(albums, key = { it.key }) { (name, albumSongs) ->
             Column(
                 modifier = Modifier.animateItem()
-                    .clickable { opened = name }
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onOpenedChange(name) }
+                    .padding(8.dp)
             ) {
-                Artwork(song = albumSongs.first(), size = 160.dp)
+                Artwork(song = albumSongs.first(), size = 140.dp)
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     name,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.height(20.dp)
                 )
                 Text(
                     text = albumSongs.first().artist +
@@ -93,7 +106,8 @@ fun AlbumList(songs: List<Song>) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.height(18.dp)
                 )
             }
         }
@@ -101,17 +115,22 @@ fun AlbumList(songs: List<Song>) {
 }
 
 @Composable
-fun ArtistList(songs: List<Song>) {
-    var opened by remember { mutableStateOf<String?>(null) }
+fun ArtistList(
+    songs: List<Song>,
+    openedName: String? = null,
+    onOpenedChange: (String?) -> Unit = {}
+) {
     val artists = remember(songs) {
         songs.groupBy { it.artist }.entries.sortedBy { it.key.lowercase() }
     }
-    val openedSongs = opened?.let { name -> artists.firstOrNull { it.key == name }?.value }
+    val openedSongs = openedName?.let { name ->
+        artists.firstOrNull { it.key == name }?.value
+    }
     if (openedSongs != null) {
         GroupSongs(
-            title = opened.orEmpty(),
+            title = openedName.orEmpty(),
             songs = openedSongs,
-            onBack = { opened = null }
+            onBack = { onOpenedChange(null) }
         )
         return
     }
@@ -121,10 +140,13 @@ fun ArtistList(songs: List<Song>) {
         ) {
         items(artists, key = { it.key }) { (name, artistSongs) ->
             Row(
-                modifier = Modifier
+                modifier = Modifier.animateItem()
                     .fillMaxWidth()
-                    .clickable { opened = name }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 4.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onOpenedChange(name) }
+                    .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Artwork(song = artistSongs.first(), size = 56.dp)
@@ -132,7 +154,9 @@ fun ArtistList(songs: List<Song>) {
                     Text(
                         name,
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.height(24.dp)
                     )
                     Text(
                         text = stringResource(
@@ -153,15 +177,36 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
     val repository = remember { SongRepository(context) }
     val favoriteIds by repository.favoriteIds
         .collectAsState(initial = emptyList())
+    BackHandler { onBack() }
     Column(modifier = Modifier.fillMaxSize()) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = true,
+            enter = androidx.compose.animation.fadeIn(
+                androidx.compose.animation.core.tween(220)
+            ) + androidx.compose.animation.slideInVertically { it / 4 }
+        ) {
+        Column {
         RoundIconButton(Icons.Rounded.ArrowBack, "Back") { onBack() }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-        Text(
-            "${songs.size} songs",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            songs.firstOrNull()?.let { Artwork(song = it, size = 72.dp) }
+            Spacer(modifier = Modifier.size(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    "${songs.size} songs",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        }
+        }
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton(
@@ -185,16 +230,32 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
-            items(songs.withIndex().toList(), key = { it.value.id }) { (index, song) ->
-                SongRow(song, songs, index, repository, song.id in favoriteIds)
+            itemsIndexed(
+                songs,
+                key = { _, song -> song.id }
+            ) { index, song ->
+                Box(modifier = Modifier.animateItem()) {
+                    SongRow(
+                        song, songs, index, repository,
+                        song.id in favoriteIds
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-fun FolderList(songs: List<Song>) {
-    GroupList(songs.groupBy { it.folder.ifEmpty { "/" } })
+fun FolderList(
+    songs: List<Song>,
+    openedName: String? = null,
+    onOpenedChange: (String?) -> Unit = {}
+) {
+    GroupList(
+        songs.groupBy { it.folder.ifEmpty { "/" } },
+        openedName,
+        onOpenedChange
+    )
 }
 
 @Composable
@@ -203,14 +264,30 @@ fun GenreList(songs: List<Song>) {
 }
 
 @Composable
-private fun GroupList(groups: Map<String, List<Song>>) {
-    var opened by remember { mutableStateOf<String?>(null) }
+private fun GroupList(
+    groups: Map<String, List<Song>>,
+    openedName: String? = null,
+    onOpenedChange: ((String?) -> Unit)? = null
+) {
+    var internalOpened by remember { mutableStateOf<String?>(null) }
+    val opened = if (onOpenedChange != null) {
+        openedName
+    } else {
+        internalOpened
+    }
+    fun setOpened(value: String?) {
+        if (onOpenedChange != null) {
+            onOpenedChange(value)
+        } else {
+            internalOpened = value
+        }
+    }
     val entries = remember(groups) {
         groups.entries.sortedBy { it.key.lowercase() }
     }
     val openedSongs = opened?.let { name -> entries.firstOrNull { it.key == name }?.value }
     if (openedSongs != null) {
-        GroupSongs(title = opened.orEmpty(), songs = openedSongs, onBack = { opened = null })
+        GroupSongs(title = opened.orEmpty(), songs = openedSongs, onBack = { setOpened(null) })
         return
     }
     LazyColumn(
@@ -218,18 +295,38 @@ private fun GroupList(groups: Map<String, List<Song>>) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
         items(entries, key = { it.key }) { (name, groupSongs) ->
-            Column(
-                modifier = Modifier
+            Row(
+                modifier = Modifier.animateItem()
                     .fillMaxWidth()
-                    .clickable { opened = name }
-                    .padding(vertical = 12.dp)
+                    .padding(vertical = 4.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { setOpened(name) }
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text(
-                    text = stringResource(R.string.song_count, groupSongs.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                groupSongs.firstOrNull()?.let {
+                    Artwork(song = it, size = 56.dp)
+                }
+                Spacer(modifier = Modifier.size(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.height(24.dp)
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.song_count, groupSongs.size
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                        modifier = Modifier.height(20.dp)
+                    )
+                }
             }
         }
     }

@@ -156,22 +156,28 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
             ) {
                 rowItems(songs, key = { _, song -> song.id }) { index, song ->
                     Column(
-                        modifier = Modifier
-                            .width(120.dp)
+                        modifier = Modifier.animateItem()
+                            .width(128.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                MaterialTheme.colorScheme.surfaceVariant
+                            )
                             .clickable {
                                 PlayerController.playQueue(
                                     context,
                                     songs, index
                                 )
                             }
+                            .padding(8.dp)
                     ) {
-                        Artwork(song = song, size = 120.dp)
+                        Artwork(song = song, size = 112.dp)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             song.title,
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.height(20.dp)
                         )
                         Text(
                             song.artist,
@@ -179,7 +185,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
                             color =
                                 MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.height(18.dp)
                         )
                     }
                 }

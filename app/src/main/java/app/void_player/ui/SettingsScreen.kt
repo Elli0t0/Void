@@ -59,6 +59,8 @@ import app.void_player.ui.glass.GlassSettings
 @Composable
 fun SettingsScreen() {
     val context = LocalContext.current
+    val haptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
     val intensity by GlassSettings.intensity.collectAsState()
     val dynamicColor by GlassSettings.dynamicColor.collectAsState()
     Column(
@@ -180,6 +182,10 @@ fun SettingsScreen() {
                         },
                         checked = isExcluded,
                         onCheckedChange = { checked ->
+                            haptics.performHapticFeedback(
+                                androidx.compose.ui.hapticfeedback
+                                    .HapticFeedbackType.TextHandleMove
+                            )
                             excludedSet = if (checked) {
                                 excludedSet + folder
                             } else {
@@ -342,7 +348,13 @@ fun SettingsScreen() {
                             scaleY = 0.8f
                         },
                 checked = skipSilence,
-                onCheckedChange = { PlayerController.setSkipSilence(it) }
+                onCheckedChange = {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
+                    PlayerController.setSkipSilence(it)
+                }
             )
         }
         Spacer(modifier = Modifier.height(24.dp))
@@ -365,6 +377,10 @@ fun SettingsScreen() {
                         },
                 checked = replayGain,
                 onCheckedChange = { value ->
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
                     replayGain = value
                     context.getSharedPreferences(
                         "audio", android.content.Context.MODE_PRIVATE
@@ -662,7 +678,13 @@ fun SettingsScreen() {
                             scaleY = 0.8f
                         },
                 checked = dynamicColor,
-                onCheckedChange = { GlassSettings.setDynamicColor(context, it) }
+                onCheckedChange = {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
+                    GlassSettings.setDynamicColor(context, it)
+                }
             )
         }
         }

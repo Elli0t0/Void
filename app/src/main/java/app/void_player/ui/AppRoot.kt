@@ -1,6 +1,8 @@
 package app.void_player.ui
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.isActive
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -107,12 +109,14 @@ fun AppRoot() {
                 ) {
                     runCatching {
                         app.void_player.data.Waveform
-                            .compute(accentContext, song)
+                            .compute(accentContext, song) { isActive }
                     }
                 }
             }
     }
     val context = LocalContext.current
+    val haptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
     val bg = MaterialTheme.colorScheme.background
     val backdrop = rememberLayerBackdrop {
         drawRect(bg)
@@ -139,7 +143,17 @@ fun AppRoot() {
             expand.animateTo(if (open) 1f else 0f, sheetSpec)
         }
     }
-    BackHandler(enabled = showFullPlayer) { setPlayer(false) }
+    PredictiveBackHandler(enabled = showFullPlayer) { progress ->
+        try {
+            progress.collect { event ->
+                expand.snapTo(1f - event.progress)
+            }
+            setPlayer(false)
+        } catch (e: CancellationException) {
+            expand.animateTo(1f, sheetSpec)
+            throw e
+        }
+    }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val sheetHeight = constraints.maxHeight.toFloat()
     val dragState = rememberDraggableState { dy ->
@@ -308,7 +322,8 @@ fun AppRoot() {
                         MiniPlayer(
                             song = song,
                             backdrop = backdrop,
-                            onOpen = { setPlayer(true) }
+                            onOpen = { setPlayer(true) },
+                            expandState = expand
                         )
                     }
                 }
@@ -337,6 +352,12 @@ fun AppRoot() {
                                     )
                                     .clip(RoundedCornerShape(26.dp))
                                     .clickable {
+                                        haptics.performHapticFeedback(
+                                            androidx.compose.ui
+                                                .hapticfeedback
+                                                .HapticFeedbackType
+                                                .TextHandleMove
+                                        )
                                         selected = tab
                                         showSettings = false
                                         librarySection = when (tab) {
@@ -459,7 +480,11 @@ fun AppRoot() {
                         }
                     )
             ) {
-                FullPlayer(song = song, onClose = { setPlayer(false) })
+                FullPlayer(
+                    song = song,
+                    onClose = { setPlayer(false) },
+                    expandState = expand
+                )
             }
         }
     }

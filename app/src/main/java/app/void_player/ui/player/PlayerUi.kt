@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -57,6 +59,7 @@ import androidx.compose.material3.Icon
 import app.void_player.data.SongRepository
 import app.void_player.ui.PillButton
 import app.void_player.ui.RoundIconButton
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.material3.IconButton
@@ -100,8 +103,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
+fun MiniPlayer(
+    song: Song,
+    backdrop: LayerBackdrop,
+    onOpen: () -> Unit,
+    expandState: androidx.compose.runtime.State<Float>? = null
+) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
+    val haptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
     var positionMs by remember(song.id) { mutableLongStateOf(0L) }
     LaunchedEffect(song.id, isPlaying) {
         while (true) {
@@ -128,8 +138,16 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
                     onDragStart = { totalX = 0f },
                     onDragEnd = {
                         if (totalX < -80f) {
+                            haptics.performHapticFeedback(
+                                androidx.compose.ui.hapticfeedback
+                                    .HapticFeedbackType.TextHandleMove
+                            )
                             PlayerController.next()
                         } else if (totalX > 80f) {
+                            haptics.performHapticFeedback(
+                                androidx.compose.ui.hapticfeedback
+                                    .HapticFeedbackType.TextHandleMove
+                            )
                             PlayerController.previous()
                         }
                     }
@@ -142,7 +160,16 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Artwork(song = song, size = 44.dp)
+            Artwork(
+                song = song,
+                size = 44.dp,
+                modifier = Modifier.graphicsLayer {
+                    val e = expandState?.value ?: 0f
+                    alpha = 1f - e
+                    scaleX = 1f - e * 0.25f
+                    scaleY = 1f - e * 0.25f
+                }
+            )
             Spacer(modifier = Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -155,14 +182,26 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
                         .TextOverflow.Ellipsis
                 )
             }
-            IconButton(onClick = { PlayerController.previous() }) {
+            IconButton(onClick = {
+                haptics.performHapticFeedback(
+                    androidx.compose.ui.hapticfeedback
+                        .HapticFeedbackType.TextHandleMove
+                )
+                PlayerController.previous()
+            }) {
                 Icon(
                     Icons.Rounded.SkipPrevious,
                     contentDescription = "Previous"
                 )
             }
             FilledIconButton(
-                onClick = { PlayerController.togglePlayPause() }
+                onClick = {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.LongPress
+                    )
+                    PlayerController.togglePlayPause()
+                }
             ) {
                 Icon(
                     if (isPlaying) {
@@ -173,7 +212,13 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
                     contentDescription = null
                 )
             }
-            IconButton(onClick = { PlayerController.next() }) {
+            IconButton(onClick = {
+                haptics.performHapticFeedback(
+                    androidx.compose.ui.hapticfeedback
+                        .HapticFeedbackType.TextHandleMove
+                )
+                PlayerController.next()
+            }) {
                 Icon(
                     Icons.Rounded.SkipNext,
                     contentDescription = "Next"
@@ -210,8 +255,19 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
 }
 
 @Composable
-fun FullPlayer(song: Song, onClose: () -> Unit) {
+fun FullPlayer(
+    song: Song,
+    onClose: () -> Unit,
+    expandState: androidx.compose.runtime.State<Float>? = null
+) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
+    val haptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
+    val artworkOffset = remember {
+        androidx.compose.animation.core.Animatable(0f)
+    }
+    val artworkScope =
+        androidx.compose.runtime.rememberCoroutineScope()
     var positionMs by remember(song.id) { mutableLongStateOf(0L) }
     LaunchedEffect(song.id, isPlaying) {
         while (true) {
@@ -351,19 +407,59 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
             Box(
                 modifier = Modifier.fillMaxWidth()
+                    .graphicsLayer {
+                        val e = expandState?.value ?: 1f
+                        translationX = artworkOffset.value
+                        translationY = (1f - e) * 220f
+                        scaleX = 0.45f + 0.55f * e
+                        scaleY = 0.45f + 0.55f * e
+                        alpha = e.coerceIn(0f, 1f)
+                    }
                     .pointerInput(song.id) {
                         var total = 0f
                         detectHorizontalDragGestures(
                             onDragStart = { total = 0f },
                             onDragEnd = {
                                 if (total < -120f) {
+                                    haptics.performHapticFeedback(
+                                        androidx.compose.ui
+                                            .hapticfeedback
+                                            .HapticFeedbackType
+                                            .TextHandleMove
+                                    )
                                     PlayerController.next()
                                 } else if (total > 120f) {
+                                    haptics.performHapticFeedback(
+                                        androidx.compose.ui
+                                            .hapticfeedback
+                                            .HapticFeedbackType
+                                            .TextHandleMove
+                                    )
                                     PlayerController.previous()
                                 }
+                                artworkScope.launch {
+                                    artworkOffset.animateTo(
+                                        0f,
+                                        androidx.compose.animation.core
+                                            .spring(
+                                                dampingRatio = 0.8f,
+                                                stiffness = 380f
+                                            )
+                                    )
+                                }
                             },
-                            onDragCancel = { total = 0f }
-                        ) { _, amount -> total += amount }
+                            onDragCancel = {
+                                artworkScope.launch {
+                                    artworkOffset.animateTo(0f)
+                                }
+                            }
+                        ) { change, amount ->
+                            change.consume()
+                            total += amount
+                            artworkScope.launch {
+                                artworkOffset.snapTo(total)
+                            }
+                        }
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -478,9 +574,13 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
             ) {
                 RoundIconButton(
                     Icons.Rounded.SkipPrevious, "Previous", size = 56.dp
-                ) { PlayerController.previous() }
-                val haptics = androidx.compose.ui.platform
-                    .LocalHapticFeedback.current
+                ) {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
+                    PlayerController.previous()
+                }
                 FilledIconButton(
                     onClick = {
                         haptics.performHapticFeedback(
@@ -504,7 +604,13 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 }
                 RoundIconButton(
                     Icons.Rounded.SkipNext, "Next", size = 56.dp
-                ) { PlayerController.next() }
+                ) {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
+                    PlayerController.next()
+                }
             }
             Spacer(modifier = Modifier.height(16.dp))
             val shuffle by PlayerController.shuffle.collectAsState()
@@ -521,7 +627,13 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                     } else {
                         null
                     }
-                ) { PlayerController.toggleShuffle() }
+                ) {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
+                    PlayerController.toggleShuffle()
+                }
                 RoundIconButton(
                     if (repeatMode == Player.REPEAT_MODE_ONE) {
                         Icons.Rounded.RepeatOne
@@ -534,7 +646,13 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                     } else {
                         null
                     }
-                ) { PlayerController.cycleRepeat() }
+                ) {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
+                    PlayerController.cycleRepeat()
+                }
                 RoundIconButton(
                     Icons.Rounded.Lyrics, "Lyrics",
                     tint = if (showLyrics) {
@@ -542,8 +660,18 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                     } else {
                         null
                     }
-                ) { showLyrics = !showLyrics }
+                ) {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
+                    showLyrics = !showLyrics
+                }
                 RoundIconButton(Icons.Rounded.QueueMusic, "Queue") {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
                     showQueue = true
                 }
             }
@@ -593,8 +721,14 @@ private fun QueueList(onClose: () -> Unit) {
             initialFirstVisibleItemIndex =
                 (currentIndex - 2).coerceAtLeast(0)
         )
+    val queueHaptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
     val reorderState = sh.calvin.reorderable
         .rememberReorderableLazyListState(listState) { from, to ->
+            queueHaptics.performHapticFeedback(
+                androidx.compose.ui.hapticfeedback
+                    .HapticFeedbackType.TextHandleMove
+            )
             PlayerController.moveInQueue(from.index, to.index)
         }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -700,7 +834,26 @@ private fun QueueList(onClose: () -> Unit) {
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .padding(8.dp)
-                            .draggableHandle()
+                            .draggableHandle(
+                                onDragStarted = {
+                                    queueHaptics
+                                        .performHapticFeedback(
+                                            androidx.compose.ui
+                                                .hapticfeedback
+                                                .HapticFeedbackType
+                                                .LongPress
+                                        )
+                                },
+                                onDragStopped = {
+                                    queueHaptics
+                                        .performHapticFeedback(
+                                            androidx.compose.ui
+                                                .hapticfeedback
+                                                .HapticFeedbackType
+                                                .TextHandleMove
+                                        )
+                                }
+                            )
                     )
                 }
                 }
@@ -732,8 +885,9 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
     }
     LaunchedEffect(song.id) {
         peaks = withContext(Dispatchers.IO) {
-            runCatching { Waveform.compute(context, song) }
-                .getOrDefault(emptyList())
+            runCatching {
+                Waveform.compute(context, song) { isActive }
+            }.getOrDefault(emptyList())
         }
     }
     var drag by remember(song.id) {
@@ -746,8 +900,22 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
     )
     val played = MaterialTheme.colorScheme.primary
     val rest = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-    val shown = drag ?: progress
-    Box(modifier = Modifier.fillMaxWidth()) {
+    val animatedProgress by androidx.compose.animation.core
+        .animateFloatAsState(
+            targetValue = progress,
+            animationSpec = androidx.compose.animation.core.tween(
+                500,
+                easing = androidx.compose.animation.core
+                    .LinearEasing
+            ),
+            label = "waveformProgress"
+        )
+    val shown = drag ?: animatedProgress
+    val waveformHaptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth()
+    ) {
         if (drag != null) {
             val targetMs = (drag!! * song.durationMs).toLong()
             val deltaMs = targetMs - (progress * song.durationMs).toLong()
@@ -758,16 +926,24 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                     (absSec % 60).toString().padStart(2, '0'),
                 color = played,
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.align(Alignment.TopCenter)
+                modifier = Modifier.align(Alignment.TopStart)
+                    .offset(
+                        x = (maxWidth * drag!! - 24.dp)
+                            .coerceIn(0.dp, maxWidth - 48.dp)
+                    )
             )
         }
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(72.dp)
-                .padding(top = 16.dp)
+                .height(88.dp)
+                .padding(top = 28.dp)
                 .pointerInput(song.id) {
                     detectTapGestures { offset ->
+                            waveformHaptics.performHapticFeedback(
+                                androidx.compose.ui.hapticfeedback
+                                    .HapticFeedbackType.TextHandleMove
+                            )
                             onSeek(
                                 (offset.x / size.width).coerceIn(0f, 1f)
                             )
@@ -785,6 +961,13 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                                     .coerceIn(0f, 1f)
                             },
                             onDragEnd = {
+                                waveformHaptics
+                                    .performHapticFeedback(
+                                        androidx.compose.ui
+                                            .hapticfeedback
+                                            .HapticFeedbackType
+                                            .TextHandleMove
+                                    )
                                 drag?.let { onSeek(it) }
                                 drag = null
                             },

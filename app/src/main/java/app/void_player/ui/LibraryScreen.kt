@@ -22,6 +22,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,6 +82,9 @@ import app.void_player.data.SongRepository
 import app.void_player.ui.glass.GlassDialog
 import app.void_player.playback.PlayerController
 import kotlinx.coroutines.launch
+
+val LocalGoTo = androidx.compose.runtime
+    .compositionLocalOf<(Int, String) -> Unit> { { _, _ -> } }
 
 private val audioPermission: String
     get() = if (Build.VERSION.SDK_INT >= 33) {
@@ -150,7 +163,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                 textAlign = TextAlign.Center
             )
         }
-        else -> Column(modifier = Modifier.fillMaxSize()) {
+        else -> {
             var query by remember { mutableStateOf("") }
             var results by remember { mutableStateOf<List<Song>>(emptyList()) }
             var searchedQuery by remember { mutableStateOf("") }
@@ -176,66 +189,85 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
             var section by remember(initialSection) { mutableStateOf(initialSection) }
             var menuOpen by remember { mutableStateOf(false) }
             var showSearch by remember { mutableStateOf(false) }
-            var topVisible by remember { mutableStateOf(true) }
             var searchFilter by remember { mutableStateOf(0) }
-            androidx.compose.animation.AnimatedVisibility(
-                visible = topVisible || showSearch,
-                enter = androidx.compose.animation
-                    .slideInVertically { -it } +
-                    androidx.compose.animation.fadeIn(),
-                exit = androidx.compose.animation
-                    .slideOutVertically { -it } +
-                    androidx.compose.animation.fadeOut()
-            ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-            Box {
-                IconButton(onClick = onMenu) {
-                    Icon(
-                        Icons.Rounded.Menu,
-                        contentDescription = "Menu"
-                    )
-                }
-                DropdownMenu(
-                    expanded = menuOpen,
-                    onDismissRequest = { menuOpen = false }
-                ) {
-                    listOf(
-                        5 to R.string.section_playlists,
-                        6 to R.string.section_favorites,
-                        7 to R.string.section_smart,
-                        4 to R.string.section_genres
-                    ).forEach { (index, label) ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(label)) },
-                            onClick = {
-                                section = index
-                                menuOpen = false
-                            }
-                        )
+            var openedAlbum by remember { mutableStateOf<String?>(null) }
+            var openedArtist by remember { mutableStateOf<String?>(null) }
+            var openedFolder by remember { mutableStateOf<String?>(null) }
+            val topOffsetState = remember {
+                androidx.compose.runtime.mutableFloatStateOf(0f)
+            }
+            val searchOpenState = androidx.compose.runtime
+                .rememberUpdatedState(showSearch)
+            val topBarHeightPx = with(LocalDensity.current) {
+                56.dp.toPx()
+            }
+            val topConnection = remember(topBarHeightPx) {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(
+                        available: Offset,
+                        source: NestedScrollSource
+                    ): Offset {
+                        if (searchOpenState.value || available.y == 0f) {
+                            return Offset.Zero
+                        }
+                        val old = topOffsetState.floatValue
+                        val new = (old + available.y)
+                            .coerceIn(-topBarHeightPx, 0f)
+                        topOffsetState.floatValue = new
+                        return Offset(0f, new - old)
+                    }
+
+                    override fun onPostScroll(
+                        consumed: Offset,
+                        available: Offset,
+                        source: NestedScrollSource
+                    ): Offset {
+                        if (searchOpenState.value || available.y <= 0f) {
+                            return Offset.Zero
+                        }
+                        val old = topOffsetState.floatValue
+                        val new = (old + available.y)
+                            .coerceIn(-topBarHeightPx, 0f)
+                        topOffsetState.floatValue = new
+                        return Offset(0f, new - old)
                     }
                 }
             }
-            Spacer(modifier = Modifier.weight(1f))
-            IconButton(onClick = {
-                showSearch = !showSearch
-                if (!showSearch) query = ""
-            }) {
-                Icon(
-                    Icons.Rounded.Search,
-                    contentDescription = "Search"
-                )
+            LaunchedEffect(showSearch) {
+                if (showSearch) topOffsetState.floatValue = 0f
             }
-            IconButton(onClick = onSettings) {
-                Icon(
-                    Icons.Rounded.Settings,
-                    contentDescription = "Settings"
-                )
+            val goTo: (Int, String) -> Unit = { target, key ->
+                query = ""
+                showSearch = false
+                section = target
+                when (target) {
+                    1 -> openedAlbum = key
+                    2 -> openedArtist = key
+                    3 -> openedFolder = key
+                }
             }
-            }
-            }
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .nestedScroll(topConnection)
+            ) {
+            Column(
+                modifier = Modifier.fillMaxSize().layout {
+                    measurable, constraints ->
+                    val top = (topBarHeightPx +
+                        topOffsetState.floatValue).roundToInt()
+                        .coerceAtLeast(0)
+                    val placeable = measurable.measure(
+                        constraints.copy(
+                            minHeight = 0,
+                            maxHeight = (constraints.maxHeight - top)
+                                .coerceAtLeast(0)
+                        )
+                    )
+                    layout(constraints.maxWidth, constraints.maxHeight) {
+                        placeable.place(0, top)
+                    }
+                }
+            ) {
             if (showSearch) OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -315,14 +347,16 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                     }
                 }
             }
-            val counts = listOf(
-                list.size,
-                list.map { it.album }.distinct().size,
-                list.map { it.artist }.distinct().size,
-                list.map { it.folder }.distinct().size,
-                list.map { it.genre }.distinct().size,
-                -1, -1, -1
-            )
+            val counts = remember(list) {
+                listOf(
+                    list.size,
+                    list.map { it.album }.distinct().size,
+                    list.map { it.artist }.distinct().size,
+                    list.map { it.folder }.distinct().size,
+                    list.map { it.genre }.distinct().size,
+                    -1, -1, -1
+                )
+            }
             if (false) Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 listOf(
                     R.string.section_songs,
@@ -352,6 +386,9 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalGoTo provides goTo
+            ) {
             if (query.isNotBlank()) {
                 if (results.isEmpty() && searchedQuery == query) {
                     Text(
@@ -360,6 +397,17 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                         modifier = Modifier.padding(16.dp)
                     )
                 }
+                val shownResults = results.filter { song ->
+                    when (searchFilter) {
+                        1 -> song.title.contains(
+                            query, ignoreCase = true
+                        )
+                        2 -> song.artist.contains(
+                            query, ignoreCase = true
+                        )
+                        else -> true
+                    }
+                }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout
@@ -367,35 +415,90 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                             bottom = LocalBottomInset.current + 16.dp
                         )
                 ) {
-                    items(
-                        results.filter { song ->
-                            when (searchFilter) {
-                                1 -> song.title.contains(
-                                    query, ignoreCase = true
-                                )
-                                2 -> song.artist.contains(
-                                    query, ignoreCase = true
-                                )
-                                else -> true
-                            }
-                        }.withIndex().toList(),
-                        key = { it.value.id }
-                    ) { (index, song) ->
-                        SongRow(
-                            song, results, index, repository,
-                            song.id in favoriteIds
-                        )
+                    itemsIndexed(
+                        shownResults,
+                        key = { _, song -> song.id }
+                    ) { index, song ->
+                        Box(modifier = Modifier.animateItem()) {
+                            SongRow(
+                                song, shownResults, index, repository,
+                                song.id in favoriteIds
+                            )
+                        }
                     }
                 }
             } else when (section) {
-                1 -> AlbumList(list)
-                2 -> ArtistList(list)
-                3 -> FolderList(list)
+                1 -> AlbumList(list, openedAlbum) { openedAlbum = it }
+                2 -> ArtistList(list, openedArtist) {
+                    openedArtist = it
+                }
+                3 -> FolderList(list, openedFolder) {
+                    openedFolder = it
+                }
                 4 -> GenreList(list)
                 5 -> PlaylistList(list, repository)
                 6 -> FavoriteList(list, repository)
                 7 -> SmartPlaylistList(list, repository)
-                else -> SongsSection(list, repository) { topVisible = it }
+                else -> SongsSection(list, repository)
+            }
+            }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().height(56.dp)
+                    .align(Alignment.TopCenter)
+                    .offset {
+                        IntOffset(
+                            0,
+                            topOffsetState.floatValue.roundToInt()
+                        )
+                    }
+                    .background(MaterialTheme.colorScheme.background),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+            Box {
+                IconButton(onClick = onMenu) {
+                    Icon(
+                        Icons.Rounded.Menu,
+                        contentDescription = "Menu"
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false }
+                ) {
+                    listOf(
+                        5 to R.string.section_playlists,
+                        6 to R.string.section_favorites,
+                        7 to R.string.section_smart,
+                        4 to R.string.section_genres
+                    ).forEach { (index, label) ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(label)) },
+                            onClick = {
+                                section = index
+                                menuOpen = false
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            IconButton(onClick = {
+                showSearch = !showSearch
+                if (!showSearch) query = ""
+            }) {
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = "Search"
+                )
+            }
+            IconButton(onClick = onSettings) {
+                Icon(
+                    Icons.Rounded.Settings,
+                    contentDescription = "Settings"
+                )
+            }
+            }
             }
         }
     }
@@ -412,13 +515,26 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
     var playlistPicker by remember { mutableStateOf(false) }
     var tagEditor by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val goTo = LocalGoTo.current
+    val haptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
     Box {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
                 onClick = { PlayerController.playQueue(context, songs, index) },
-                onLongClick = { if (onLongPress != null) onLongPress() else menuOpen = true }
+                onLongClick = {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.LongPress
+                    )
+                    if (onLongPress != null) {
+                        onLongPress()
+                    } else {
+                        menuOpen = true
+                    }
+                }
             )
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -556,6 +672,11 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                         },
                         stringResource(R.string.add_to_queue) to {
                             PlayerController.addToQueue(context, song)
+                        },
+                        "Go to Album" to { goTo(1, song.album) },
+                        "Go to Artist" to { goTo(2, song.artist) },
+                        "Go to Folder" to {
+                            goTo(3, song.folder.ifEmpty { "/" })
                         },
                         stringResource(
                             if (isFavorite) {

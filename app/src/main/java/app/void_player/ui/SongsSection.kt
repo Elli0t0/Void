@@ -79,6 +79,8 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
     var sortMenuOpen by remember { mutableStateOf(false) }
     val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
+    val haptics = androidx.compose.ui.platform
+        .LocalHapticFeedback.current
 
     val visible = remember(songs, sort, favoritesOnly, favoriteIds, reversed) {
         val filtered = if (favoritesOnly) {
@@ -118,6 +120,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable {
+                        haptics.performHapticFeedback(
+                            androidx.compose.ui.hapticfeedback
+                                .HapticFeedbackType.TextHandleMove
+                        )
                         sortMenuOpen = true
                     }.padding(8.dp)
                 )
@@ -170,6 +176,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback
+                            .HapticFeedbackType.TextHandleMove
+                    )
                     selecting = !selecting
                     if (!selecting) selectedIds = emptySet()
                 }.padding(8.dp)
@@ -208,28 +218,6 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         Spacer(modifier = Modifier.height(8.dp))
         val listState = androidx.compose.foundation.lazy
             .rememberLazyListState()
-        var lastIndex by remember { mutableStateOf(0) }
-        var lastOffset by remember { mutableStateOf(0) }
-        androidx.compose.runtime.LaunchedEffect(listState) {
-            androidx.compose.runtime.snapshotFlow {
-                listState.firstVisibleItemIndex to
-                    listState.firstVisibleItemScrollOffset
-            }.collect { (index, offset) ->
-                val down = index > lastIndex ||
-                    (index == lastIndex && offset > lastOffset + 8)
-                val up = index < lastIndex ||
-                    (index == lastIndex && offset < lastOffset - 8)
-                if (index == 0 && offset == 0) {
-                    onScroll(true)
-                } else if (down) {
-                    onScroll(false)
-                } else if (up) {
-                    onScroll(true)
-                }
-                lastIndex = index
-                lastOffset = offset
-            }
-        }
         val scrollScope = androidx.compose.runtime.rememberCoroutineScope()
         Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(

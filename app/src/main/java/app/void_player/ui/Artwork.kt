@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -77,6 +78,13 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
             }
         }
     }
+    val imageAlpha by androidx.compose.animation.core
+        .animateFloatAsState(
+            targetValue = if (bitmap != null) 1f else 0f,
+            animationSpec = androidx.compose.animation.core
+                .tween(220),
+            label = "artworkFade"
+        )
     val shape = RoundedCornerShape(10.dp)
     Box(
         modifier = modifier
@@ -91,7 +99,9 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
                 bitmap = image,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(size)
+                modifier = Modifier.size(size).graphicsLayer {
+                    alpha = imageAlpha
+                }
             )
         } else {
             Icon(

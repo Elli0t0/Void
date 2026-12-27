@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+- Go to Album/Artist/Folder navigation.
+- Finger-following nested-scroll top bar.
+- Player artwork morph and finger-following swipe.
+- Waveform single worker, cancellation, atomic cache, bubble above finger, animated progress.
+- Album/artist/folder/home cards, animated detail header, detail back.
+- Haptics for skip, seek, reorder, long-press, tabs and toggles.
+- Predictive back for the full player.
+
 ## 1.0.10
 - Settings sections.
 
