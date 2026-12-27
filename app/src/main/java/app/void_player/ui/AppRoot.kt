@@ -24,6 +24,8 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material3.Icon
@@ -217,7 +219,11 @@ fun AppRoot() {
                 androidx.compose.material3.NavigationDrawerItem(
                     icon = {
                         Icon(
-                            Icons.Rounded.Settings,
+                            if (lightTheme) {
+                                Icons.Rounded.DarkMode
+                            } else {
+                                Icons.Rounded.LightMode
+                            },
                             contentDescription = "Theme"
                         )
                     },
