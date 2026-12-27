@@ -89,6 +89,8 @@ fun SettingsScreen() {
                 }
         }
         Spacer(modifier = Modifier.height(24.dp))
+        val repository = remember { SongRepository(context) }
+        val refreshScope = rememberCoroutineScope()
         if (section == 0) {
         Text(
             "Library",
@@ -96,7 +98,6 @@ fun SettingsScreen() {
             color = MaterialTheme.colorScheme.primary
         )
         Spacer(modifier = Modifier.height(8.dp))
-        val repository = remember { SongRepository(context) }
         val allSongs by repository.songs
             .collectAsState(initial = emptyList())
         val folders = remember(allSongs) {
@@ -112,7 +113,6 @@ fun SettingsScreen() {
                     ?: emptySet()
             )
         }
-        val refreshScope = rememberCoroutineScope()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
