@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.10
+- EQ curve, scrollbar letter bubble.
+
 ## 0.10.9
 - Artwork swipe/crossfade, lyrics animated.
 
