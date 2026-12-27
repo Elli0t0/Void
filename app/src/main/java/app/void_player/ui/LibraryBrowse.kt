@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.runtime.collectAsState
 import app.void_player.data.SongRepository
 import app.void_player.playback.PlayerController
@@ -211,7 +213,7 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
         RoundIconButton(Icons.Rounded.ArrowBack, "Back") { onBack() }
         Spacer(modifier = Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            songs.firstOrNull()?.let { Artwork(song = it, size = 72.dp) }
+            songs.firstOrNull()?.let { Artwork(song = it, size = 96.dp) }
             Spacer(modifier = Modifier.size(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -277,7 +279,7 @@ fun FolderList(
     onOpenedChange: (String?) -> Unit = {}
 ) {
     GroupList(songs, { it.folder.ifEmpty { "/" } },
-        openedName, onOpenedChange)
+        openedName, onOpenedChange, folderIcon = true)
 }
 
 @Composable
@@ -290,7 +292,8 @@ private fun GroupList(
     songs: List<Song>,
     selector: (Song) -> String,
     openedName: String? = null,
-    onOpenedChange: ((String?) -> Unit)? = null
+    onOpenedChange: ((String?) -> Unit)? = null,
+    folderIcon: Boolean = false
 ) {
     var internalOpened by remember { mutableStateOf<String?>(null) }
     val opened = if (onOpenedChange != null) {
@@ -336,8 +339,27 @@ private fun GroupList(
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                groupSongs.firstOrNull()?.let {
-                    Artwork(song = it, size = 56.dp)
+                if (folderIcon) {
+                    Box(
+                        modifier = Modifier.size(56.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                MaterialTheme.colorScheme
+                                    .primaryContainer
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.Folder,
+                            contentDescription = name,
+                            tint = MaterialTheme.colorScheme
+                                .onPrimaryContainer
+                        )
+                    }
+                } else {
+                    groupSongs.firstOrNull()?.let {
+                        Artwork(song = it, size = 56.dp)
+                    }
                 }
                 Spacer(modifier = Modifier.size(16.dp))
                 Column(modifier = Modifier.weight(1f)) {

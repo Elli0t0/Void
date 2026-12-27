@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.7
+- Step 7 home/library details: folder icons, larger detail header artwork.
+
 ## 1.1.6
 - Step 6 player details: artwork keeps old image until new ready, title/artist slide on track change.
 - Pre-blurred 48px background bitmap crossfade instead of live blur, lyrics current-line size animation.
