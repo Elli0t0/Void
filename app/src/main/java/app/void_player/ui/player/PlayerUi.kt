@@ -553,6 +553,14 @@ private fun QueueList(onClose: () -> Unit) {
     val queue by PlayerController.queue.collectAsState()
     val currentId by PlayerController.currentSongId.collectAsState()
     val currentIndex = queue.indexOfFirst { it.id == currentId }
+    val queueKeys = remember(queue) {
+        val seen = HashMap<Long, Int>()
+        queue.map { song ->
+            val n = (seen[song.id] ?: 0) + 1
+            seen[song.id] = n
+            "${song.id}-$n"
+        }
+    }
     val listState = androidx.compose.foundation.lazy
         .rememberLazyListState(
             initialFirstVisibleItemIndex =
@@ -582,9 +590,9 @@ private fun QueueList(onClose: () -> Unit) {
         ) {
             itemsIndexed(
                 queue,
-                key = { index, song -> "$index-${song.id}" }
+                key = { index, _ -> queueKeys[index] }
             ) { index, song ->
-                var dragY by remember(song.id, index) {
+                var dragY by remember(queueKeys[index]) {
                     androidx.compose.runtime.mutableFloatStateOf(0f)
                 }
                 val dismissState = androidx.compose.material3
