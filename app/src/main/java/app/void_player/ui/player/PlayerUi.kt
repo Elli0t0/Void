@@ -680,16 +680,32 @@ fun FullPlayer(
     }
     androidx.compose.animation.AnimatedVisibility(
         visible = showQueue,
-        enter = androidx.compose.animation.slideInVertically {
-            it / 3
-        } + androidx.compose.animation.fadeIn(),
-        exit = androidx.compose.animation.slideOutVertically {
-            it / 3
-        } + androidx.compose.animation.fadeOut()
+        enter = androidx.compose.animation.slideInVertically(
+            androidx.compose.animation.core.tween(
+                300,
+                easing = androidx.compose.animation.core
+                    .CubicBezierEasing(
+                        0.15f, 0.96f, 0.28f, 1.04f
+                    )
+            )
+        ) { it },
+        exit = androidx.compose.animation.slideOutVertically(
+            androidx.compose.animation.core.tween(
+                300,
+                easing = androidx.compose.animation.core
+                    .CubicBezierEasing(
+                        0.15f, 0.96f, 0.28f, 1.04f
+                    )
+            )
+        ) { it }
     ) {
         Surface(
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
+            shape = RoundedCornerShape(
+                topStart = 24.dp,
+                topEnd = 24.dp
+            )
         ) {
             QueueList(onClose = { showQueue = false })
         }
@@ -751,7 +767,9 @@ private fun QueueList(onClose: () -> Unit) {
         Spacer(modifier = Modifier.height(12.dp))
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            contentPadding = androidx.compose.foundation.layout
+                .PaddingValues(bottom = 16.dp)
         ) {
             itemsIndexed(
                 queue,
@@ -781,7 +799,7 @@ private fun QueueList(onClose: () -> Unit) {
                 androidx.compose.material3.SwipeToDismissBox(
                     state = dismissState,
                     backgroundContent = {},
-                    modifier = Modifier.animateItem()
+                    modifier = Modifier
                 ) {
                 Row(
                     modifier = Modifier
@@ -886,7 +904,12 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
     LaunchedEffect(song.id) {
         peaks = withContext(Dispatchers.IO) {
             runCatching {
-                Waveform.compute(context, song) { isActive }
+                Waveform.compute(
+                    context,
+                    song,
+                    priority = true,
+                    onProgress = { partial -> peaks = partial }
+                ) { isActive }
             }.getOrDefault(emptyList())
         }
     }
@@ -1040,6 +1063,10 @@ private fun LyricsView(song: Song, positionMs: Long) {
                 .getLong("offset-${song.id}", 0L)
         )
     }
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -1070,12 +1097,13 @@ private fun LyricsView(song: Song, positionMs: Long) {
         )
     }
     if (lines.isEmpty()) {
+        Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.no_lyrics),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        return
+        return@Column
     }
     val currentIndex = lines.indexOfLast { it.timeMs + offsetMs <= positionMs }
     var selected by remember(song.id) {
@@ -1136,5 +1164,6 @@ private fun LyricsView(song: Song, positionMs: Long) {
                     .padding(vertical = 6.dp)
             )
         }
+    }
     }
 }

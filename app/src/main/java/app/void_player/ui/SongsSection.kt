@@ -223,13 +223,24 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 96.dp)
         ) {
             if (selecting) {
                 items(visible, key = { it.id }) { song ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                if (song.id in selectedIds) {
+                                    MaterialTheme.colorScheme
+                                        .primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme
+                                        .surfaceVariant
+                                }
+                            )
                             .clickable {
                                 selectedIds = if (song.id in selectedIds) {
                                     selectedIds - song.id
@@ -237,9 +248,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                                     selectedIds + song.id
                                 }
                             }
-                            .padding(vertical = 4.dp),
+                            .padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Artwork(song = song, size = 48.dp)
                         Checkbox(
                             checked = song.id in selectedIds,
                             onCheckedChange = { checked ->
@@ -270,7 +282,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                     visible,
                     key = { _, song -> song.id }
                 ) { index, song ->
-                    Box(modifier = Modifier.animateItem()) {
+                    Box {
                     SongRow(
                         song, visible, index, repository,
                         song.id in favoriteIds,
@@ -284,8 +296,16 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
             }
         }
         val currentId by PlayerController.currentSongId.collectAsState()
-        Column(
+        androidx.compose.animation.AnimatedVisibility(
+            visible = !listState.isScrollInProgress,
+            enter = androidx.compose.animation.fadeIn() +
+                androidx.compose.animation.slideInVertically { it / 2 },
+            exit = androidx.compose.animation.fadeOut() +
+                androidx.compose.animation.slideOutVertically { it / 2 },
             modifier = Modifier.align(Alignment.BottomEnd)
+        ) {
+        Column(
+            modifier = Modifier
                 .padding(end = 16.dp, bottom = LocalBottomInset.current + 24.dp),
             verticalArrangement =
                 androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
@@ -321,6 +341,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                     contentDescription = "Shuffle"
                 )
             }
+        }
         }
         if (visible.size > 30) {
             var touching by remember { mutableStateOf(false) }

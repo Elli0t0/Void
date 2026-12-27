@@ -68,7 +68,7 @@ fun HomeScreen() {
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = LocalBottomInset.current + 16.dp)
+        contentPadding = PaddingValues(bottom = LocalBottomInset.current + 32.dp)
     ) {
         item {
             Text(
@@ -156,7 +156,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
             ) {
                 rowItems(songs, key = { _, song -> song.id }) { index, song ->
                     Column(
-                        modifier = Modifier.animateItem()
+                        modifier = Modifier
                             .width(128.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(

@@ -85,7 +85,7 @@ fun AlbumList(
     ) {
         gridItems(albums, key = { it.key }) { (name, albumSongs) ->
             Column(
-                modifier = Modifier.animateItem()
+                modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { onOpenedChange(name) }
@@ -140,7 +140,7 @@ fun ArtistList(
         ) {
         items(artists, key = { it.key }) { (name, artistSongs) ->
             Row(
-                modifier = Modifier.animateItem()
+                modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
                     .clip(RoundedCornerShape(18.dp))
@@ -234,7 +234,7 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
                 songs,
                 key = { _, song -> song.id }
             ) { index, song ->
-                Box(modifier = Modifier.animateItem()) {
+                Box {
                     SongRow(
                         song, songs, index, repository,
                         song.id in favoriteIds
@@ -296,7 +296,7 @@ private fun GroupList(
         ) {
         items(entries, key = { it.key }) { (name, groupSongs) ->
             Row(
-                modifier = Modifier.animateItem()
+                modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
                     .clip(RoundedCornerShape(18.dp))

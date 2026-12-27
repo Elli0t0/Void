@@ -109,8 +109,12 @@ class SongRepository private constructor(context: Context) {
 fun SongEntity.toSong(): Song = Song(
     id = id,
     title = title,
-    artist = artist,
-    album = album,
+    artist = artist.takeUnless {
+        it.isBlank() || it == "<unknown>"
+    } ?: "Unknown artist",
+    album = album.takeUnless {
+        it.isBlank() || it == "<unknown>"
+    } ?: "Unknown album",
     durationMs = durationMs,
     dateModified = dateModified,
     albumId = albumId,

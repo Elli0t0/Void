@@ -419,7 +419,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                         shownResults,
                         key = { _, song -> song.id }
                     ) { index, song ->
-                        Box(modifier = Modifier.animateItem()) {
+                        Box {
                             SongRow(
                                 song, shownResults, index, repository,
                                 song.id in favoriteIds
@@ -630,13 +630,17 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
     }
     if (menuOpen) {
         androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = { menuOpen = false }
+            onDismissRequest = { menuOpen = false },
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ) {
-            androidx.compose.material3.Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        bottom = LocalBottomInset.current + 24.dp
+                    )
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Artwork(song = song, size = 64.dp)
                         Spacer(modifier = Modifier.size(12.dp))
@@ -711,7 +715,6 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                         )
                     }
                 }
-            }
         }
     }
     if (tagEditor) {

@@ -166,7 +166,12 @@ fun AppRoot() {
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            androidx.compose.material3.ModalDrawerSheet {
+            androidx.compose.material3.ModalDrawerSheet(
+                drawerContainerColor =
+                    MaterialTheme.colorScheme.surface,
+                drawerContentColor =
+                    MaterialTheme.colorScheme.onSurface
+            ) {
                 Text(
                     "Void",
                     style = MaterialTheme.typography.headlineMedium,
@@ -418,17 +423,35 @@ fun AppRoot() {
                         } else {
                             -1
                         }
-                        (androidx.compose.animation.fadeIn(
-                            androidx.compose.animation.core.tween(
-                                220, delayMillis = 60
-                            )
-                        ) + androidx.compose.animation
-                            .slideInHorizontally { dir * it / 12 })
-                            .togetherWith(
-                                androidx.compose.animation.fadeOut(
-                                    androidx.compose.animation.core
-                                        .tween(90)
+                        androidx.compose.animation
+                            .slideInHorizontally(
+                                androidx.compose.animation.core.tween(
+                                    300,
+                                    easing = androidx.compose
+                                        .animation.core
+                                        .CubicBezierEasing(
+                                            0.175f, 0.885f,
+                                            0.32f, 1.125f
+                                        )
                                 )
+                            ) { dir * it }
+                            .togetherWith(
+                                androidx.compose.animation
+                                    .slideOutHorizontally(
+                                        androidx.compose.animation
+                                            .core.tween(
+                                                300,
+                                                easing = androidx
+                                                    .compose.animation
+                                                    .core
+                                                    .CubicBezierEasing(
+                                                        0.175f,
+                                                        0.885f,
+                                                        0.32f,
+                                                        1.125f
+                                                    )
+                                            )
+                                    ) { -dir * it }
                             )
                     },
                     label = "tab"
@@ -437,6 +460,12 @@ fun AppRoot() {
                     .rememberSaveableStateHolder()
                 holder.SaveableStateProvider(
                     screen.toString()
+                ) {
+                Box(
+                    modifier = Modifier.fillMaxSize()
+                        .background(
+                            MaterialTheme.colorScheme.background
+                        )
                 ) {
                 if (screen.settings) {
                     SettingsScreen()
@@ -452,9 +481,23 @@ fun AppRoot() {
                 }
                 }
                 }
+                }
             }
         }
     }
+    }
+    val lightThemeForStatus by app.void_player.ui.glass
+        .GlassSettings.lightTheme.collectAsState()
+    val statusView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.SideEffect {
+        val window = (statusView.context as? android.app.Activity)
+            ?.window
+        if (window != null) {
+            androidx.core.view.WindowCompat
+                .getInsetsController(window, statusView)
+                .isAppearanceLightStatusBars =
+                lightThemeForStatus && !showFullPlayer
+        }
     }
     val playerVisible by androidx.compose.runtime.derivedStateOf {
         expand.value > 0f
@@ -464,6 +507,13 @@ fun AppRoot() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = 24.dp,
+                            topEnd = 24.dp
+                        )
+                    )
+                    .background(Color.Black)
                     .graphicsLayer {
                         translationY = (1f - expand.value) * sheetHeight
                     }

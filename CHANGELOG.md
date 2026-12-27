@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+- No-overlap tab slide, removed list placement animations causing ghost rows.
+- Sampled waveform decode instead of full-track decode.
+- Lyrics layout, queue slide, menu sheet, drawer and player opacity.
+- Settings scroll reset, FABs hide while scrolling, selection cards.
+- Unknown artist/album normalization, light-theme status icons.
+
 ## 1.1.0
 - Go to Album/Artist/Folder navigation.
 - Finger-following nested-scroll top bar.

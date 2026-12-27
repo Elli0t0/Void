@@ -63,10 +63,11 @@ fun SettingsScreen() {
         .LocalHapticFeedback.current
     val intensity by GlassSettings.intensity.collectAsState()
     val dynamicColor by GlassSettings.dynamicColor.collectAsState()
+    val settingsScroll = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(settingsScroll)
             .padding(horizontal = 24.dp)
             .padding(bottom = LocalBottomInset.current + 16.dp)
     ) {
@@ -76,6 +77,9 @@ fun SettingsScreen() {
         )
         var section by remember {
             androidx.compose.runtime.mutableIntStateOf(0)
+        }
+        androidx.compose.runtime.LaunchedEffect(section) {
+            settingsScroll.scrollTo(0)
         }
         Row(modifier = Modifier.horizontalScroll(
             androidx.compose.foundation.rememberScrollState()
