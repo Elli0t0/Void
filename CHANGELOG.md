@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Tab ghost, waveform panic, queue keys, player drag/dark, refresh once, FAB inset.
+
 ## 1.0.1
 - Waveform faster, Go to Album/Artist, album animate, light theme, queue morph.
 
