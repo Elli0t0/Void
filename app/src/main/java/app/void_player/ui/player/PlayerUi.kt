@@ -1,5 +1,6 @@
-import androidx.compose.animation.togetherWith
 package app.void_player.ui.player
+
+import androidx.compose.animation.togetherWith
 
 import androidx.activity.compose.BackHandler
 
