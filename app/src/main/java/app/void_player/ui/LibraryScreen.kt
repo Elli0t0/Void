@@ -505,7 +505,7 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
         )
     }
     if (menuOpen) {
-        androidx.compose.ui.window.Dialog(
+        androidx.compose.material3.ModalBottomSheet(
             onDismissRequest = { menuOpen = false }
         ) {
             androidx.compose.material3.Surface(
