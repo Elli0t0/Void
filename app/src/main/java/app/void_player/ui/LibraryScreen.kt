@@ -393,7 +393,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository, isFavorite: Boolean, onLongPress: (() -> Unit)? = null) {
     val context = LocalContext.current
