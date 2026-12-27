@@ -146,7 +146,11 @@ fun SettingsScreen() {
                             maxLines = 1
                         )
                         Text(
-                            "${folderSongs.size} songs",
+                            if (isExcluded) {
+                                "Excluded"
+                            } else {
+                                "${folderSongs.size} songs"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color =
                                 MaterialTheme.colorScheme.onSurfaceVariant
