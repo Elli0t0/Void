@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.8
+- Loading state, no empty flash.
+
 ## 1.0.7
 - Cheaper player blur.
 
