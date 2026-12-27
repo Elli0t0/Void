@@ -407,6 +407,11 @@ fun AppRoot() {
                     },
                     label = "tab"
                 ) { screen ->
+                val holder = androidx.compose.runtime.saveable
+                    .rememberSaveableStateHolder()
+                holder.SaveableStateProvider(
+                    screen.toString()
+                ) {
                 if (screen.settings) {
                     SettingsScreen()
                 } else when (screen.tab) {
@@ -418,6 +423,7 @@ fun AppRoot() {
                         },
                         onSettings = { showSettings = true }
                     )
+                }
                 }
                 }
             }
