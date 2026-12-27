@@ -366,7 +366,13 @@ fun AppRoot() {
     Scaffold(
         modifier = Modifier.statusBarsPadding(),
         bottomBar = {
-            Column(
+            val imeVisible = androidx.compose.foundation.layout
+                .WindowInsets.ime
+                .getBottom(
+                    androidx.compose.ui.platform.LocalDensity
+                        .current
+                ) > 0
+            if (!imeVisible) Column(
                 modifier = Modifier
                     .background(
                         MaterialTheme.colorScheme.background

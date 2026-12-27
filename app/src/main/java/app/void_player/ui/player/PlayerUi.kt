@@ -268,6 +268,10 @@ fun FullPlayer(
     }
     val artworkScope =
         androidx.compose.runtime.rememberCoroutineScope()
+    val playerQueue by PlayerController.queue.collectAsState()
+    val playerIndex by PlayerController.currentIndex
+        .collectAsState()
+    LaunchedEffect(song.id) { artworkOffset.snapTo(0f) }
     var positionMs by remember(song.id) { mutableLongStateOf(0L) }
     LaunchedEffect(song.id, isPlaying) {
         while (true) {
@@ -398,7 +402,6 @@ fun FullPlayer(
                 modifier = Modifier.fillMaxWidth()
                     .graphicsLayer {
                         val e = expandState?.invoke() ?: 1f
-                        translationX = artworkOffset.value
                         translationY = (1f - e) * 220f
                         scaleX = 0.45f + 0.55f * e
                         scaleY = 0.45f + 0.55f * e
@@ -479,7 +482,42 @@ fun FullPlayer(
                             )
                         }
                     } else {
-                        Artwork(song = song, size = 300.dp, keepOld = true)
+                        BoxWithConstraints(
+                            modifier = Modifier.size(300.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val slotWidth =
+                                constraints.maxWidth.toFloat()
+                            listOf(
+                                playerQueue.getOrNull(
+                                    playerIndex - 1
+                                ) to -1,
+                                song to 0,
+                                playerQueue.getOrNull(
+                                    playerIndex + 1
+                                ) to 1
+                            ).forEach { (slotSong, slot) ->
+                                if (slotSong != null) {
+                                    androidx.compose.runtime.key(
+                                        slotSong.id, slot
+                                    ) {
+                                        Artwork(
+                                            song = slotSong,
+                                            size = 300.dp,
+                                            keepOld = slot == 0,
+                                            modifier = Modifier
+                                                .graphicsLayer {
+                                                    translationX =
+                                                        artworkOffset
+                                                            .value +
+                                                            slot *
+                                                            slotWidth
+                                                }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

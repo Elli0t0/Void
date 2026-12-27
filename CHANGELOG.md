@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.10
+- Artwork swipe draws previous/current/next covers, offset resets on track change; mini/nav hide while keyboard open.
+
 ## 1.1.9
 - UI fixes prompt: player sheet background moves with sheet, spring no overshoot, tab fade-through, drawer/menu close-first, queue lift/latest index/shuffle pin, artwork keyed rows, lyrics fade, waveform per-frame progress, sort check, scrollbar sort letter, settings overlap.
 
