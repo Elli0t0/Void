@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.void_player.data.Song
@@ -45,10 +46,16 @@ object ArtCache : LruCache<String, Bitmap>(
 @Composable
 fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val px = (size.value * 3).toInt().coerceIn(96, 1024)
+    val density = LocalDensity.current.density
+    val px = (size.value * density).toInt().coerceIn(96, 1024)
     val key = "${song.id}-$px"
     var bitmap by remember(key) {
-        mutableStateOf(ArtCache.get(key)?.asImageBitmap())
+        mutableStateOf(
+            (ArtCache.get(key)
+                ?: ArtCache.snapshot().entries.firstOrNull {
+                    it.key.startsWith("${song.id}-")
+                }?.value)?.asImageBitmap()
+        )
     }
     LaunchedEffect(key) {
         if (bitmap == null) {
