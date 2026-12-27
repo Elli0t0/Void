@@ -125,13 +125,6 @@ fun MiniPlayer(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
-            .pointerInput(Unit) {
-                var total = 0f
-                detectVerticalDragGestures(
-                    onDragStart = { total = 0f },
-                    onDragEnd = { if (total < -80f) onOpen() }
-                ) { _, dragAmount -> total += dragAmount }
-            }
             .pointerInput(song.id) {
                 var totalX = 0f
                 detectHorizontalDragGestures(

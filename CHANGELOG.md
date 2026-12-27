@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+- Step 3 player gesture: one direct finger-mapped expand value, touch cancels animation, velocity/distance snap, snap haptic.
+- Mini vertical drag removed (parent gesture only), bottom bar fades/slides with expand, predictive back kept.
+
 ## 1.1.2
 - Step 2 lists: sorting/grouping/counts/home lists off main thread.
 - Stable keys/contentType, rows no longer collect player state.
