@@ -658,6 +658,11 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
     var drag by remember(song.id) {
         androidx.compose.runtime.mutableStateOf<Float?>(null)
     }
+    val grow by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (peaks.isEmpty()) 0.05f else 1f,
+        animationSpec = androidx.compose.animation.core.tween(600),
+        label = "waveformGrow"
+    )
     val played = MaterialTheme.colorScheme.primary
     val rest = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
     val shown = drag ?: progress
@@ -716,7 +721,7 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                     val distance = kotlin.math.abs(fraction - drag!!)
                     1f + (1f - (distance * 8f).coerceIn(0f, 1f)) * 0.6f
                 }
-                val height = (peak.coerceIn(0.05f, 1f) * near)
+                val height = (peak.coerceIn(0.05f, 1f) * near * grow)
                     .coerceAtMost(1f) * size.height
                 drawRoundRect(
                     color = if (fraction <= shown) played else rest,
