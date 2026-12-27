@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.0
+- Search filters. Plan batch complete.
+
 ## 0.10.10
 - EQ curve, scrollbar letter bubble.
 
