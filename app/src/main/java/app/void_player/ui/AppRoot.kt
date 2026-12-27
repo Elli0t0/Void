@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material3.Icon
@@ -209,6 +210,21 @@ fun AppRoot() {
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
                 }
+                androidx.compose.material3.NavigationDrawerItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Bedtime,
+                            contentDescription = "Sleep timer"
+                        )
+                    },
+                    label = { Text("Sleep 30 min") },
+                    selected = false,
+                    onClick = {
+                        PlayerController.setSleepTimer(30)
+                        drawerScope.launch { drawerState.close() }
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
                 androidx.compose.material3.NavigationDrawerItem(
                     icon = {
                         Icon(
