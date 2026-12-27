@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.5
+- Namida motion values, repository singleton, fake Go to removed.
+
 ## 1.0.4
 - Mini drag, lyrics replace artwork, saveable tabs, menu sheet, top bar slide.
 
