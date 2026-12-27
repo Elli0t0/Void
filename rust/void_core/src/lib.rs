@@ -102,7 +102,9 @@ pub fn waveform_peaks(samples: Vec<f32>, buckets: u32) -> Vec<f32> {
     let per = (samples.len() as f64 / buckets as f64).ceil() as usize;
     let rms: Vec<f32> = (0..buckets as usize)
         .map(|i| {
-            let slice = &samples[i * per..((i + 1) * per).min(samples.len())];
+            let start = (i * per).min(samples.len());
+            let end = (start + per).min(samples.len());
+            let slice = &samples[start..end];
             if slice.is_empty() {
                 0.0
             } else {
@@ -126,6 +128,10 @@ mod waveform_tests {
         let peaks = waveform_peaks(vec![0.0, 0.0, 1.0, 1.0], 2);
         assert_eq!(peaks, vec![0.0, 1.0]);
         assert_eq!(waveform_peaks(vec![], 3), vec![0.0, 0.0, 0.0]);
+        assert_eq!(waveform_peaks(vec![1.0], 4).len(), 4);
+        assert_eq!(waveform_peaks(vec![1.0; 95], 96).len(), 96);
+        assert_eq!(waveform_peaks(vec![1.0; 96], 96).len(), 96);
+        assert_eq!(waveform_peaks(vec![1.0; 191], 96).len(), 96);
     }
 }
 

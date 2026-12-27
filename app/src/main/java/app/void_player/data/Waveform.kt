@@ -24,6 +24,9 @@ object Waveform {
         cached(context, song.id)?.let { return it }
         val samples = decode(context, song)
         val peaks = waveformPeaks(samples, 96u)
+        if (peaks.isEmpty() || peaks.all { it == 0f }) {
+            return peaks
+        }
         runCatching {
             File(context.cacheDir, "waveform-v3-${song.id}.txt")
                 .writeText(peaks.joinToString(","))
@@ -82,10 +85,17 @@ object Waveform {
                 val buffer = codec.getOutputBuffer(outIndex)!!
                 buffer.order(ByteOrder.LITTLE_ENDIAN)
                 val shorts = buffer.asShortBuffer()
+                var sum = 0.0
+                var count = 0
                 var i = 0
                 while (i < shorts.remaining()) {
-                    samples.add(shorts.get(i) / 32768f)
-                    i += 8192
+                    val v = shorts.get(i) / 32768f
+                    sum += v * v
+                    count++
+                    i += 16
+                }
+                if (count > 0) {
+                    samples.add(kotlin.math.sqrt(sum / count).toFloat())
                 }
                 codec.releaseOutputBuffer(outIndex, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
