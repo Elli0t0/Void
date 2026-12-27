@@ -127,8 +127,16 @@ fun LibraryScreen(initialSection: Int = 0, onMenu: () -> Unit = {}, onSettings: 
 private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
     val repository = remember { SongRepository(context) }
-    val list by repository.songs.collectAsState(initial = emptyList())
+    val listOrNull by repository.songs
+        .collectAsState(initial = null)
+    val list = listOrNull ?: emptyList()
     when {
+        listOrNull == null -> Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
         list.isEmpty() -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(R.string.library_empty_title),
