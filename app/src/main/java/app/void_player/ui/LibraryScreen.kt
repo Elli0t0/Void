@@ -247,8 +247,53 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                     }
                 },
                 shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                keyboardOptions = androidx.compose.foundation.text
+                    .KeyboardOptions(
+                        imeAction = androidx.compose.ui.text.input
+                            .ImeAction.Search
+                    ),
+                keyboardActions = androidx.compose.foundation.text
+                    .KeyboardActions(onSearch = {
+                        if (query.isNotBlank()) {
+                            val prefs = context.getSharedPreferences(
+                                "search", android.content.Context.MODE_PRIVATE
+                            )
+                            val old = prefs.getString("recent", "")
+                                ?.split("\n")?.filter { it.isNotBlank() }
+                                ?: emptyList()
+                            prefs.edit().putString(
+                                "recent",
+                                (listOf(query) + old).distinct()
+                                    .take(8).joinToString("\n")
+                            ).apply()
+                        }
+                    })
             )
+            if (showSearch && query.isBlank()) {
+                val recent = remember(showSearch) {
+                    context.getSharedPreferences(
+                        "search", android.content.Context.MODE_PRIVATE
+                    ).getString("recent", "")?.split("\n")
+                        ?.filter { it.isNotBlank() } ?: emptyList()
+                }
+                if (recent.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.horizontalScroll(
+                            rememberScrollState()
+                        )
+                    ) {
+                        recent.forEach { term ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { query = term },
+                                label = { Text(term) },
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                        }
+                    }
+                }
+            }
             val counts = listOf(
                 list.size,
                 list.map { it.album }.distinct().size,
