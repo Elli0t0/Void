@@ -69,6 +69,8 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 val LocalBottomInset = compositionLocalOf { 0.dp }
 
+private data class Screen(val settings: Boolean, val tab: Tab, val section: Int)
+
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
     Home(R.string.tab_home, Icons.Rounded.Home),
     Tracks(R.string.section_songs, Icons.Rounded.MusicNote),
@@ -355,27 +357,37 @@ fun AppRoot() {
                 androidx.compose.animation.AnimatedContent(
                     modifier = Modifier.fillMaxSize()
                         .background(MaterialTheme.colorScheme.background),
-                    targetState = if (showSettings) {
-                        "settings"
-                    } else {
-                        selected.name + librarySection
-                    },
+                    targetState = Screen(showSettings, selected, librarySection),
                     transitionSpec = {
-                        (androidx.compose.animation.fadeIn() +
-                            androidx.compose.animation
-                                .slideInHorizontally { it / 8 })
+                        val dir = if (
+                            targetState.tab.ordinal >=
+                                initialState.tab.ordinal
+                        ) {
+                            1
+                        } else {
+                            -1
+                        }
+                        (androidx.compose.animation.fadeIn(
+                            androidx.compose.animation.core.tween(
+                                220, delayMillis = 60
+                            )
+                        ) + androidx.compose.animation
+                            .slideInHorizontally { dir * it / 12 })
                             .togetherWith(
-                                androidx.compose.animation.fadeOut()
+                                androidx.compose.animation.fadeOut(
+                                    androidx.compose.animation.core
+                                        .tween(90)
+                                )
                             )
                     },
                     label = "tab"
-                ) { _ ->
-                if (showSettings) {
+                ) { screen ->
+                if (screen.settings) {
                     SettingsScreen()
-                } else when (selected) {
+                } else when (screen.tab) {
                     Tab.Home -> HomeScreen()
                     else -> LibraryScreen(
-                        librarySection,
+                        screen.section,
                         onMenu = {
                             drawerScope.launch { drawerState.open() }
                         },
