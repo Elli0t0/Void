@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.7
+- Cheaper player blur.
+
 ## 1.0.6
 - itemsIndexed list performance.
 
