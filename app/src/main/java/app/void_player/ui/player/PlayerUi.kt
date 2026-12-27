@@ -58,6 +58,7 @@ import app.void_player.data.SongRepository
 import app.void_player.ui.PillButton
 import app.void_player.ui.RoundIconButton
 import kotlinx.coroutines.launch
+import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -639,7 +640,7 @@ private fun QueueList(onClose: () -> Unit) {
                             }
                         }
                     )
-                sh.calvin.reorderable.ReorderableItem(
+                ReorderableItem(
                     reorderState,
                     key = queueKeys[index]
                 ) { isDragging ->
