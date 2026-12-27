@@ -13,7 +13,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-class SongRepository(context: Context) {
+class SongRepository private constructor(context: Context) {
+
+    companion object {
+        @Volatile
+        private var instance: SongRepository? = null
+
+        operator fun invoke(context: Context): SongRepository =
+            instance ?: synchronized(this) {
+                instance ?: SongRepository(
+                    context.applicationContext
+                ).also { instance = it }
+            }
+    }
 
     private val dao = VoidDatabase.get(context).songDao()
     private val playlistDao = VoidDatabase.get(context).playlistDao()
