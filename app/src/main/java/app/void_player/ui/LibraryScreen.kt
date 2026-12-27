@@ -549,9 +549,6 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                         stringResource(R.string.add_to_queue) to {
                             PlayerController.addToQueue(context, song)
                         },
-                        "Play Last" to {
-                            PlayerController.addToQueue(context, song)
-                        },
                         "Go to Album" to {
                             PlayerController.playQueue(
                                 context,
