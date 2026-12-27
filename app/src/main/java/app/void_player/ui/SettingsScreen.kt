@@ -665,6 +665,6 @@ fun SettingsScreen() {
                 onCheckedChange = { GlassSettings.setDynamicColor(context, it) }
             )
         }
-    }        }
+        }
     }
 }
