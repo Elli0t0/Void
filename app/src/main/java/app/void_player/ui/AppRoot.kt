@@ -127,7 +127,12 @@ fun AppRoot() {
     }
     val expand = remember { Animatable(0f) }
     val sheetScope = rememberCoroutineScope()
-    val sheetSpec = spring<Float>(dampingRatio = 0.85f, stiffness = 380f)
+    val sheetSpec = androidx.compose.animation.core.tween<Float>(
+        300,
+        easing = androidx.compose.animation.core.CubicBezierEasing(
+            0.175f, 0.885f, 0.32f, 1.125f
+        )
+    )
     fun setPlayer(open: Boolean) {
         showFullPlayer = open
         sheetScope.launch {
@@ -291,7 +296,7 @@ fun AppRoot() {
                             dragState,
                             Orientation.Vertical,
                             onDragStopped = { velocity ->
-                                val open = if (abs(velocity) > 800f) {
+                                val open = if (abs(velocity) > 500f) {
                                     velocity < 0
                                 } else {
                                     expand.value > 0.5f
@@ -445,7 +450,7 @@ fun AppRoot() {
                         dragState,
                         Orientation.Vertical,
                         onDragStopped = { velocity ->
-                            val open = if (abs(velocity) > 800f) {
+                            val open = if (abs(velocity) > 500f) {
                                 velocity < 0
                             } else {
                                 expand.value > 0.5f

@@ -772,7 +772,7 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
                 text = sign + (absSec / 60) + ":" +
                     (absSec % 60).toString().padStart(2, '0'),
                 color = played,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.align(Alignment.TopCenter)
             )
         }
