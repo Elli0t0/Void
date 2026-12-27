@@ -173,10 +173,10 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
             androidx.compose.animation.AnimatedVisibility(
                 visible = topVisible || showSearch,
                 enter = androidx.compose.animation
-                    .expandVertically() +
+                    .slideInVertically { -it } +
                     androidx.compose.animation.fadeIn(),
                 exit = androidx.compose.animation
-                    .shrinkVertically() +
+                    .slideOutVertically { -it } +
                     androidx.compose.animation.fadeOut()
             ) {
             Row(
