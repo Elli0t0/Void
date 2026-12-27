@@ -210,6 +210,32 @@ fun AppRoot() {
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
                 }
+                val lightTheme by app.void_player.ui.glass
+                    .GlassSettings.lightTheme.collectAsState()
+                androidx.compose.material3.NavigationDrawerItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Settings,
+                            contentDescription = "Theme"
+                        )
+                    },
+                    label = {
+                        Text(
+                            if (lightTheme) {
+                                "Dark theme"
+                            } else {
+                                "Light theme"
+                            }
+                        )
+                    },
+                    selected = lightTheme,
+                    onClick = {
+                        app.void_player.ui.glass.GlassSettings
+                            .setLightTheme(context, !lightTheme)
+                        drawerScope.launch { drawerState.close() }
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
                 androidx.compose.material3.NavigationDrawerItem(
                     icon = {
                         Icon(

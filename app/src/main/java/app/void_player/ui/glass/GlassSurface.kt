@@ -126,6 +126,8 @@ object GlassSettings {
 
     private val _dynamicColor = kotlinx.coroutines.flow.MutableStateFlow(false)
     val dynamicColor: kotlinx.coroutines.flow.StateFlow<Boolean> = _dynamicColor
+    private val _lightTheme = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val lightTheme: kotlinx.coroutines.flow.StateFlow<Boolean> = _lightTheme
 
     fun load(context: android.content.Context) {
         val prefs = context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
@@ -133,12 +135,19 @@ object GlassSettings {
             prefs.getInt("glass", GlassIntensity.Full.ordinal)
         ) { GlassIntensity.Full }
         _dynamicColor.value = prefs.getBoolean("dynamic_color", false)
+        _lightTheme.value = prefs.getBoolean("light_theme", false)
     }
 
     fun setIntensity(context: android.content.Context, value: GlassIntensity) {
         _intensity.value = value
         context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
             .edit().putInt("glass", value.ordinal).apply()
+    }
+
+    fun setLightTheme(context: android.content.Context, value: Boolean) {
+        _lightTheme.value = value
+        context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean("light_theme", value).apply()
     }
 
     fun setDynamicColor(context: android.content.Context, value: Boolean) {

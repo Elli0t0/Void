@@ -4,6 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import android.os.Build
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.animation.animateColorAsState
@@ -37,11 +38,21 @@ private val VoidShapes = Shapes(
 @Composable
 fun VoidTheme(content: @Composable () -> Unit) {
     val dynamic = GlassSettings.dynamicColor.collectAsState().value
+    val light = GlassSettings.lightTheme.collectAsState().value
     val accent by animateColorAsState(
         Accent.color.collectAsState().value,
         label = "accent"
     )
-    val base = if (dynamic && Build.VERSION.SDK_INT >= 31) {
+    val base = if (light) {
+        lightColorScheme(
+            primary = VoidPrimary,
+            background = Color(0xFFF7F7F7),
+            surface = Color.White,
+            surfaceVariant = Color(0xFFECECEC),
+            onSurface = Color.Black,
+            onSurfaceVariant = Color(0xFF555555)
+        )
+    } else if (dynamic && Build.VERSION.SDK_INT >= 31) {
         dynamicDarkColorScheme(LocalContext.current).copy(
             background = VoidBlack,
             surface = VoidSurface
