@@ -85,7 +85,7 @@ object Waveform {
                 var i = 0
                 while (i < shorts.remaining()) {
                     samples.add(shorts.get(i) / 32768f)
-                    i += 2048
+                    i += 8192
                 }
                 codec.releaseOutputBuffer(outIndex, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
