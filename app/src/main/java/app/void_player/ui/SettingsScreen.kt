@@ -38,6 +38,7 @@ import app.void_player.R
 import kotlinx.coroutines.launch
 import app.void_player.ui.glass.GlassIntensity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -68,6 +69,7 @@ fun SettingsScreen() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(settingsScroll)
+            .animateContentSize()
             .padding(horizontal = 24.dp)
             .padding(bottom = LocalBottomInset.current + 16.dp)
     ) {

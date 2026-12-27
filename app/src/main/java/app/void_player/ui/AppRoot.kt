@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -228,6 +229,7 @@ fun AppRoot() {
         drawerState = drawerState,
         drawerContent = {
             androidx.compose.material3.ModalDrawerSheet(
+                modifier = Modifier.width(320.dp),
                 drawerContainerColor =
                     MaterialTheme.colorScheme.surface,
                 drawerContentColor =
@@ -236,7 +238,11 @@ fun AppRoot() {
                 Text(
                     "Void",
                     style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(24.dp)
+                    modifier = Modifier.padding(
+                        start = 24.dp,
+                        top = 24.dp,
+                        bottom = 12.dp
+                    )
                 )
                 listOf(
                     Triple("Home", -1, Icons.Rounded.Home),

@@ -45,6 +45,13 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -391,11 +398,27 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
             ) {
             if (query.isNotBlank()) {
                 if (results.isEmpty() && searchedQuery == query) {
-                    Text(
-                        stringResource(R.string.search_no_results),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Rounded.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.size(40.dp)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            stringResource(
+                                R.string.search_no_results
+                            ),
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant
+                        )
+                    }
                 }
                 val shownResults = remember(
                     results, searchFilter, query
@@ -631,6 +654,10 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
     if (menuOpen) {
         androidx.compose.material3.ModalBottomSheet(
             onDismissRequest = { menuOpen = false },
+            sheetState = androidx.compose.material3
+                .rememberModalBottomSheetState(
+                    skipPartiallyExpanded = true
+                ),
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
@@ -701,18 +728,46 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                         stringResource(R.string.edit_tags) to {
                             tagEditor = true
                         }
-                    ).forEach { (label, action) ->
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.bodyLarge,
+                    ).forEachIndexed { menuIndex, (label, action) ->
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
                                 .clickable {
                                     menuOpen = false
                                     action()
                                 }
-                                .padding(vertical = 12.dp)
-                        )
+                                .padding(
+                                    horizontal = 8.dp,
+                                    vertical = 12.dp
+                                ),
+                            verticalAlignment =
+                                Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                listOf(
+                                    Icons.Rounded.SkipNext,
+                                    Icons.Rounded.QueueMusic,
+                                    Icons.Rounded.Album,
+                                    Icons.Rounded.Person,
+                                    Icons.Rounded.Folder,
+                                    Icons.Rounded.Favorite,
+                                    Icons.Rounded.PlaylistAdd,
+                                    Icons.Rounded.Edit
+                                )[menuIndex],
+                                contentDescription = label,
+                                tint = MaterialTheme.colorScheme
+                                    .onSurfaceVariant
+                            )
+                            Spacer(
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                label,
+                                style = MaterialTheme.typography
+                                    .bodyLarge
+                            )
+                        }
                     }
                 }
         }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.5
+- Step 5 menus/drawer/settings/search: menu sheet skip partial, menu icons, compact drawer, settings size animation, search empty state.
+
 ## 1.1.4
 - Step 4 queue: state 2 of same expand value, drag down from queue top closes, predictive back queue then player.
 - Local reorder while dragging, commit once on drop, swipe disabled while reordering/current, current by position.
