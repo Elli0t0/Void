@@ -59,7 +59,7 @@ private enum class SortOrder(val labelRes: Int) {
 }
 
 @Composable
-fun SongsSection(songs: List<Song>, repository: SongRepository) {
+fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember {
         context.getSharedPreferences("library", Context.MODE_PRIVATE)
@@ -207,6 +207,28 @@ fun SongsSection(songs: List<Song>, repository: SongRepository) {
         Spacer(modifier = Modifier.height(8.dp))
         val listState = androidx.compose.foundation.lazy
             .rememberLazyListState()
+        var lastIndex by remember { mutableStateOf(0) }
+        var lastOffset by remember { mutableStateOf(0) }
+        androidx.compose.runtime.LaunchedEffect(listState) {
+            androidx.compose.runtime.snapshotFlow {
+                listState.firstVisibleItemIndex to
+                    listState.firstVisibleItemScrollOffset
+            }.collect { (index, offset) ->
+                val down = index > lastIndex ||
+                    (index == lastIndex && offset > lastOffset + 8)
+                val up = index < lastIndex ||
+                    (index == lastIndex && offset < lastOffset - 8)
+                if (index == 0 && offset == 0) {
+                    onScroll(true)
+                } else if (down) {
+                    onScroll(false)
+                } else if (up) {
+                    onScroll(true)
+                }
+                lastIndex = index
+                lastOffset = offset
+            }
+        }
         val scrollScope = androidx.compose.runtime.rememberCoroutineScope()
         Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(

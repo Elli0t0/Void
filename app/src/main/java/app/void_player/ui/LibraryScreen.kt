@@ -169,6 +169,16 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
             var section by remember(initialSection) { mutableStateOf(initialSection) }
             var menuOpen by remember { mutableStateOf(false) }
             var showSearch by remember { mutableStateOf(false) }
+            var topVisible by remember { mutableStateOf(true) }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = topVisible || showSearch,
+                enter = androidx.compose.animation
+                    .expandVertically() +
+                    androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation
+                    .shrinkVertically() +
+                    androidx.compose.animation.fadeOut()
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -215,6 +225,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                     Icons.Rounded.Settings,
                     contentDescription = "Settings"
                 )
+            }
             }
             }
             if (showSearch) OutlinedTextField(
@@ -308,7 +319,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                 5 -> PlaylistList(list, repository)
                 6 -> FavoriteList(list, repository)
                 7 -> SmartPlaylistList(list, repository)
-                else -> SongsSection(list, repository)
+                else -> SongsSection(list, repository) { topVisible = it }
             }
         }
     }
