@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.9
+- UI fixes prompt: player sheet background moves with sheet, spring no overshoot, tab fade-through, drawer/menu close-first, queue lift/latest index/shuffle pin, artwork keyed rows, lyrics fade, waveform per-frame progress, sort check, scrollbar sort letter, settings overlap.
+
 ## 1.1.8
 - Step 8 final check build: player artwork no longer fades to black while opening.
 

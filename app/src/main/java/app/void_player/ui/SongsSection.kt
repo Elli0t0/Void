@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
@@ -31,6 +32,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -154,6 +156,14 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                         DropdownMenuItem(
                             text = {
                                 Text(stringResource(order.labelRes))
+                            },
+                            trailingIcon = {
+                                if (order == sort) {
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = null
+                                    )
+                                }
                             },
                             onClick = {
                                 sort = order
@@ -411,9 +421,14 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 contentAlignment = Alignment.TopCenter
             ) {
                 if (touching) {
-                    val letter = visible.getOrNull(
+                    val letterItem = visible.getOrNull(
                         listState.firstVisibleItemIndex
-                    )?.title?.firstOrNull()?.uppercaseChar()
+                    )
+                    val letter = when (sort) {
+                        SortOrder.Artist -> letterItem?.artist
+                        SortOrder.Album -> letterItem?.album
+                        else -> letterItem?.title
+                    }?.firstOrNull()?.uppercaseChar()
                         ?.toString() ?: ""
                     Box(
                         modifier = Modifier

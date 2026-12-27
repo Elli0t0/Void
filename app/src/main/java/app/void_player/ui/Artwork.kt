@@ -45,7 +45,12 @@ object ArtCache : LruCache<String, Bitmap>(
 
 /** Song artwork: cached, loadThumbnail (API 29+), embedded fallback. */
 @Composable
-fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
+fun Artwork(
+    song: Song,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    keepOld: Boolean = false
+) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
     val requestedPx = (size.value * density).toInt()
@@ -57,7 +62,7 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
     }
     val key = "${song.id}-$px"
     val cachedBitmap = remember(key) { ArtCache.get(key) }
-    var bitmap by remember {
+    var bitmap by remember(if (keepOld) Unit else key) {
         mutableStateOf(cachedBitmap?.asImageBitmap())
     }
     LaunchedEffect(key) {

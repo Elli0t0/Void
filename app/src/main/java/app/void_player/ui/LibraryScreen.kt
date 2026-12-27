@@ -652,12 +652,13 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
         )
     }
     if (menuOpen) {
+        val sheetState = androidx.compose.material3
+            .rememberModalBottomSheetState(
+                skipPartiallyExpanded = true
+            )
         androidx.compose.material3.ModalBottomSheet(
             onDismissRequest = { menuOpen = false },
-            sheetState = androidx.compose.material3
-                .rememberModalBottomSheetState(
-                    skipPartiallyExpanded = true
-                ),
+            sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
@@ -734,8 +735,12 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
                                 .clickable {
-                                    menuOpen = false
-                                    action()
+                                    scope.launch {
+                                        sheetState.hide()
+                                    }.invokeOnCompletion {
+                                        menuOpen = false
+                                        action()
+                                    }
                                 }
                                 .padding(
                                     horizontal = 8.dp,

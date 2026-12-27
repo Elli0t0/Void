@@ -155,20 +155,21 @@ fun AppRoot() {
         mutableStateOf<kotlinx.coroutines.Job?>(null)
     }
     val sheetScope = rememberCoroutineScope()
-    val sheetSpec = androidx.compose.animation.core.tween<Float>(
-        300,
-        easing = androidx.compose.animation.core.CubicBezierEasing(
-            0.175f, 0.885f, 0.32f, 1.125f
-        )
-    )
-    fun setExpandTarget(target: Float) {
+    fun setExpandTarget(target: Float, velocity: Float = 0f) {
         showFullPlayer = target > 0f
         showQueue = target > 1f
         expandJob?.cancel()
         expandJob = sheetScope.launch {
             val anim = Animatable(expandValue)
-            anim.animateTo(target, sheetSpec) {
-                expandValue = value
+            anim.animateTo(
+                target,
+                androidx.compose.animation.core.spring(
+                    dampingRatio = 1f,
+                    stiffness = 400f
+                ),
+                initialVelocity = velocity
+            ) {
+                expandValue = value.coerceIn(0f, 2f)
             }
         }
     }
@@ -223,7 +224,7 @@ fun AppRoot() {
                     .HapticFeedbackType.TextHandleMove
             )
         }
-        setExpandTarget(target)
+        setExpandTarget(target, -velocity / sheetHeight)
     }
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
@@ -276,19 +277,21 @@ fun AppRoot() {
                             librarySection == section && !showSettings
                         },
                         onClick = {
-                            showSettings = false
-                            if (section < 0) {
-                                selected = Tab.Home
-                            } else {
-                                librarySection = section
-                                selected = when (section) {
-                                    1 -> Tab.Albums
-                                    2 -> Tab.Artists
-                                    3 -> Tab.Folders
-                                    else -> Tab.Tracks
+                            drawerScope.launch {
+                                drawerState.close()
+                                showSettings = false
+                                if (section < 0) {
+                                    selected = Tab.Home
+                                } else {
+                                    librarySection = section
+                                    selected = when (section) {
+                                        1 -> Tab.Albums
+                                        2 -> Tab.Artists
+                                        3 -> Tab.Folders
+                                        else -> Tab.Tracks
+                                    }
                                 }
                             }
-                            drawerScope.launch { drawerState.close() }
                         },
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
@@ -317,9 +320,11 @@ fun AppRoot() {
                     },
                     selected = lightTheme,
                     onClick = {
-                        app.void_player.ui.glass.GlassSettings
-                            .setLightTheme(context, !lightTheme)
-                        drawerScope.launch { drawerState.close() }
+                        drawerScope.launch {
+                            drawerState.close()
+                            app.void_player.ui.glass.GlassSettings
+                                .setLightTheme(context, !lightTheme)
+                        }
                     },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
@@ -348,8 +353,10 @@ fun AppRoot() {
                     label = { Text("Settings") },
                     selected = showSettings,
                     onClick = {
-                        showSettings = true
-                        drawerScope.launch { drawerState.close() }
+                        drawerScope.launch {
+                            drawerState.close()
+                            showSettings = true
+                        }
                     },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
@@ -464,54 +471,39 @@ fun AppRoot() {
             CompositionLocalProvider(
                 LocalBottomInset provides padding.calculateBottomPadding()
             ) {
+                val holder = androidx.compose.runtime.saveable
+                    .rememberSaveableStateHolder()
                 androidx.compose.animation.AnimatedContent(
                     modifier = Modifier.fillMaxSize()
                         .background(MaterialTheme.colorScheme.background),
-                    targetState = Screen(showSettings, selected, librarySection),
+                    targetState = Screen(
+                        showSettings,
+                        selected,
+                        if (selected == Tab.Home) 0 else librarySection
+                    ),
                     transitionSpec = {
                         val dir = if (
                             targetState.tab.ordinal >=
                                 initialState.tab.ordinal
-                        ) {
-                            1
-                        } else {
-                            -1
-                        }
-                        androidx.compose.animation
+                        ) 1 else -1
+                        (androidx.compose.animation.fadeIn(
+                            androidx.compose.animation.core.tween(
+                                180, delayMillis = 60
+                            )
+                        ) + androidx.compose.animation
                             .slideInHorizontally(
-                                androidx.compose.animation.core.tween(
-                                    300,
-                                    easing = androidx.compose
-                                        .animation.core
-                                        .CubicBezierEasing(
-                                            0.175f, 0.885f,
-                                            0.32f, 1.125f
-                                        )
-                                )
-                            ) { dir * it }
+                                androidx.compose.animation.core
+                                    .tween(240)
+                            ) { dir * it / 12 })
                             .togetherWith(
-                                androidx.compose.animation
-                                    .slideOutHorizontally(
-                                        androidx.compose.animation
-                                            .core.tween(
-                                                300,
-                                                easing = androidx
-                                                    .compose.animation
-                                                    .core
-                                                    .CubicBezierEasing(
-                                                        0.175f,
-                                                        0.885f,
-                                                        0.32f,
-                                                        1.125f
-                                                    )
-                                            )
-                                    ) { -dir * it }
+                                androidx.compose.animation.fadeOut(
+                                    androidx.compose.animation.core
+                                        .tween(60)
+                                )
                             )
                     },
                     label = "tab"
                 ) { screen ->
-                val holder = androidx.compose.runtime.saveable
-                    .rememberSaveableStateHolder()
                 holder.SaveableStateProvider(
                     screen.toString()
                 ) {
@@ -553,24 +545,26 @@ fun AppRoot() {
                 lightThemeForStatus && !showFullPlayer
         }
     }
-    val playerVisible by androidx.compose.runtime.derivedStateOf {
-        expandValue > 0f
+    val playerVisible by remember {
+        androidx.compose.runtime.derivedStateOf {
+            expandValue > 0f
+        }
     }
     if (playerVisible) {
         currentSong?.let { song ->
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(
-                        RoundedCornerShape(
+                    .graphicsLayer {
+                        translationY = (1f - expandValue
+                            .coerceIn(0f, 1f)) * sheetHeight
+                        shape = RoundedCornerShape(
                             topStart = 24.dp,
                             topEnd = 24.dp
                         )
-                    )
-                    .background(Color.Black)
-                    .graphicsLayer {
-                        translationY = (1f - expandValue.coerceAtMost(1f)) * sheetHeight
+                        clip = true
                     }
+                    .background(Color.Black)
                     .draggable(
                         dragState,
                         Orientation.Vertical,

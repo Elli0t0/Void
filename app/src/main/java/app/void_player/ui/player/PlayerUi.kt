@@ -77,6 +77,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -451,8 +452,20 @@ fun FullPlayer(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.animation.Crossfade(
+                androidx.compose.animation.AnimatedContent(
                     targetState = showLyrics,
+                    transitionSpec = {
+                        androidx.compose.animation.fadeIn(
+                            androidx.compose.animation.core.tween(
+                                150, delayMillis = 100
+                            )
+                        ).togetherWith(
+                            androidx.compose.animation.fadeOut(
+                                androidx.compose.animation.core
+                                    .tween(100)
+                            )
+                        )
+                    },
                     label = "artworkLyrics"
                 ) { lyrics ->
                     if (lyrics) {
@@ -466,7 +479,7 @@ fun FullPlayer(
                             )
                         }
                     } else {
-                        Artwork(song = song, size = 300.dp)
+                        Artwork(song = song, size = 300.dp, keepOld = true)
                     }
                 }
             }
@@ -758,6 +771,16 @@ private fun QueueList(
             initialFirstVisibleItemIndex =
                 (currentIndex - 2).coerceAtLeast(0)
         )
+    LaunchedEffect(queue) {
+        if (draggingKey == null &&
+            listState.firstVisibleItemIndex > 0
+        ) {
+            listState.requestScrollToItem(
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset
+            )
+        }
+    }
     val queueHaptics = androidx.compose.ui.platform
         .LocalHapticFeedback.current
     val reorderState = sh.calvin.reorderable
@@ -848,6 +871,10 @@ private fun QueueList(
                 key = { index, _ -> queueKeys[index] },
                 contentType = { _, _ -> "queue" }
             ) { index, song ->
+                val latestIndex by androidx.compose.runtime
+                    .rememberUpdatedState(index)
+                val latestKeys by androidx.compose.runtime
+                    .rememberUpdatedState(queueKeys)
                 var dragY by remember(queueKeys[index]) {
                     androidx.compose.runtime.mutableFloatStateOf(0f)
                 }
@@ -858,7 +885,7 @@ private fun QueueList(
                                     .SwipeToDismissBoxValue.Settled &&
                                 index != currentIndex
                             ) {
-                                PlayerController.removeFromQueue(index)
+                                PlayerController.removeFromQueue(latestIndex)
                                 true
                             } else {
                                 false
@@ -869,10 +896,20 @@ private fun QueueList(
                     reorderState,
                     key = queueKeys[index]
                 ) { isDragging ->
+                val lift by androidx.compose.animation.core
+                    .animateFloatAsState(
+                        if (isDragging) 1f else 0f,
+                        label = "queueLift"
+                    )
                 androidx.compose.material3.SwipeToDismissBox(
                     state = dismissState,
                     backgroundContent = {},
-                    modifier = Modifier
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = 1f + 0.03f * lift
+                        scaleY = scaleX
+                        shadowElevation = 12.dp.toPx() * lift
+                        shape = RoundedCornerShape(16.dp)
+                    }
                 ) {
                 Row(
                     modifier = Modifier
@@ -887,7 +924,7 @@ private fun QueueList(
                                 MaterialTheme.colorScheme.surfaceVariant
                             }
                         )
-                        .clickable { PlayerController.jumpTo(index) }
+                        .clickable { PlayerController.jumpTo(latestIndex) }
                         .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -927,8 +964,8 @@ private fun QueueList(
                             .padding(8.dp)
                             .draggableHandle(
                                 onDragStarted = {
-                                    draggingKey = queueKeys[index]
-                                    dragStartIndex = index
+                                    draggingKey = latestKeys[latestIndex]
+                                    dragStartIndex = latestIndex
                                     queueHaptics
                                         .performHapticFeedback(
                                             androidx.compose.ui
@@ -939,7 +976,7 @@ private fun QueueList(
                                 },
                                 onDragStopped = {
                                     val finalIndex =
-                                        queueKeys.indexOf(
+                                        latestKeys.indexOf(
                                             draggingKey
                                         )
                                     if (dragStartIndex >= 0 &&
@@ -1102,17 +1139,26 @@ private fun WaveformSeekbar(song: Song, progress: Float, onSeek: (Float) -> Unit
     )
     val played = MaterialTheme.colorScheme.primary
     val rest = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-    val animatedProgress by androidx.compose.animation.core
-        .animateFloatAsState(
-            targetValue = progress,
-            animationSpec = androidx.compose.animation.core.tween(
-                500,
-                easing = androidx.compose.animation.core
-                    .LinearEasing
-            ),
-            label = "waveformProgress"
-        )
-    val shown = drag ?: animatedProgress
+    val waveformPlaying by PlayerController.isPlaying
+        .collectAsState()
+    var smooth by remember(song.id) {
+        androidx.compose.runtime.mutableFloatStateOf(progress)
+    }
+    LaunchedEffect(progress, waveformPlaying) {
+        smooth = progress
+        if (!waveformPlaying || song.durationMs <= 0) {
+            return@LaunchedEffect
+        }
+        val start = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { now ->
+                smooth = (progress +
+                    (now - start) / 1e6f / song.durationMs)
+                    .coerceAtMost(1f)
+            }
+        }
+    }
+    val shown = drag ?: smooth
     val waveformHaptics = androidx.compose.ui.platform
         .LocalHapticFeedback.current
     androidx.compose.foundation.layout.BoxWithConstraints(
