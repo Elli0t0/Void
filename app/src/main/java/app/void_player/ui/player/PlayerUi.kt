@@ -20,6 +20,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -251,7 +252,9 @@ fun MiniPlayer(
 fun FullPlayer(
     song: Song,
     onClose: () -> Unit,
-    expandState: (() -> Float)? = null
+    expandState: (() -> Float)? = null,
+    onQueueChange: (Boolean) -> Unit = {},
+    onQueueDrag: (Float) -> Unit = {}
 ) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
     val haptics = androidx.compose.ui.platform
@@ -269,11 +272,9 @@ fun FullPlayer(
         }
     }
     val durationMs = song.durationMs.coerceAtLeast(1L)
-    var showQueue by remember { androidx.compose.runtime.mutableStateOf(false) }
     var showLyrics by remember(song.id) {
         androidx.compose.runtime.mutableStateOf(false)
     }
-    BackHandler(enabled = showQueue) { showQueue = false }
     Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.material3.MaterialTheme(
         colorScheme = androidx.compose.material3.darkColorScheme(
@@ -665,42 +666,33 @@ fun FullPlayer(
                         androidx.compose.ui.hapticfeedback
                             .HapticFeedbackType.TextHandleMove
                     )
-                    showQueue = true
+                    onQueueChange(true)
                 }
             }
         }
       }
     }
-    androidx.compose.animation.AnimatedVisibility(
-        visible = showQueue,
-        enter = androidx.compose.animation.slideInVertically(
-            androidx.compose.animation.core.tween(
-                300,
-                easing = androidx.compose.animation.core
-                    .CubicBezierEasing(
-                        0.15f, 0.96f, 0.28f, 1.04f
-                    )
-            )
-        ) { it },
-        exit = androidx.compose.animation.slideOutVertically(
-            androidx.compose.animation.core.tween(
-                300,
-                easing = androidx.compose.animation.core
-                    .CubicBezierEasing(
-                        0.15f, 0.96f, 0.28f, 1.04f
-                    )
-            )
-        ) { it }
-    ) {
+    val queueVisible by androidx.compose.runtime
+        .derivedStateOf { (expandState?.invoke() ?: 1f) > 1.01f }
+    if (queueVisible) {
         Surface(
-            modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            modifier = Modifier.fillMaxSize().statusBarsPadding()
+                .graphicsLayer {
+                    translationY = (2f -
+                        (expandState?.invoke() ?: 2f)) *
+                        size.height
+                },
             color = MaterialTheme.colorScheme.background,
             shape = RoundedCornerShape(
                 topStart = 24.dp,
                 topEnd = 24.dp
             )
         ) {
-            QueueList(onClose = { showQueue = false })
+            QueueList(
+                onClose = { onQueueChange(false) },
+                expandState = expandState,
+                onQueueDrag = onQueueDrag
+            )
         }
     }
     }
@@ -713,13 +705,32 @@ private fun formatTime(ms: Long): String {
 }
 
 @Composable
-private fun QueueList(onClose: () -> Unit) {
+private fun QueueList(
+    onClose: () -> Unit,
+    expandState: (() -> Float)? = null,
+    onQueueDrag: (Float) -> Unit = {}
+) {
     val queue by PlayerController.queue.collectAsState()
-    val currentId by PlayerController.currentSongId.collectAsState()
-    val currentIndex = queue.indexOfFirst { it.id == currentId }
-    val queueKeys = remember(queue) {
+    val currentIndex by PlayerController.currentIndex
+        .collectAsState()
+    var localQueue by remember {
+        androidx.compose.runtime.mutableStateOf<List<Song>>(
+            emptyList()
+        )
+    }
+    var draggingKey by remember {
+        androidx.compose.runtime.mutableStateOf<String?>(null)
+    }
+    var dragStartIndex by remember {
+        androidx.compose.runtime.mutableIntStateOf(-1)
+    }
+    LaunchedEffect(queue) {
+        if (draggingKey == null) localQueue = queue
+    }
+    val shownQueue = if (localQueue.isEmpty()) queue else localQueue
+    val queueKeys = remember(shownQueue) {
         val seen = HashMap<Long, Int>()
-        queue.map { song ->
+        shownQueue.map { song ->
             val n = (seen[song.id] ?: 0) + 1
             seen[song.id] = n
             "${song.id}-$n"
@@ -738,8 +749,58 @@ private fun QueueList(onClose: () -> Unit) {
                 androidx.compose.ui.hapticfeedback
                     .HapticFeedbackType.TextHandleMove
             )
-            PlayerController.moveInQueue(from.index, to.index)
+            localQueue = shownQueue.toMutableList().apply {
+                add(to.index, removeAt(from.index))
+            }
         }
+    val nestedScroll = remember {
+        object : androidx.compose.ui.input.nestedscroll
+            .NestedScrollConnection {
+            override fun onPreScroll(
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll
+                    .NestedScrollSource
+            ): androidx.compose.ui.geometry.Offset {
+                val atTop = listState.firstVisibleItemIndex == 0 &&
+                    listState.firstVisibleItemScrollOffset == 0
+                return if (available.y > 0f && atTop &&
+                    (expandState?.invoke() ?: 2f) > 1f
+                ) {
+                    onQueueDrag(available.y)
+                    available
+                } else {
+                    androidx.compose.ui.geometry.Offset.Zero
+                }
+            }
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll
+                    .NestedScrollSource
+            ): androidx.compose.ui.geometry.Offset {
+                return if (available.y > 0f &&
+                    (expandState?.invoke() ?: 2f) > 1f
+                ) {
+                    onQueueDrag(available.y)
+                    available
+                } else {
+                    androidx.compose.ui.geometry.Offset.Zero
+                }
+            }
+            override suspend fun onPreFling(
+                available: androidx.compose.ui.unit.Velocity
+            ): androidx.compose.ui.unit.Velocity {
+                return if (available.y > 500f &&
+                    (expandState?.invoke() ?: 2f) in 1.01f..1.99f
+                ) {
+                    onClose()
+                    available
+                } else {
+                    androidx.compose.ui.unit.Velocity.Zero
+                }
+            }
+        }
+    }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -748,8 +809,8 @@ private fun QueueList(onClose: () -> Unit) {
         ) {
             Text(
                 stringResource(R.string.queue) +
-                    if (queue.isNotEmpty()) {
-                        "  ${currentIndex + 1}/${queue.size}"
+                    if (shownQueue.isNotEmpty()) {
+                        "  ${currentIndex + 1}/${shownQueue.size}"
                     } else {
                         ""
                     },
@@ -760,12 +821,13 @@ private fun QueueList(onClose: () -> Unit) {
         Spacer(modifier = Modifier.height(12.dp))
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f)
+.nestedScroll(nestedScroll),
             contentPadding = androidx.compose.foundation.layout
                 .PaddingValues(bottom = 16.dp)
         ) {
             itemsIndexed(
-                queue,
+                shownQueue,
                 key = { index, _ -> queueKeys[index] },
                 contentType = { _, _ -> "queue" }
             ) { index, song ->
@@ -777,7 +839,7 @@ private fun QueueList(onClose: () -> Unit) {
                         confirmValueChange = { value ->
                             if (value != androidx.compose.material3
                                     .SwipeToDismissBoxValue.Settled &&
-                                song.id != currentId
+                                index != currentIndex
                             ) {
                                 PlayerController.removeFromQueue(index)
                                 true
@@ -801,7 +863,7 @@ private fun QueueList(onClose: () -> Unit) {
                         .padding(vertical = 3.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(
-                            if (song.id == currentId) {
+                            if (index == currentIndex) {
                                 MaterialTheme.colorScheme
                                     .primaryContainer
                             } else {
@@ -818,7 +880,7 @@ private fun QueueList(onClose: () -> Unit) {
                         Text(
                             song.title,
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (song.id == currentId) {
+                            color = if (index == currentIndex) {
                                 MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.onSurface
@@ -848,6 +910,8 @@ private fun QueueList(onClose: () -> Unit) {
                             .padding(8.dp)
                             .draggableHandle(
                                 onDragStarted = {
+                                    draggingKey = queueKeys[index]
+                                    dragStartIndex = index
                                     queueHaptics
                                         .performHapticFeedback(
                                             androidx.compose.ui
@@ -857,6 +921,22 @@ private fun QueueList(onClose: () -> Unit) {
                                         )
                                 },
                                 onDragStopped = {
+                                    val finalIndex =
+                                        queueKeys.indexOf(
+                                            draggingKey
+                                        )
+                                    if (dragStartIndex >= 0 &&
+                                        finalIndex >= 0 &&
+                                        finalIndex != dragStartIndex
+                                    ) {
+                                        PlayerController
+                                            .moveInQueue(
+                                                dragStartIndex,
+                                                finalIndex
+                                            )
+                                    }
+                                    draggingKey = null
+                                    dragStartIndex = -1
                                     queueHaptics
                                         .performHapticFeedback(
                                             androidx.compose.ui

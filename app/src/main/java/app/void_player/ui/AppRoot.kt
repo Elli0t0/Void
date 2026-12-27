@@ -92,6 +92,7 @@ fun AppRoot() {
         .rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
+    var showQueue by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val drawerContext = LocalContext.current
     val drawerSongs by remember {
@@ -145,8 +146,7 @@ fun AppRoot() {
             app.void_player.data.SongRepository(context).refresh(context)
         }
     }
-    // One gesture value: 0 mini, 1 player. Step 4 extends
-    // this same value to 2 for queue.
+    // One gesture value: 0 mini, 1 player, 2 queue.
     var expandValue by remember {
         androidx.compose.runtime.mutableFloatStateOf(0f)
     }
@@ -160,26 +160,30 @@ fun AppRoot() {
             0.175f, 0.885f, 0.32f, 1.125f
         )
     )
-    fun setPlayer(open: Boolean) {
-        showFullPlayer = open
+    fun setExpandTarget(target: Float) {
+        showFullPlayer = target > 0f
+        showQueue = target > 1f
         expandJob?.cancel()
         expandJob = sheetScope.launch {
             val anim = Animatable(expandValue)
-            anim.animateTo(
-                if (open) 1f else 0f,
-                sheetSpec
-            ) { expandValue = value }
+            anim.animateTo(target, sheetSpec) {
+                expandValue = value
+            }
         }
+    }
+    fun setPlayer(open: Boolean) {
+        setExpandTarget(if (open) 1f else 0f)
     }
     PredictiveBackHandler(enabled = showFullPlayer) { progress ->
         try {
             expandJob?.cancel()
+            val start = if (showQueue) 2f else 1f
             progress.collect { event ->
-                expandValue = 1f - event.progress
+                expandValue = start - event.progress
             }
-            setPlayer(false)
+            setExpandTarget(start - 1f)
         } catch (e: CancellationException) {
-            setPlayer(true)
+            setExpandTarget(if (showQueue) 2f else 1f)
             throw e
         }
     }
@@ -190,6 +194,10 @@ fun AppRoot() {
     }
     val dragState = rememberDraggableState { dy ->
         expandValue = (expandValue - dy / sheetHeight)
+            .coerceIn(0f, 2f)
+    }
+    val miniDragState = rememberDraggableState { dy ->
+        expandValue = (expandValue - dy / sheetHeight)
             .coerceIn(0f, 1f)
     }
     val onDragStarted: () -> Unit = {
@@ -197,10 +205,14 @@ fun AppRoot() {
         dragStartValue = expandValue
     }
     val onDragStopped: suspend kotlinx.coroutines.CoroutineScope.(Float) -> Unit = { velocity ->
-        val open = if (abs(velocity) > 500f) {
-            velocity < 0
-        } else {
-            expandValue > 0.5f
+        val target = when {
+            velocity < -500f ->
+                kotlin.math.ceil(expandValue)
+                    .coerceIn(1f, 2f)
+            velocity > 500f ->
+                kotlin.math.floor(expandValue)
+                    .coerceIn(0f, 1f)
+            else -> kotlin.math.round(expandValue)
         }
         if (abs(expandValue - dragStartValue) *
             sheetHeight > 60f
@@ -210,7 +222,7 @@ fun AppRoot() {
                     .HapticFeedbackType.TextHandleMove
             )
         }
-        setPlayer(open)
+        setExpandTarget(target)
     }
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
@@ -347,14 +359,14 @@ fun AppRoot() {
                         MaterialTheme.colorScheme.background
                     )
                     .graphicsLayer {
-                        alpha = 1f - expandValue
-                        translationY = expandValue * 80f
+                        alpha = 1f - expandValue.coerceAtMost(1f)
+                        translationY = expandValue.coerceAtMost(1f) * 80f
                     }
             ) {
                 currentSong?.let { song ->
                     Box(
                         modifier = Modifier.draggable(
-                            dragState,
+                            miniDragState,
                             Orientation.Vertical,
                             onDragStarted = { onDragStarted() },
                             onDragStopped = onDragStopped
@@ -551,7 +563,7 @@ fun AppRoot() {
                     )
                     .background(Color.Black)
                     .graphicsLayer {
-                        translationY = (1f - expandValue) * sheetHeight
+                        translationY = (1f - expandValue.coerceAtMost(1f)) * sheetHeight
                     }
                     .draggable(
                         dragState,
@@ -563,7 +575,16 @@ fun AppRoot() {
                 FullPlayer(
                     song = song,
                     onClose = { setPlayer(false) },
-                    expandState = { expandValue }
+                    expandState = { expandValue },
+                    onQueueChange = { open ->
+                        setExpandTarget(if (open) 2f else 1f)
+                    },
+                    onQueueDrag = { delta ->
+                        expandJob?.cancel()
+                        expandValue = (expandValue -
+                            delta / sheetHeight)
+                            .coerceIn(1f, 2f)
+                    }
                 )
             }
         }

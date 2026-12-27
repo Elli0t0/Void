@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+- Step 4 queue: state 2 of same expand value, drag down from queue top closes, predictive back queue then player.
+- Local reorder while dragging, commit once on drop, swipe disabled while reordering/current, current by position.
+
 ## 1.1.3
 - Step 3 player gesture: one direct finger-mapped expand value, touch cancels animation, velocity/distance snap, snap haptic.
 - Mini vertical drag removed (parent gesture only), bottom bar fades/slides with expand, predictive back kept.

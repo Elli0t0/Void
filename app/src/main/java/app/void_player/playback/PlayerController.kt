@@ -29,6 +29,8 @@ object PlayerController {
 
     private val _currentSongId = MutableStateFlow<Long?>(null)
     val currentSongId: StateFlow<Long?> = _currentSongId
+    private val _currentIndex = MutableStateFlow(0)
+    val currentIndex: StateFlow<Int> = _currentIndex
 
     private val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying
@@ -289,6 +291,7 @@ object PlayerController {
     fun jumpTo(index: Int) {
         val mediaController = controller ?: return
         if (index !in _queue.value.indices) return
+        _currentIndex.value = index
         mediaController.seekTo(index, 0L)
         mediaController.play()
     }
@@ -320,7 +323,12 @@ object PlayerController {
                     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                         val id = mediaItem?.mediaId?.toLongOrNull()
                         _currentSongId.value = id
-                        _currentSong.value = _queue.value.firstOrNull { it.id == id }
+                        _currentIndex.value =
+                            mediaController.currentMediaItemIndex
+                        _currentSong.value =
+                            _queue.value.getOrNull(
+                                _currentIndex.value
+                            )
                         persist()
                     }
                 })
@@ -368,6 +376,7 @@ object PlayerController {
             _queue.value = songs
             _currentSong.value = songs[index]
             _currentSongId.value = songs[index].id
+            _currentIndex.value = index
             mediaController.setMediaItems(
                 songs.map { it.toMediaItem() }, index, 0L
             )
