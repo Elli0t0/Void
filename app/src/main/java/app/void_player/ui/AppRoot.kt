@@ -286,7 +286,26 @@ fun AppRoot() {
                 )
             ) {
                 currentSong?.let { song ->
-                    MiniPlayer(song = song, backdrop = backdrop, onOpen = { setPlayer(true) })
+                    Box(
+                        modifier = Modifier.draggable(
+                            dragState,
+                            Orientation.Vertical,
+                            onDragStopped = { velocity ->
+                                val open = if (abs(velocity) > 800f) {
+                                    velocity < 0
+                                } else {
+                                    expand.value > 0.5f
+                                }
+                                setPlayer(open)
+                            }
+                        )
+                    ) {
+                        MiniPlayer(
+                            song = song,
+                            backdrop = backdrop,
+                            onOpen = { setPlayer(true) }
+                        )
+                    }
                 }
                 androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
