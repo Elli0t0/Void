@@ -773,7 +773,8 @@ private fun QueueList(onClose: () -> Unit) {
         ) {
             itemsIndexed(
                 queue,
-                key = { index, _ -> queueKeys[index] }
+                key = { index, _ -> queueKeys[index] },
+                contentType = { _, _ -> "queue" }
             ) { index, song ->
                 var dragY by remember(queueKeys[index]) {
                     androidx.compose.runtime.mutableFloatStateOf(0f)

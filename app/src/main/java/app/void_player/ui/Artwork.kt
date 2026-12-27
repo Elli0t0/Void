@@ -48,15 +48,17 @@ object ArtCache : LruCache<String, Bitmap>(
 fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
-    val px = (size.value * density).toInt().coerceIn(96, 1024)
+    val requestedPx = (size.value * density).toInt()
+    val px = when {
+        requestedPx <= 128 -> 128
+        requestedPx <= 256 -> 256
+        requestedPx <= 512 -> 512
+        else -> 1024
+    }
     val key = "${song.id}-$px"
+    val cachedBitmap = remember(key) { ArtCache.get(key) }
     var bitmap by remember(key) {
-        mutableStateOf(
-            (ArtCache.get(key)
-                ?: ArtCache.snapshot().entries.firstOrNull {
-                    it.key.startsWith("${song.id}-")
-                }?.value)?.asImageBitmap()
-        )
+        mutableStateOf(cachedBitmap?.asImageBitmap())
     }
     LaunchedEffect(key) {
         if (bitmap == null) {
@@ -72,7 +74,7 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
                         null
                     }
                 }.getOrNull() ?: runCatching {
-                    embeddedBitmap(context, uri)
+                    embeddedBitmap(context, uri, px)
                 }.getOrNull()
                 loaded?.also { ArtCache.put(key, it) }?.asImageBitmap()
             }
@@ -100,7 +102,11 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(size).graphicsLayer {
-                    alpha = imageAlpha
+                    alpha = if (cachedBitmap != null) {
+                        1f
+                    } else {
+                        imageAlpha
+                    }
                 }
             )
         } else {
@@ -115,13 +121,31 @@ fun Artwork(song: Song, size: Dp, modifier: Modifier = Modifier) {
 
 private fun embeddedBitmap(
     context: android.content.Context,
-    uri: Uri
+    uri: Uri,
+    px: Int
 ): Bitmap? {
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(context, uri)
         val bytes = retriever.embeddedPicture ?: return null
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        val bounds = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= px &&
+            bounds.outHeight / (sample * 2) >= px
+        ) {
+            sample *= 2
+        }
+        BitmapFactory.decodeByteArray(
+            bytes,
+            0,
+            bytes.size,
+            BitmapFactory.Options().apply {
+                inSampleSize = sample
+            }
+        )
     } finally {
         retriever.release()
     }

@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,8 @@ import androidx.compose.runtime.collectAsState
 import app.void_player.data.SongRepository
 import app.void_player.playback.PlayerController
 import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import coil.request.ImageRequest
 
 fun albumArtUri(albumId: Long): Uri = ContentUris.withAppendedId(
@@ -60,8 +63,16 @@ fun AlbumList(
     openedName: String? = null,
     onOpenedChange: (String?) -> Unit = {}
 ) {
-    val albums = remember(songs) {
-        songs.groupBy { it.album }.entries.sortedBy { it.key.lowercase() }
+    var albums by remember {
+        mutableStateOf<List<Map.Entry<String, List<Song>>>>(
+            emptyList()
+        )
+    }
+    LaunchedEffect(songs) {
+        albums = withContext(Dispatchers.Default) {
+            songs.groupBy { it.album }.entries
+                .sortedBy { it.key.lowercase() }
+        }
     }
     val openedSongs = openedName?.let { name ->
         albums.firstOrNull { it.key == name }?.value
@@ -83,7 +94,7 @@ fun AlbumList(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        gridItems(albums, key = { it.key }) { (name, albumSongs) ->
+        gridItems(albums, key = { it.key }, contentType = { "album" }) { (name, albumSongs) ->
             Column(
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
@@ -120,8 +131,16 @@ fun ArtistList(
     openedName: String? = null,
     onOpenedChange: (String?) -> Unit = {}
 ) {
-    val artists = remember(songs) {
-        songs.groupBy { it.artist }.entries.sortedBy { it.key.lowercase() }
+    var artists by remember {
+        mutableStateOf<List<Map.Entry<String, List<Song>>>>(
+            emptyList()
+        )
+    }
+    LaunchedEffect(songs) {
+        artists = withContext(Dispatchers.Default) {
+            songs.groupBy { it.artist }.entries
+                .sortedBy { it.key.lowercase() }
+        }
     }
     val openedSongs = openedName?.let { name ->
         artists.firstOrNull { it.key == name }?.value
@@ -138,7 +157,7 @@ fun ArtistList(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
-        items(artists, key = { it.key }) { (name, artistSongs) ->
+        items(artists, key = { it.key }, contentType = { "artist" }) { (name, artistSongs) ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -177,6 +196,9 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
     val repository = remember { SongRepository(context) }
     val favoriteIds by repository.favoriteIds
         .collectAsState(initial = emptyList())
+    val currentId by PlayerController.currentSongId
+        .collectAsState()
+    val isPlaying by PlayerController.isPlaying.collectAsState()
     BackHandler { onBack() }
     Column(modifier = Modifier.fillMaxSize()) {
         androidx.compose.animation.AnimatedVisibility(
@@ -232,12 +254,15 @@ private fun GroupSongs(title: String, songs: List<Song>, onBack: () -> Unit) {
         ) {
             itemsIndexed(
                 songs,
-                key = { _, song -> song.id }
+                key = { _, song -> song.id },
+                contentType = { _, _ -> "song" }
             ) { index, song ->
                 Box {
                     SongRow(
                         song, songs, index, repository,
-                        song.id in favoriteIds
+                        song.id in favoriteIds,
+                        isCurrent = song.id == currentId,
+                        isPlaying = isPlaying
                     )
                 }
             }
@@ -251,21 +276,19 @@ fun FolderList(
     openedName: String? = null,
     onOpenedChange: (String?) -> Unit = {}
 ) {
-    GroupList(
-        songs.groupBy { it.folder.ifEmpty { "/" } },
-        openedName,
-        onOpenedChange
-    )
+    GroupList(songs, { it.folder.ifEmpty { "/" } },
+        openedName, onOpenedChange)
 }
 
 @Composable
 fun GenreList(songs: List<Song>) {
-    GroupList(songs.groupBy { it.genre.ifEmpty { "Unknown" } })
+    GroupList(songs, { it.genre.ifEmpty { "Unknown" } })
 }
 
 @Composable
 private fun GroupList(
-    groups: Map<String, List<Song>>,
+    songs: List<Song>,
+    selector: (Song) -> String,
     openedName: String? = null,
     onOpenedChange: ((String?) -> Unit)? = null
 ) {
@@ -282,8 +305,16 @@ private fun GroupList(
             internalOpened = value
         }
     }
-    val entries = remember(groups) {
-        groups.entries.sortedBy { it.key.lowercase() }
+    var entries by remember {
+        mutableStateOf<List<Map.Entry<String, List<Song>>>>(
+            emptyList()
+        )
+    }
+    LaunchedEffect(songs) {
+        entries = withContext(Dispatchers.Default) {
+            songs.groupBy(selector).entries
+                .sortedBy { it.key.lowercase() }
+        }
     }
     val openedSongs = opened?.let { name -> entries.firstOrNull { it.key == name }?.value }
     if (openedSongs != null) {
@@ -294,7 +325,7 @@ private fun GroupList(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 16.dp)
         ) {
-        items(entries, key = { it.key }) { (name, groupSongs) ->
+        items(entries, key = { it.key }, contentType = { "group" }) { (name, groupSongs) ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -26,6 +26,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,6 +41,8 @@ import app.void_player.data.Song
 import app.void_player.data.SongRepository
 import app.void_player.data.db.VoidDatabase
 import app.void_player.playback.PlayerController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun HomeScreen() {
@@ -51,20 +56,34 @@ fun HomeScreen() {
         .observePlayCount().collectAsState(initial = 0)
     val topSongs by VoidDatabase.get(context).historyDao()
         .observeTopSongs().collectAsState(initial = emptyList())
-    val mostPlayed = remember(songs, topSongs) {
-        val byId = songs.associateBy { it.id }
-        topSongs.mapNotNull { byId[it.songId] }
+    var mostPlayed by remember {
+        mutableStateOf<List<app.void_player.data.Song>>(emptyList())
     }
-    val recentlyPlayed = remember(songs, recentIds) {
-        val byId = songs.associateBy { it.id }
-        recentIds.mapNotNull { byId[it] }.take(10)
+    var recentlyPlayed by remember {
+        mutableStateOf<List<app.void_player.data.Song>>(emptyList())
     }
-    val recentlyAdded = remember(songs) {
-        songs.sortedByDescending { it.dateAdded }.take(10)
+    var recentlyAdded by remember {
+        mutableStateOf<List<app.void_player.data.Song>>(emptyList())
     }
-    val favorites = remember(songs, favoriteIds) {
-        val ids = favoriteIds.toSet()
-        songs.filter { it.id in ids }.take(10)
+    var favorites by remember {
+        mutableStateOf<List<app.void_player.data.Song>>(emptyList())
+    }
+    LaunchedEffect(songs, topSongs, recentIds, favoriteIds) {
+        val computed = withContext(Dispatchers.Default) {
+            val byId = songs.associateBy { it.id }
+            listOf(
+                topSongs.mapNotNull { byId[it.songId] },
+                recentIds.mapNotNull { byId[it] }.take(10),
+                songs.sortedByDescending { it.dateAdded }
+                    .take(10),
+                songs.filter { it.id in favoriteIds.toSet() }
+                    .take(10)
+            )
+        }
+        mostPlayed = computed[0]
+        recentlyPlayed = computed[1]
+        recentlyAdded = computed[2]
+        favorites = computed[3]
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -154,7 +173,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                rowItems(songs, key = { _, song -> song.id }) { index, song ->
+                rowItems(songs, key = { _, song -> song.id }, contentType = { _, _ -> "card" }) { index, song ->
                     Column(
                         modifier = Modifier
                             .width(128.dp)

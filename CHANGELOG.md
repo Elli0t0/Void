@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+- Step 2 lists: sorting/grouping/counts/home lists off main thread.
+- Stable keys/contentType, rows no longer collect player state.
+- Fast scrollbar only scrolls on target change, stale jobs cancelled.
+- Artwork fixed size buckets, no cache snapshot copy, no fade on cache hit, sampled embedded decode.
+
 ## 1.1.1
 - No-overlap tab slide, removed list placement animations causing ghost rows.
 - Sampled waveform decode instead of full-track decode.

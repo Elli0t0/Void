@@ -397,7 +397,9 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                         modifier = Modifier.padding(16.dp)
                     )
                 }
-                val shownResults = results.filter { song ->
+                val shownResults = remember(
+                    results, searchFilter, query
+                ) { results.filter { song ->
                     when (searchFilter) {
                         1 -> song.title.contains(
                             query, ignoreCase = true
@@ -407,7 +409,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                         )
                         else -> true
                     }
-                }
+                } }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout
@@ -417,7 +419,8 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                 ) {
                     itemsIndexed(
                         shownResults,
-                        key = { _, song -> song.id }
+                        key = { _, song -> song.id },
+                        contentType = { _, _ -> "song" }
                     ) { index, song ->
                         Box {
                             SongRow(
@@ -506,11 +509,8 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
 
 @OptIn(ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository, isFavorite: Boolean, onLongPress: (() -> Unit)? = null) {
+fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository, isFavorite: Boolean, isCurrent: Boolean = false, isPlaying: Boolean = false, onLongPress: (() -> Unit)? = null) {
     val context = LocalContext.current
-    val currentId by PlayerController.currentSongId.collectAsState()
-    val isPlaying by PlayerController.isPlaying.collectAsState()
-    val isCurrent = currentId == song.id
     var menuOpen by remember { mutableStateOf(false) }
     var playlistPicker by remember { mutableStateOf(false) }
     var tagEditor by remember { mutableStateOf(false) }

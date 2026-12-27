@@ -97,6 +97,22 @@ fun AppRoot() {
     val drawerSongs by remember {
         app.void_player.data.SongRepository(drawerContext).songs
     }.collectAsState(initial = emptyList())
+    var drawerCounts by remember {
+        mutableStateOf<Map<Int, Int>>(emptyMap())
+    }
+    LaunchedEffect(drawerSongs) {
+        drawerCounts = kotlinx.coroutines.withContext(
+            kotlinx.coroutines.Dispatchers.Default
+        ) {
+            mapOf(
+                0 to drawerSongs.size,
+                1 to drawerSongs.map { it.album }.distinct().size,
+                2 to drawerSongs.map { it.artist }.distinct().size,
+                3 to drawerSongs.map { it.folder }.distinct().size,
+                4 to drawerSongs.map { it.genre }.distinct().size
+            )
+        }
+    }
     val accentContext = LocalContext.current
     LaunchedEffect(currentSong?.id) {
         app.void_player.ui.theme.Accent.update(accentContext, currentSong)
@@ -200,19 +216,7 @@ fun AppRoot() {
                         },
                         label = { Text(label) },
                         badge = {
-                            val count = when (section) {
-                                0 -> drawerSongs.size
-                                1 -> drawerSongs.map { it.album }
-                                    .distinct().size
-                                2 -> drawerSongs.map { it.artist }
-                                    .distinct().size
-                                3 -> drawerSongs.map {
-                                    it.folder
-                                }.distinct().size
-                                4 -> drawerSongs.map { it.genre }
-                                    .distinct().size
-                                else -> 0
-                            }
+                            val count = drawerCounts[section] ?: 0
                             if (count > 0) Text(count.toString())
                         },
                         selected = if (section < 0) {

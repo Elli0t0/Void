@@ -34,6 +34,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +51,9 @@ import app.void_player.R
 import app.void_player.data.Song
 import app.void_player.data.SongRepository
 import app.void_player.playback.PlayerController
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private enum class SortOrder(val labelRes: Int) {
     Title(R.string.sort_title),
@@ -82,26 +86,41 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
     val haptics = androidx.compose.ui.platform
         .LocalHapticFeedback.current
 
-    val visible = remember(songs, sort, favoritesOnly, favoriteIds, reversed) {
-        val filtered = if (favoritesOnly) {
-            songs.filter { it.id in favoriteIds }
-        } else {
-            songs
-        }
-        when (sort) {
-            SortOrder.Title -> filtered.sortedBy { it.title.lowercase() }
-            SortOrder.Artist -> filtered.sortedWith(
-                compareBy({ it.artist.lowercase() }, { it.title.lowercase() })
-            )
-            SortOrder.Album -> filtered.sortedWith(
-                compareBy({ it.album.lowercase() }, { it.title.lowercase() })
-            )
-            SortOrder.Duration -> filtered.sortedBy { it.durationMs }
-            SortOrder.DateAdded ->
-                filtered.sortedByDescending { it.dateAdded }
-        }.let { if (reversed) it.reversed() else it }
+    var visible by remember {
+        mutableStateOf<List<Song>>(emptyList())
     }
-    val selectedSongs = visible.filter { it.id in selectedIds }
+    LaunchedEffect(songs, sort, favoritesOnly, favoriteIds, reversed) {
+        visible = withContext(Dispatchers.Default) {
+            val filtered = if (favoritesOnly) {
+                songs.filter { it.id in favoriteIds }
+            } else {
+                songs
+            }
+            when (sort) {
+                SortOrder.Title ->
+                    filtered.sortedBy { it.title.lowercase() }
+                SortOrder.Artist -> filtered.sortedWith(
+                    compareBy(
+                        { it.artist.lowercase() },
+                        { it.title.lowercase() }
+                    )
+                )
+                SortOrder.Album -> filtered.sortedWith(
+                    compareBy(
+                        { it.album.lowercase() },
+                        { it.title.lowercase() }
+                    )
+                )
+                SortOrder.Duration ->
+                    filtered.sortedBy { it.durationMs }
+                SortOrder.DateAdded ->
+                    filtered.sortedByDescending { it.dateAdded }
+            }.let { if (reversed) it.reversed() else it }
+        }
+    }
+    val selectedSongs = remember(visible, selectedIds) {
+        visible.filter { it.id in selectedIds }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -219,6 +238,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         val listState = androidx.compose.foundation.lazy
             .rememberLazyListState()
         val scrollScope = androidx.compose.runtime.rememberCoroutineScope()
+        val currentId by PlayerController.currentSongId
+            .collectAsState()
+        val isPlaying by PlayerController.isPlaying
+            .collectAsState()
         Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
@@ -226,7 +249,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 96.dp)
         ) {
             if (selecting) {
-                items(visible, key = { it.id }) { song ->
+                items(visible, key = { it.id }, contentType = { "select" }) { song ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -280,12 +303,15 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
             } else {
                 itemsIndexed(
                     visible,
-                    key = { _, song -> song.id }
+                    key = { _, song -> song.id },
+                    contentType = { _, _ -> "song" }
                 ) { index, song ->
                     Box {
                     SongRow(
                         song, visible, index, repository,
                         song.id in favoriteIds,
+                        isCurrent = song.id == currentId,
+                        isPlaying = isPlaying,
                         onLongPress = {
                             selecting = true
                             selectedIds = selectedIds + song.id
@@ -295,7 +321,6 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 }
             }
         }
-        val currentId by PlayerController.currentSongId.collectAsState()
         androidx.compose.animation.AnimatedVisibility(
             visible = !listState.isScrollInProgress,
             enter = androidx.compose.animation.fadeIn() +
@@ -345,6 +370,12 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         }
         if (visible.size > 30) {
             var touching by remember { mutableStateOf(false) }
+            var lastTarget by remember {
+                mutableIntStateOf(-1)
+            }
+            var scrollJob by remember {
+                mutableStateOf<kotlinx.coroutines.Job?>(null)
+            }
             val fraction = if (visible.isEmpty()) {
                 0f
             } else {
@@ -365,11 +396,15 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                             change.consume()
                             val f = (change.position.y / this.size.height)
                                 .coerceIn(0f, 1f)
-                            scrollScope.launch {
-                                listState.scrollToItem(
-                                    (f * visible.size).toInt()
-                                        .coerceIn(0, visible.size - 1)
-                                )
+                            val target = (f * visible.size)
+                                .toInt()
+                                .coerceIn(0, visible.size - 1)
+                            if (target != lastTarget) {
+                                lastTarget = target
+                                scrollJob?.cancel()
+                                scrollJob = scrollScope.launch {
+                                    listState.scrollToItem(target)
+                                }
                             }
                         }
                     },
