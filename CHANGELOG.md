@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Artwork density, scrollbar measured, accent 400ms, mini swipe.
+
 ## 1.0.2
 - Tab ghost, waveform panic, queue keys, player drag/dark, refresh once, FAB inset.
 
