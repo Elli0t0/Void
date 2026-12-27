@@ -121,6 +121,19 @@ fun MiniPlayer(song: Song, backdrop: LayerBackdrop, onOpen: () -> Unit) {
                     onDragEnd = { if (total < -80f) onOpen() }
                 ) { _, dragAmount -> total += dragAmount }
             }
+            .pointerInput(song.id) {
+                var totalX = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { totalX = 0f },
+                    onDragEnd = {
+                        if (totalX < -80f) {
+                            PlayerController.next()
+                        } else if (totalX > 80f) {
+                            PlayerController.previous()
+                        }
+                    }
+                ) { _, dragAmount -> totalX += dragAmount }
+            }
             .clickable { onOpen() }
     ) {
       Column {
