@@ -323,7 +323,7 @@ fun AppRoot() {
                             song = song,
                             backdrop = backdrop,
                             onOpen = { setPlayer(true) },
-                            expandState = expand
+                            expandState = { expand.value }
                         )
                     }
                 }
@@ -483,7 +483,7 @@ fun AppRoot() {
                 FullPlayer(
                     song = song,
                     onClose = { setPlayer(false) },
-                    expandState = expand
+                    expandState = { expand.value }
                 )
             }
         }

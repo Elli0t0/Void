@@ -107,7 +107,7 @@ fun MiniPlayer(
     song: Song,
     backdrop: LayerBackdrop,
     onOpen: () -> Unit,
-    expandState: androidx.compose.runtime.State<Float>? = null
+    expandState: (() -> Float)? = null
 ) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
     val haptics = androidx.compose.ui.platform
@@ -164,7 +164,7 @@ fun MiniPlayer(
                 song = song,
                 size = 44.dp,
                 modifier = Modifier.graphicsLayer {
-                    val e = expandState?.value ?: 0f
+                    val e = expandState?.invoke() ?: 0f
                     alpha = 1f - e
                     scaleX = 1f - e * 0.25f
                     scaleY = 1f - e * 0.25f
@@ -258,7 +258,7 @@ fun MiniPlayer(
 fun FullPlayer(
     song: Song,
     onClose: () -> Unit,
-    expandState: androidx.compose.runtime.State<Float>? = null
+    expandState: (() -> Float)? = null
 ) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
     val haptics = androidx.compose.ui.platform
@@ -408,7 +408,7 @@ fun FullPlayer(
             Box(
                 modifier = Modifier.fillMaxWidth()
                     .graphicsLayer {
-                        val e = expandState?.value ?: 1f
+                        val e = expandState?.invoke() ?: 1f
                         translationX = artworkOffset.value
                         translationY = (1f - e) * 220f
                         scaleX = 0.45f + 0.55f * e
