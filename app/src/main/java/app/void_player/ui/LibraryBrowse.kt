@@ -76,7 +76,8 @@ fun AlbumList(songs: List<Song>) {
     ) {
         gridItems(albums, key = { it.key }) { (name, albumSongs) ->
             Column(
-                modifier = Modifier.clickable { opened = name }
+                modifier = Modifier.animateItem()
+                    .clickable { opened = name }
             ) {
                 Artwork(song = albumSongs.first(), size = 160.dp)
                 Spacer(modifier = Modifier.height(6.dp))
