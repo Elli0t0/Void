@@ -429,8 +429,16 @@ fun FullPlayer(song: Song, onClose: () -> Unit) {
                 RoundIconButton(
                     Icons.Rounded.SkipPrevious, "Previous", size = 56.dp
                 ) { PlayerController.previous() }
+                val haptics = androidx.compose.ui.platform
+                    .LocalHapticFeedback.current
                 FilledIconButton(
-                    onClick = { PlayerController.togglePlayPause() },
+                    onClick = {
+                        haptics.performHapticFeedback(
+                            androidx.compose.ui.hapticfeedback
+                                .HapticFeedbackType.LongPress
+                        )
+                        PlayerController.togglePlayPause()
+                    },
                     modifier = Modifier.weight(1f).height(56.dp),
                     shape = RoundedCornerShape(32.dp)
                 ) {
