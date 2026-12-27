@@ -72,7 +72,13 @@ fun HomeScreen() {
     ) {
         item {
             Text(
-                text = "Your music",
+                text = when (java.util.Calendar.getInstance()
+                    .get(java.util.Calendar.HOUR_OF_DAY)) {
+                    in 5..11 -> "Good morning"
+                    in 12..17 -> "Good afternoon"
+                    in 18..22 -> "Good evening"
+                    else -> "Good night"
+                },
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.padding(24.dp)
             )
