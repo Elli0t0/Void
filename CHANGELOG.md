@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.7
+- Top bar hides on scroll, drawer sleep timer, waveform grow-in, Home greeting, recent searches.
+
 ## 0.10.6
 - Drawer counts.
 
