@@ -545,6 +545,25 @@ private fun QueueList(onClose: () -> Unit) {
                 var dragY by remember(song.id, index) {
                     androidx.compose.runtime.mutableFloatStateOf(0f)
                 }
+                val dismissState = androidx.compose.material3
+                    .rememberSwipeToDismissBoxState(
+                        confirmValueChange = { value ->
+                            if (value != androidx.compose.material3
+                                    .SwipeToDismissBoxValue.Settled &&
+                                song.id != currentId
+                            ) {
+                                PlayerController.removeFromQueue(index)
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                    )
+                androidx.compose.material3.SwipeToDismissBox(
+                    state = dismissState,
+                    backgroundContent = {},
+                    modifier = Modifier.animateItem()
+                ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -623,6 +642,7 @@ private fun QueueList(onClose: () -> Unit) {
                                     }
                             }
                     )
+                }
                 }
             }
         }

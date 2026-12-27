@@ -278,6 +278,14 @@ object PlayerController {
         persist()
     }
 
+    fun removeFromQueue(index: Int) {
+        val mediaController = controller ?: return
+        if (index !in _queue.value.indices) return
+        _queue.value = _queue.value.filterIndexed { i, _ -> i != index }
+        mediaController.removeMediaItem(index)
+        persist()
+    }
+
     fun jumpTo(index: Int) {
         val mediaController = controller ?: return
         if (index !in _queue.value.indices) return
