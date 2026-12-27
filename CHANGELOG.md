@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.9
+- Queue reorderable drag.
+
 ## 1.0.8
 - Loading state, no empty flash.
 
