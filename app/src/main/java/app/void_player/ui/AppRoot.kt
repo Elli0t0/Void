@@ -196,7 +196,7 @@ fun AppRoot() {
         expandJob?.cancel()
         dragStartValue = expandValue
     }
-    val onDragStopped: (Float) -> Unit = { velocity ->
+    val onDragStopped: suspend kotlinx.coroutines.CoroutineScope.(Float) -> Unit = { velocity ->
         val open = if (abs(velocity) > 500f) {
             velocity < 0
         } else {
