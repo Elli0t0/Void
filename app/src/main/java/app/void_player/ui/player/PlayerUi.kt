@@ -700,9 +700,8 @@ private fun QueueList(onClose: () -> Unit) {
                         modifier = Modifier
                             .padding(8.dp)
                             .draggableHandle()
-                                    }
-                            }
                     )
+                }
                 }
                 }
             }
