@@ -111,5 +111,6 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.coil.compose)
     implementation(libs.backdrop)
+    implementation(libs.reorderable)
     implementation(libs.androidx.jna) { artifact { type = "aar" } }
 }
