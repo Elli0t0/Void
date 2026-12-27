@@ -128,7 +128,6 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
     val context = LocalContext.current
     val repository = remember { SongRepository(context) }
     val list by repository.songs.collectAsState(initial = emptyList())
-    LaunchedEffect(Unit) { runCatching { repository.refresh(context) } }
     when {
         list.isEmpty() -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
