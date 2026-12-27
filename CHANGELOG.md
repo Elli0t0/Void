@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.8
+- Step 8 final check build: player artwork no longer fades to black while opening.
+
 ## 1.1.7
 - Step 7 home/library details: folder icons, larger detail header artwork.
 

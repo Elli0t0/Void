@@ -401,7 +401,7 @@ fun FullPlayer(
                         translationY = (1f - e) * 220f
                         scaleX = 0.45f + 0.55f * e
                         scaleY = 0.45f + 0.55f * e
-                        alpha = e.coerceIn(0f, 1f)
+                        alpha = (0.35f + 0.65f * e).coerceIn(0f, 1f)
                     }
                     .pointerInput(song.id) {
                         var total = 0f
