@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.10
+- Ghost section 8: accent colour LruCache prepare.
+
 ## 1.3.9
 - Ghost section 7 partial: queue rows opaque background, current tint composited.
 

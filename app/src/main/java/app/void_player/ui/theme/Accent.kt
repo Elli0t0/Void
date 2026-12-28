@@ -16,10 +16,23 @@ import kotlinx.coroutines.withContext
 object Accent {
     private val _color = MutableStateFlow(Color(0xFF8AB4F8))
     val color: StateFlow<Color> = _color
+    private val cache = android.util.LruCache<Long, Int>(64)
+
+    suspend fun prepare(context: Context, song: Song): Int? =
+        cache[song.id] ?: computeArgb(context, song)
+            ?.also { cache.put(song.id, it) }
 
     suspend fun update(context: Context, song: Song?) {
         if (song == null) return
-        val argb = withContext(Dispatchers.IO) {
+        val argb = prepare(context, song) ?: return
+        _color.value = readable(Color(argb))
+    }
+
+    private suspend fun computeArgb(
+        context: Context,
+        song: Song
+    ): Int? {
+        return withContext(Dispatchers.IO) {
             runCatching {
                 val uri = Uri.parse(
                     "content://media/external/audio/media/${song.id}"
@@ -37,8 +50,7 @@ object Accent {
                     pixels.map { it.toUInt() }
                 ).toInt()
             }.getOrNull()
-        } ?: return
-        _color.value = readable(Color(argb))
+        }
     }
 
     /** Boost saturation, lift value; keep hue so accent stays vivid. */
