@@ -83,11 +83,11 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         mutableStateOf(prefs.getBoolean("sort_reversed", false))
     }
     var selecting by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     androidx.activity.compose.BackHandler(selecting) {
         selecting = false
         selectedIds = emptySet()
     }
-    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var sortMenuOpen by remember { mutableStateOf(false) }
     val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
