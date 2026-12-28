@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.7
+- Morph fix: hide full artwork while overlay morphs, no duplicate cover.
+
 ## 1.2.6
 - Motion step 3: morph overlay artwork mini to player, sheet fade backdrop no translation.
 
