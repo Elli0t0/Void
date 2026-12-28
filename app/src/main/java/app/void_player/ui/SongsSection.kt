@@ -83,6 +83,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         mutableStateOf(prefs.getBoolean("sort_reversed", false))
     }
     var selecting by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(selecting) {
+        selecting = false
+        selectedIds = emptySet()
+    }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var sortMenuOpen by remember { mutableStateOf(false) }
     val favoriteIds by repository.favoriteIds.collectAsState(initial = emptyList())
@@ -241,15 +245,13 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clip(RoundedCornerShape(16.dp))
                             .background(
                                 if (song.id in selectedIds) {
-                                    MaterialTheme.colorScheme
-                                        .primaryContainer
+                                    MaterialTheme.colorScheme.primary
+                                        .copy(alpha = 0.12f)
                                 } else {
-                                    MaterialTheme.colorScheme
-                                        .surfaceVariant
+                                    androidx.compose.ui.graphics
+                                        .Color.Transparent
                                 }
                             )
                             .clickable {
@@ -259,10 +261,10 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                                     selectedIds + song.id
                                 }
                             }
-                            .padding(8.dp),
+                            .padding(horizontal = 4.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Artwork(song = song, size = 48.dp)
+                        Artwork(song = song, size = 52.dp)
                         Checkbox(
                             checked = song.id in selectedIds,
                             onCheckedChange = { checked ->

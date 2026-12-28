@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.2
+- Motion step 5: flat selection rows, Back leaves selection.
+
 ## 1.3.1
 - Cover fix: preload 1024, keep old pager cover, artwork keyed bitmap. Tracks top padding.
 
