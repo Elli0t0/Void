@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.6
+- Motion step 3: morph overlay artwork mini to player, sheet fade backdrop no translation.
+
 ## 1.2.5
 - Motion step 2: flat song/queue rows, current tint only, 52dp artwork.
 

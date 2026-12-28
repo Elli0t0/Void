@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import coil.compose.AsyncImage
 import app.void_player.ui.albumArtUri
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -108,6 +110,27 @@ import app.void_player.ui.Artwork
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
+
+class MorphState {
+    var miniArt by androidx.compose.runtime.mutableStateOf<
+        androidx.compose.ui.geometry.Rect?
+    >(null)
+    var fullArt by androidx.compose.runtime.mutableStateOf<
+        androidx.compose.ui.geometry.Rect?
+    >(null)
+    var miniTitle by androidx.compose.runtime.mutableStateOf<
+        androidx.compose.ui.geometry.Rect?
+    >(null)
+    var fullTitle by androidx.compose.runtime.mutableStateOf<
+        androidx.compose.ui.geometry.Rect?
+    >(null)
+    val ready: Boolean
+        get() = miniArt != null && fullArt != null
+}
+
+val LocalMorph = androidx.compose.runtime
+    .staticCompositionLocalOf { MorphState() }
+
 @Composable
 fun MiniPlayer(
     song: Song,
@@ -159,15 +182,23 @@ fun MiniPlayer(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val morph = LocalMorph.current
             Artwork(
                 song = song,
                 size = 44.dp,
-                modifier = Modifier.graphicsLayer {
-                    val e = expandState?.invoke() ?: 0f
-                    alpha = 1f - e
-                    scaleX = 1f - e * 0.25f
-                    scaleY = 1f - e * 0.25f
-                }
+                modifier = Modifier
+                    .onGloballyPositioned {
+                            if ((expandState?.invoke() ?: 0f) == 0f) {
+                                morph.miniArt =
+                                    it.boundsInRoot()
+                            }
+                        }
+                    .graphicsLayer {
+                        val e = expandState?.invoke() ?: 0f
+                        alpha = if (morph.ready && e > 0f &&
+                            e < 1f
+                        ) 0f else 1f - e
+                    }
             )
             Spacer(modifier = Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -308,7 +339,7 @@ fun FullPlayer(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        color = MaterialTheme.colorScheme.background
+        color = Color.Transparent
     ) {
       Box(modifier = Modifier.fillMaxSize()) {
         BlurredBackground(song)
@@ -408,6 +439,10 @@ fun FullPlayer(
                         scaleY = 0.45f + 0.55f * e
                         alpha = (0.35f + 0.65f * e).coerceIn(0f, 1f)
                     }
+                    .onGloballyPositioned {
+                            LocalMorph.current.fullArt =
+                                it.boundsInRoot()
+                        }
                     .pointerInput(song.id) {
                         var total = 0f
                         detectHorizontalDragGestures(

@@ -71,6 +71,9 @@ import app.void_player.playback.PlayerController
 import app.void_player.ui.player.FullPlayer
 import app.void_player.ui.glass.GlassSurface
 import app.void_player.ui.player.MiniPlayer
+import androidx.compose.ui.draw.drawBehind
+import app.void_player.ui.player.MorphState
+import app.void_player.ui.player.LocalMorph
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
@@ -191,6 +194,8 @@ fun AppRoot() {
             throw e
         }
     }
+    val morph = remember { MorphState() }
+    CompositionLocalProvider(LocalMorph provides morph) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val sheetHeight = constraints.maxHeight.toFloat()
     var dragStartValue by remember {
@@ -564,16 +569,12 @@ fun AppRoot() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer {
-                        translationY = (1f - expandValue
-                            .coerceIn(0f, 1f)) * sheetHeight
-                        shape = RoundedCornerShape(
-                            topStart = 24.dp,
-                            topEnd = 24.dp
+                    .drawBehind {
+                        drawRect(
+                            Color.Black,
+                            alpha = expandValue.coerceIn(0f, 1f)
                         )
-                        clip = true
                     }
-                    .background(Color.Black)
                     .draggable(
                         dragState,
                         Orientation.Vertical,
@@ -597,6 +598,40 @@ fun AppRoot() {
                 )
             }
         }
+    }
+    val morphing by remember {
+        androidx.compose.runtime.derivedStateOf {
+            expandValue > 0f && expandValue < 1f
+        }
+    }
+    if (morphing && morph.ready) {
+        currentSong?.let { song ->
+            val from = morph.miniArt!!
+            val to = morph.fullArt!!
+            val density = androidx.compose.ui.platform
+                .LocalDensity.current
+            Artwork(
+                song = song,
+                size = with(density) { to.width.toDp() },
+                keepOld = true,
+                modifier = Modifier.graphicsLayer {
+                    val e = expandValue.coerceIn(0f, 1f)
+                    val r = androidx.compose.ui.geometry
+                        .lerp(from, to, e)
+                    transformOrigin = androidx.compose.ui.graphics
+                        .TransformOrigin(0f, 0f)
+                    translationX = r.left
+                    translationY = r.top
+                    scaleX = r.width / to.width
+                    scaleY = scaleX
+                    shape = RoundedCornerShape(
+                        10.dp.toPx() / scaleX
+                    )
+                    clip = true
+                }
+            )
+        }
+    }
     }
     }
 }
