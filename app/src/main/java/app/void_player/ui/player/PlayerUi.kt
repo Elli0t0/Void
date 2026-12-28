@@ -513,23 +513,7 @@ fun FullPlayer(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.animation.AnimatedContent(
-                    targetState = showLyrics,
-                    transitionSpec = {
-                        androidx.compose.animation.fadeIn(
-                            androidx.compose.animation.core.tween(
-                                150, delayMillis = 100
-                            )
-                        ).togetherWith(
-                            androidx.compose.animation.fadeOut(
-                                androidx.compose.animation.core
-                                    .tween(100)
-                            )
-                        )
-                    },
-                    label = "artworkLyrics"
-                ) { lyrics ->
-                    if (lyrics) {
+                if (showLyrics) {
                         Box(
                             modifier = Modifier.size(300.dp),
                             contentAlignment = Alignment.Center
@@ -589,7 +573,6 @@ fun FullPlayer(
                             }
                         }
                     }
-                }
             }
             Spacer(modifier = Modifier.height(24.dp))
             val favContext = LocalContext.current

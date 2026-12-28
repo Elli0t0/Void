@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.6
+- Root step 4 partial: lyrics switch no AnimatedContent fade.
+
 ## 1.4.5
 - Root step 3 queue: animateItemModifier Modifier, current header deleted, swipe latest index.
 
