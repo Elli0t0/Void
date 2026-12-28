@@ -68,12 +68,23 @@ fun Artwork(
             ?: ArtCache.get("${song.id}-128")
             ?: ArtCache.get("${song.id}-1024")
     }
-    var bitmap by remember(key) {
+    var held by remember {
+        mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
+    }
+    var loading by remember(key) {
+        mutableStateOf(cachedBitmap == null)
+    }
+    var loaded by remember(key) {
         mutableStateOf(cachedBitmap?.asImageBitmap())
+    }
+    val bitmap = loaded ?: if (keepOld && loading) held else null
+    androidx.compose.runtime.SideEffect {
+        if (loaded != null) held = loaded
     }
     LaunchedEffect(key) {
         if (cachedBitmap != null) {
-            bitmap = cachedBitmap.asImageBitmap()
+            loaded = cachedBitmap.asImageBitmap()
+            loading = false
         } else {
             val loadedBitmap = withContext(Dispatchers.IO) {
                 val uri = Uri.parse(
@@ -91,7 +102,8 @@ fun Artwork(
                 }.getOrNull()
                 loaded?.also { ArtCache.put(key, it) }?.asImageBitmap()
             }
-            if (loadedBitmap != null) bitmap = loadedBitmap
+            if (loadedBitmap != null) loaded = loadedBitmap
+            loading = false
         }
     }
     val imageAlpha by androidx.compose.animation.core
@@ -116,7 +128,7 @@ fun Artwork(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(size).graphicsLayer {
-                    alpha = if (cachedBitmap != null) {
+                    alpha = if (cachedBitmap != null || keepOld) {
                         1f
                     } else {
                         imageAlpha

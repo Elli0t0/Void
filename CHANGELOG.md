@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.8
+- Ghost sections 4-5: title follows pager no AnimatedContent, artwork keepOld held bitmap.
+
 ## 1.3.7
 - Ghost sections 4-6 partial: black player sheet no blur gradient, tab transition none, Tracks topFade removed.
 

@@ -601,44 +601,31 @@ fun FullPlayer(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    androidx.compose.animation.AnimatedContent(
-                        targetState = playerQueue.getOrNull(
-                            pager.currentPage
-                        ) ?: song,
-                        contentKey = { it.id },
-                        transitionSpec = {
-                            (androidx.compose.animation
-                                .slideInHorizontally { it / 3 } +
-                                androidx.compose.animation.fadeIn())
-                                .togetherWith(
-                                    androidx.compose.animation
-                                        .slideOutHorizontally {
-                                            -it / 3
-                                        } +
-                                        androidx.compose.animation
-                                            .fadeOut()
-                                )
-                        },
-                        label = "playerTitle"
-                    ) { s ->
-                        Column {
-                            Text(
-                                s.title,
-                                style = MaterialTheme.typography
-                                    .headlineSmall,
-                                color = Color.White,
-                                maxLines = 1
-                            )
-                            Text(
-                                s.artist,
-                                style = MaterialTheme.typography
-                                    .bodyLarge,
-                                color = Color.White.copy(alpha = 0.7f),
-                                maxLines = 1
-                            )
+                Column(
+                    modifier = Modifier.weight(1f)
+                        .graphicsLayer {
+                            val o = pager.currentPageOffsetFraction
+                            alpha = (1f - 2f * kotlin.math.abs(o))
+                                .coerceIn(0f, 1f)
+                            translationX = -o * size.width
                         }
-                    }
+                ) {
+                    val shownSong = playerQueue.getOrNull(
+                        pager.currentPage
+                    ) ?: song
+                    Text(
+                        shownSong.title,
+                        style = MaterialTheme.typography
+                            .headlineSmall,
+                        color = Color.White,
+                        maxLines = 1
+                    )
+                    Text(
+                        shownSong.artist,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.White.copy(alpha = 0.7f),
+                        maxLines = 1
+                    )
                 }
                 RoundIconButton(
                     if (isFavorite) {
