@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.8
+- Root step 4: tab AnimatedContent removed, SaveableStateProvider direct.
+
 ## 1.4.7
 - Root step 5 partial: song menu sheet opaque container + scrim.
 

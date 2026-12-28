@@ -483,23 +483,11 @@ fun AppRoot() {
             ) {
                 val holder = androidx.compose.runtime.saveable
                     .rememberSaveableStateHolder()
-                androidx.compose.animation.AnimatedContent(
-                    modifier = Modifier.fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background),
-                    targetState = Screen(
-                        showSettings,
-                        selected,
-                        if (selected == Tab.Home) 0 else librarySection
-                    ),
-                    transitionSpec = {
-                        androidx.compose.animation.EnterTransition.None
-                            .togetherWith(
-                                androidx.compose.animation
-                                    .ExitTransition.None
-                            )
-                    },
-                    label = "tab"
-                ) { screen ->
+                val screen = Screen(
+                    showSettings,
+                    selected,
+                    if (selected == Tab.Home) 0 else librarySection
+                )
                 holder.SaveableStateProvider(
                     screen.toString()
                 ) {
@@ -520,7 +508,6 @@ fun AppRoot() {
                         },
                         onSettings = { showSettings = true }
                     )
-                }
                 }
                 }
                 }
