@@ -216,7 +216,7 @@ fun MiniPlayer(
                         val e = expandState?.invoke() ?: 0f
                         alpha = if (morph.ready && e > 0f &&
                             e < 1f
-                        ) 0f else 1f - e
+                        ) 0f else 1f
                     }
             )
             Spacer(modifier = Modifier.size(12.dp))
@@ -524,10 +524,6 @@ fun FullPlayer(
                             e < 1f
                         ) 0f else 1f
                     }
-                    .onGloballyPositioned {
-                            morph.fullArt =
-                                it.boundsInRoot()
-                        },
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.animation.AnimatedContent(
@@ -574,11 +570,38 @@ fun FullPlayer(
                             ) {
                                 playerQueue.getOrNull(page)
                                     ?.let { pageSong ->
-                                        Artwork(
-                                            song = pageSong,
-                                            size = maxWidth,
-                                            keepOld = true
-                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(maxWidth)
+                                                .onGloballyPositioned {
+                                                    if (page ==
+                                                        pager.settledPage
+                                                    ) {
+                                                        morph.inSheet(it)
+                                                            ?.let { r ->
+                                                                morph.fullArt = r
+                                                            }
+                                                    }
+                                                }
+                                                .graphicsLayer {
+                                                    val e =
+                                                        expandState
+                                                            ?.invoke()
+                                                            ?: 1f
+                                                    alpha = if (
+                                                        morph.ready &&
+                                                        e > 0f && e < 1f &&
+                                                        page ==
+                                                        pager.settledPage
+                                                    ) 0f else 1f
+                                                }
+                                        ) {
+                                            Artwork(
+                                                song = pageSong,
+                                                size = maxWidth,
+                                                keepOld = true
+                                            )
+                                        }
                                     }
                             }
                         }
