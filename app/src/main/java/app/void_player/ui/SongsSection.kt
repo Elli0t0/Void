@@ -231,7 +231,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().topFade(56.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBottomInset.current + 96.dp)
         ) {
             if (selecting) {
@@ -343,53 +343,6 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 }
             }
         }
-        androidx.compose.animation.AnimatedVisibility(
-            visible = !listState.isScrollInProgress,
-            enter = androidx.compose.animation.fadeIn() +
-                androidx.compose.animation.slideInVertically { it / 2 },
-            exit = androidx.compose.animation.fadeOut() +
-                androidx.compose.animation.slideOutVertically { it / 2 },
-            modifier = Modifier.align(Alignment.BottomEnd)
-        ) {
-        Column(
-            modifier = Modifier
-                .padding(end = 16.dp, bottom = LocalBottomInset.current + 24.dp),
-            verticalArrangement =
-                androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
-        ) {
-            androidx.compose.material3.SmallFloatingActionButton(
-                onClick = {
-                    val index = visible.indexOfFirst {
-                        it.id == currentId
-                    }
-                    if (index >= 0) {
-                        scrollScope.launch {
-                            listState.animateScrollToItem(index)
-                        }
-                    }
-                }
-            ) {
-                androidx.compose.material3.Icon(
-                    Icons.Rounded.MyLocation,
-                    contentDescription = "Current track"
-                )
-            }
-            androidx.compose.material3.SmallFloatingActionButton(
-                onClick = {
-                    if (visible.isNotEmpty()) {
-                        PlayerController.playQueue(
-                            context, visible.shuffled(), 0
-                        )
-                    }
-                }
-            ) {
-                androidx.compose.material3.Icon(
-                    Icons.Rounded.Shuffle,
-                    contentDescription = "Shuffle"
-                )
-            }
-        }
-        }
         if (visible.size > 30) {
             var touching by remember { mutableStateOf(false) }
             var lastTarget by remember {
@@ -475,3 +428,27 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         }
     }
 }
+
+private fun Modifier.topFade(
+    height: androidx.compose.ui.unit.Dp
+): Modifier = this
+    .androidx.compose.ui.graphics.graphicsLayer {
+        compositingStrategy = androidx.compose.ui.graphics
+            .CompositingStrategy.Offscreen
+    }
+    .androidx.compose.ui.draw.drawWithContent {
+        drawContent()
+        val h = height.toPx()
+        drawRect(
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to androidx.compose.ui.graphics.Color.Transparent,
+                0.6f to androidx.compose.ui.graphics.Color.Black
+                    .copy(alpha = 0.3f),
+                1f to androidx.compose.ui.graphics.Color.Black,
+                startY = 0f,
+                endY = h
+            ),
+            size = androidx.compose.ui.geometry.Size(size.width, h),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
+        )
+    }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.4
+- Motion step 1: Tracks list top fade, floating locate/shuffle buttons removed.
+
 ## 1.2.3
 - Motion prompt step 0: title ghost, queue settle half-open, shuffle restore/pin, menu sheet padding. Drawer pinned bottom, Tracks header pill, top fade.
 
