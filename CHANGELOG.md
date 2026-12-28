@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.8
+- Motion step 3 finish: player controls fade/slide second half, mini title rect recorded.
+
 ## 1.2.7
 - Morph fix: hide full artwork while overlay morphs, no duplicate cover.
 

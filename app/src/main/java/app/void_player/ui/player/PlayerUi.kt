@@ -201,7 +201,14 @@ fun MiniPlayer(
                     }
             )
             Spacer(modifier = Modifier.size(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f)
+                    .onGloballyPositioned {
+                        if ((expandState?.invoke() ?: 0f) == 0f) {
+                            morph.miniTitle = it.boundsInRoot()
+                        }
+                    }
+            ) {
                 Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(
                     song.artist,
@@ -352,7 +359,14 @@ fun FullPlayer(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(24.dp)
+                .graphicsLayer {
+                    val e = (expandState?.invoke() ?: 1f)
+                        .coerceIn(0f, 1f)
+                    alpha = ((e - 0.4f) / 0.6f)
+                        .coerceIn(0f, 1f)
+                    translationY = (1f - e) * 48.dp.toPx()
+                },
             verticalArrangement = Arrangement.Center
         ) {
             Row(
