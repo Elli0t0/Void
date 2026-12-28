@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.3
+- Root fix step 1: PlayerSheet persistent sheet state/composable added, not wired yet.
+
 ## 1.4.2
 - Player Surface opaque black.
 
