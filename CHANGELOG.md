@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.2
+- Player Surface opaque black.
+
 ## 1.4.1
 - Player sheet full-height slide opaque, no list above sheet during drag.
 

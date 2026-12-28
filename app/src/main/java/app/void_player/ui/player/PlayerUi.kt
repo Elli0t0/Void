@@ -414,7 +414,7 @@ fun FullPlayer(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        color = Color.Transparent
+        color = Color.Black
     ) {
       Box(
         modifier = Modifier
