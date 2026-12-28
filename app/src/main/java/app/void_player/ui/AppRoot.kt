@@ -602,6 +602,38 @@ fun AppRoot() {
                     clip = true
                 }
             )
+            val fromT = morph.miniTitle
+            val toT = morph.fullTitle
+            if (fromT != null && toT != null) {
+                Column(
+                    modifier = Modifier.graphicsLayer {
+                        val e = expandValue.coerceIn(0f, 1f)
+                        val r = androidx.compose.ui.geometry
+                            .lerp(fromT, toT, e)
+                        transformOrigin = androidx.compose.ui
+                            .graphics.TransformOrigin(0f, 0f)
+                        translationX = r.left
+                        translationY = r.top
+                        val sc = 0.7f + 0.3f * e
+                        scaleX = sc
+                        scaleY = sc
+                    }
+                ) {
+                    Text(
+                        song.title,
+                        style = MaterialTheme.typography
+                            .headlineSmall,
+                        color = Color.White,
+                        maxLines = 1
+                    )
+                    Text(
+                        song.artist,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.White.copy(alpha = 0.7f),
+                        maxLines = 1
+                    )
+                }
+            }
         }
     }
     }

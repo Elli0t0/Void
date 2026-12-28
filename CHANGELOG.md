@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.5
+- Title morph overlay, mini/full titles hidden while morphing.
+
 ## 1.5.4
 - Cover morph overlay enabled, mini/full covers hidden while morphing, one flying cover.
 
