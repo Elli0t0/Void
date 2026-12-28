@@ -496,7 +496,7 @@ fun FullPlayer(
                     .onGloballyPositioned {
                             morph.fullArt =
                                 it.boundsInRoot()
-                        }
+                        },
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.animation.AnimatedContent(
