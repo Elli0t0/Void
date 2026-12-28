@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1
+- Player sheet full-height slide opaque, no list above sheet during drag.
+
 ## 1.4.0
 - Hide mini/nav when player sheet past halfway, no duplicate mini through sheet.
 
