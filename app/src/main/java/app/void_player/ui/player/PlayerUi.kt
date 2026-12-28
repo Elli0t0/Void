@@ -329,7 +329,7 @@ fun FullPlayer(
         ).forEach { i ->
             playerQueue.getOrNull(i)?.let {
                 app.void_player.ui.preloadArtwork(
-                    preloadContext, it
+                    preloadContext, it, 1024
                 )
             }
         }
@@ -559,8 +559,7 @@ fun FullPlayer(
                                         Artwork(
                                             song = pageSong,
                                             size = maxWidth,
-                                            keepOld = page ==
-                                                playerIndex
+                                            keepOld = true
                                         )
                                     }
                             }

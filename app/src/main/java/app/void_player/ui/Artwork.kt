@@ -68,7 +68,7 @@ fun Artwork(
             ?: ArtCache.get("${song.id}-128")
             ?: ArtCache.get("${song.id}-1024")
     }
-    var bitmap by remember(if (keepOld) Unit else key) {
+    var bitmap by remember(key) {
         mutableStateOf(cachedBitmap?.asImageBitmap())
     }
     LaunchedEffect(key) {
