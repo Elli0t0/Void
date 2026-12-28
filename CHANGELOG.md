@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.2
+- Bottom tabs slide down with player sheet progress, never removed.
+
 ## 1.5.1
 - Player scrolls in landscape/font scale, no clipped controls.
 
