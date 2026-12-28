@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.4
+- Root step 2 partial: mini drag node never removed at 50%, Scaffold padding stable during drag.
+
 ## 1.4.3
 - Root fix step 1: PlayerSheet persistent sheet state/composable added, not wired yet.
 
