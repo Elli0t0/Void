@@ -214,36 +214,6 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 }.padding(8.dp)
             )
         }
-        if (selecting && selectedSongs.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                horizontalArrangement =
-                    androidx.compose.foundation.layout.Arrangement
-                        .spacedBy(8.dp)
-            ) {
-                PillButton(
-                    stringResource(
-                        R.string.play_selected, selectedSongs.size
-                    ),
-                    Icons.Rounded.PlayArrow,
-                    Modifier.weight(1f),
-                    filled = true
-                ) {
-                    PlayerController.playQueue(context, selectedSongs, 0)
-                }
-                PillButton(
-                    stringResource(R.string.favorite),
-                    Icons.Rounded.Favorite,
-                    Modifier.weight(1f)
-                ) {
-                    scope.launch {
-                        selectedSongs.forEach {
-                            repository.setFavorite(it.id, true)
-                        }
-                    }
-                }
-            }
-        }
         Spacer(modifier = Modifier.height(8.dp))
         val listState = androidx.compose.foundation.lazy
             .rememberLazyListState()
@@ -327,6 +297,42 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                             selectedIds = selectedIds + song.id
                         }
                     )
+                    }
+                }
+            }
+        }
+        if (selecting && selectedSongs.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(
+                        start = 16.dp, end = 16.dp,
+                        bottom = LocalBottomInset.current + 16.dp
+                    ),
+                horizontalArrangement =
+                    androidx.compose.foundation.layout.Arrangement
+                        .spacedBy(8.dp)
+            ) {
+                PillButton(
+                    stringResource(
+                        R.string.play_selected, selectedSongs.size
+                    ),
+                    Icons.Rounded.PlayArrow,
+                    Modifier.weight(1f),
+                    filled = true
+                ) {
+                    PlayerController.playQueue(context, selectedSongs, 0)
+                }
+                PillButton(
+                    stringResource(R.string.favorite),
+                    Icons.Rounded.Favorite,
+                    Modifier.weight(1f)
+                ) {
+                    scope.launch {
+                        selectedSongs.forEach {
+                            repository.setFavorite(it.id, true)
+                        }
                     }
                 }
             }
