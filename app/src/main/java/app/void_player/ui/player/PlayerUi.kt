@@ -28,6 +28,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -311,7 +315,43 @@ fun FullPlayer(
     val playerQueue by PlayerController.queue.collectAsState()
     val playerIndex by PlayerController.currentIndex
         .collectAsState()
-    LaunchedEffect(song.id) { artworkOffset.snapTo(0f) }
+    val pager = rememberPagerState(
+        initialPage = playerIndex
+    ) { playerQueue.size.coerceAtLeast(1) }
+    var userSwiped by remember {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+    LaunchedEffect(playerIndex) {
+        if (pager.currentPage == playerIndex) {
+            return@LaunchedEffect
+        }
+        if (kotlin.math.abs(
+                pager.currentPage - playerIndex
+            ) == 1
+        ) {
+            pager.animateScrollToPage(playerIndex)
+        } else {
+            pager.scrollToPage(playerIndex)
+        }
+    }
+    LaunchedEffect(pager) {
+        pager.interactionSource.interactions.collect {
+            if (it is DragInteraction.Start) userSwiped = true
+        }
+    }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.isScrollInProgress }
+            .collect { moving ->
+                if (!moving && userSwiped) {
+                    userSwiped = false
+                    if (pager.currentPage !=
+                        PlayerController.currentIndex.value
+                    ) {
+                        PlayerController.jumpTo(pager.currentPage)
+                    }
+                }
+            }
+    }
     var positionMs by remember(song.id) { mutableLongStateOf(0L) }
     LaunchedEffect(song.id, isPlaying) {
         while (true) {
@@ -457,52 +497,6 @@ fun FullPlayer(
                             morph.fullArt =
                                 it.boundsInRoot()
                         }
-                    .pointerInput(song.id) {
-                        var total = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { total = 0f },
-                            onDragEnd = {
-                                if (total < -120f) {
-                                    haptics.performHapticFeedback(
-                                        androidx.compose.ui
-                                            .hapticfeedback
-                                            .HapticFeedbackType
-                                            .TextHandleMove
-                                    )
-                                    PlayerController.next()
-                                } else if (total > 120f) {
-                                    haptics.performHapticFeedback(
-                                        androidx.compose.ui
-                                            .hapticfeedback
-                                            .HapticFeedbackType
-                                            .TextHandleMove
-                                    )
-                                    PlayerController.previous()
-                                }
-                                artworkScope.launch {
-                                    artworkOffset.animateTo(
-                                        0f,
-                                        androidx.compose.animation.core
-                                            .spring(
-                                                dampingRatio = 0.8f,
-                                                stiffness = 380f
-                                            )
-                                    )
-                                }
-                            },
-                            onDragCancel = {
-                                artworkScope.launch {
-                                    artworkOffset.animateTo(0f)
-                                }
-                            }
-                        ) { change, amount ->
-                            change.consume()
-                            total += amount
-                            artworkScope.launch {
-                                artworkOffset.snapTo(total)
-                            }
-                        }
-                    },
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.animation.AnimatedContent(
@@ -532,40 +526,30 @@ fun FullPlayer(
                             )
                         }
                     } else {
-                        BoxWithConstraints(
-                            modifier = Modifier.size(300.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val slotWidth =
-                                constraints.maxWidth.toFloat()
-                            listOf(
-                                playerQueue.getOrNull(
-                                    playerIndex - 1
-                                ) to -1,
-                                song to 0,
-                                playerQueue.getOrNull(
-                                    playerIndex + 1
-                                ) to 1
-                            ).forEach { (slotSong, slot) ->
-                                if (slotSong != null) {
-                                    androidx.compose.runtime.key(
-                                        slotSong.id, slot
-                                    ) {
+                        HorizontalPager(
+                            state = pager,
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = androidx.compose
+                                .foundation.layout.PaddingValues(
+                                    horizontal = 24.dp
+                                ),
+                            pageSpacing = 32.dp,
+                            beyondViewportPageCount = 1
+                        ) { page ->
+                            BoxWithConstraints(
+                                modifier = Modifier.fillMaxWidth()
+                                    .aspectRatio(1f),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                playerQueue.getOrNull(page)
+                                    ?.let { pageSong ->
                                         Artwork(
-                                            song = slotSong,
-                                            size = 300.dp,
-                                            keepOld = slot == 0,
-                                            modifier = Modifier
-                                                .graphicsLayer {
-                                                    translationX =
-                                                        artworkOffset
-                                                            .value +
-                                                            slot *
-                                                            slotWidth
-                                                }
+                                            song = pageSong,
+                                            size = maxWidth,
+                                            keepOld = page ==
+                                                playerIndex
                                         )
                                     }
-                                }
                             }
                         }
                     }

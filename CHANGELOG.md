@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.9
+- Motion step 4: full-width artwork HorizontalPager, swipe jumps to page, neighbours beyond viewport.
+
 ## 1.2.8
 - Motion step 3 finish: player controls fade/slide second half, mini title rect recorded.
 
