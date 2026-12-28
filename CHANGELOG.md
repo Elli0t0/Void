@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2
+- Search recents FlowRow, Album filter, Tracks result header count.
+
 ## 1.2.1
 - Selection actions overlay bottom, song menu rounded sheet, artwork swipe clipped.
 

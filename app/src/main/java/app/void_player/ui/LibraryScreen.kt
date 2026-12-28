@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
@@ -325,11 +327,16 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                         ?.filter { it.isNotBlank() } ?: emptyList()
                 }
                 if (recent.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.horizontalScroll(
-                            rememberScrollState()
+                    @OptIn(ExperimentalLayoutApi::class)
+                    FlowRow {
+                        Text(
+                            "Recent",
+                            style = MaterialTheme.typography
+                                .titleSmall,
+                            modifier = Modifier.padding(
+                                end = 8.dp, top = 8.dp
+                            )
                         )
-                    ) {
                         recent.forEach { term ->
                             FilterChip(
                                 selected = false,
@@ -343,7 +350,7 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
             }
             if (showSearch && query.isNotBlank()) {
                 Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                    listOf("All", "Title", "Artist").forEachIndexed {
+                    listOf("All", "Title", "Artist", "Album").forEachIndexed {
                         index, label ->
                         FilterChip(
                             selected = searchFilter == index,
@@ -430,6 +437,9 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                         2 -> song.artist.contains(
                             query, ignoreCase = true
                         )
+                        3 -> song.album.contains(
+                            query, ignoreCase = true
+                        )
                         else -> true
                     }
                 } }
@@ -440,6 +450,16 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                             bottom = LocalBottomInset.current + 16.dp
                         )
                 ) {
+                    item(contentType = "header") {
+                        Text(
+                            "Tracks  " + shownResults.size,
+                            style = MaterialTheme.typography
+                                .titleMedium,
+                            modifier = Modifier.padding(
+                                vertical = 8.dp
+                            )
+                        )
+                    }
                     itemsIndexed(
                         shownResults,
                         key = { _, song -> song.id },
