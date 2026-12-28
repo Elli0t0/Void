@@ -321,6 +321,19 @@ fun FullPlayer(
     var userSwiped by remember {
         androidx.compose.runtime.mutableStateOf(false)
     }
+    val preloadContext = LocalContext.current
+    LaunchedEffect(playerIndex, playerQueue) {
+        listOf(
+            playerIndex - 1, playerIndex, playerIndex + 1,
+            playerIndex + 2
+        ).forEach { i ->
+            playerQueue.getOrNull(i)?.let {
+                app.void_player.ui.preloadArtwork(
+                    preloadContext, it
+                )
+            }
+        }
+    }
     LaunchedEffect(playerIndex) {
         if (pager.currentPage == playerIndex) {
             return@LaunchedEffect

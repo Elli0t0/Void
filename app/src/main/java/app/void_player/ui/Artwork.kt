@@ -61,7 +61,13 @@ fun Artwork(
         else -> 1024
     }
     val key = "${song.id}-$px"
-    val cachedBitmap = remember(key) { ArtCache.get(key) }
+    val cachedBitmap = remember(key) {
+        ArtCache.get(key)
+            ?: ArtCache.get("${song.id}-512")
+            ?: ArtCache.get("${song.id}-256")
+            ?: ArtCache.get("${song.id}-128")
+            ?: ArtCache.get("${song.id}-1024")
+    }
     var bitmap by remember(if (keepOld) Unit else key) {
         mutableStateOf(cachedBitmap?.asImageBitmap())
     }
@@ -156,5 +162,30 @@ private fun embeddedBitmap(
         )
     } finally {
         retriever.release()
+    }
+}
+
+suspend fun preloadArtwork(
+    context: android.content.Context,
+    song: Song,
+    px: Int = 512
+) {
+    val key = "${song.id}-$px"
+    if (ArtCache.get(key) != null) return
+    withContext(Dispatchers.IO) {
+        val uri = Uri.parse(
+            "content://media/external/audio/media/${song.id}"
+        )
+        val loaded = runCatching {
+            if (Build.VERSION.SDK_INT >= 29) {
+                context.contentResolver
+                    .loadThumbnail(uri, Size(px, px), null)
+            } else {
+                null
+            }
+        }.getOrNull() ?: runCatching {
+            embeddedBitmap(context, uri, px)
+        }.getOrNull()
+        loaded?.also { ArtCache.put(key, it) }
     }
 }

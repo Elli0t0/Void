@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0
+- Artwork any-size cache placeholder, preload player neighbours.
+
 ## 1.2.10
 - Title follows artwork pager page during swipe.
 
