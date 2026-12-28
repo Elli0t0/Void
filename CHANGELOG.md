@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0
+- Song menu rounded sheet, no drag handle, opaque.
+
 ## 1.4.10
 - Root step 6: selection mode hides mini/tabs, selection bar replaces them.
 

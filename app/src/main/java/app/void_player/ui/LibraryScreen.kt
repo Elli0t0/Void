@@ -694,6 +694,10 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             scrimColor = androidx.compose.ui.graphics.Color.Black
                 .copy(alpha = 0.5f),
             sheetState = sheetState,
+            shape = RoundedCornerShape(
+                topStart = 28.dp, topEnd = 28.dp
+            ),
+            dragHandle = null,
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
                 Column(
