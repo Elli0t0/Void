@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0
+- Queue mini header with current artwork/title, tap returns to player; blurred background cache.
+
 ## 1.1.10
 - Artwork swipe draws previous/current/next covers, offset resets on track change; mini/nav hide while keyboard open.
 

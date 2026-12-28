@@ -881,6 +881,40 @@ private fun QueueList(
         }
     }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        shownQueue.getOrNull(currentIndex)?.let { current ->
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    .clickable { onClose() }
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Artwork(song = current, size = 48.dp)
+                Spacer(modifier = Modifier.size(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        current.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1
+                    )
+                    Text(
+                        current.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Icon(
+                    Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = "Back to player"
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1060,6 +1094,10 @@ private fun QueueList(
 }
 
 
+private object BlurCache :
+    android.util.LruCache<Long, androidx.compose.ui.graphics
+        .ImageBitmap>(8)
+
 @Composable
 private fun BlurredBackground(song: Song) {
     val context = LocalContext.current
@@ -1069,6 +1107,7 @@ private fun BlurredBackground(song: Song) {
         >(null)
     }
     LaunchedEffect(song.id) {
+        BlurCache[song.id]?.let { bitmap = it; return@LaunchedEffect }
         val loaded = withContext(Dispatchers.IO) {
             runCatching {
                 val uri = android.net.Uri.parse(
@@ -1127,7 +1166,10 @@ private fun BlurredBackground(song: Song) {
                 ).asImageBitmap()
             }.getOrNull()
         }
-        if (loaded != null) bitmap = loaded
+        if (loaded != null) {
+            BlurCache.put(song.id, loaded)
+            bitmap = loaded
+        }
     }
     androidx.compose.animation.Crossfade(
         targetState = bitmap,
