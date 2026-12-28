@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.9
+- Root step 2 visible: outer player Surface slides by real height, finger-tracking sheet, no 2400px, no instant black.
+
 ## 1.4.8
 - Root step 4: tab AnimatedContent removed, SaveableStateProvider direct.
 

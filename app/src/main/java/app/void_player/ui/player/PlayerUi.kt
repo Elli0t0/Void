@@ -413,17 +413,17 @@ fun FullPlayer(
     Surface(
         modifier = Modifier
             .fillMaxSize()
+            .graphicsLayer {
+                val e = (expandState?.invoke() ?: 1f)
+                    .coerceIn(0f, 1f)
+                translationY = (1f - e) * size.height
+            }
             .statusBarsPadding(),
         color = Color.Black
     ) {
       Box(
         modifier = Modifier
             .fillMaxSize()
-            .graphicsLayer {
-                val e = (expandState?.invoke() ?: 1f)
-                    .coerceIn(0f, 1f)
-                translationY = (1f - e) * 2400f
-            }
             .onGloballyPositioned { morph.sheet = it }
             .background(Color.Black)
       ) {
