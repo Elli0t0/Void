@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.3
+- Motion prompt step 0: title ghost, queue settle half-open, shuffle restore/pin, menu sheet padding. Drawer pinned bottom, Tracks header pill, top fade.
+
 ## 1.2.2
 - Search recents FlowRow, Album filter, Tracks result header count.
 

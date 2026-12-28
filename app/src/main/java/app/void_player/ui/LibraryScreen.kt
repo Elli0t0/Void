@@ -399,7 +399,20 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth().height(24.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush
+                            .verticalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme
+                                        .background,
+                                    androidx.compose.ui.graphics
+                                        .Color.Transparent
+                                )
+                            )
+                    )
+            )
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalGoTo provides goTo
             ) {
@@ -686,7 +699,7 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                     modifier = Modifier.padding(
                         start = 16.dp,
                         end = 16.dp,
-                        bottom = LocalBottomInset.current + 24.dp
+                        bottom = 12.dp
                     )
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

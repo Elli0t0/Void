@@ -170,7 +170,7 @@ object PlayerController {
         val prefs = context.getSharedPreferences("queue", Context.MODE_PRIVATE)
         _shuffle.value = prefs.getBoolean("shuffle", false)
         _repeatMode.value = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
-        mediaController.shuffleModeEnabled = _shuffle.value
+        mediaController.shuffleModeEnabled = false
         mediaController.repeatMode = _repeatMode.value
     }
 

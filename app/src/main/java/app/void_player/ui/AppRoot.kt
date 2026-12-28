@@ -297,6 +297,7 @@ fun AppRoot() {
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
                 }
+                Spacer(modifier = Modifier.weight(1f))
                 val lightTheme by app.void_player.ui.glass
                     .GlassSettings.lightTheme.collectAsState()
                 androidx.compose.material3.NavigationDrawerItem(

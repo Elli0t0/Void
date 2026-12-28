@@ -535,7 +535,8 @@ fun FullPlayer(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     androidx.compose.animation.AnimatedContent(
-                        targetState = song.id,
+                        targetState = song,
+                        contentKey = { it.id },
                         transitionSpec = {
                             (androidx.compose.animation
                                 .slideInHorizontally { it / 3 } +
@@ -550,16 +551,16 @@ fun FullPlayer(
                                 )
                         },
                         label = "playerTitle"
-                    ) { _ ->
+                    ) { s ->
                         Column {
                             Text(
-                                song.title,
+                                s.title,
                                 style = MaterialTheme.typography
                                     .headlineSmall,
                                 maxLines = 1
                             )
                             Text(
-                                song.artist,
+                                s.artist,
                                 style = MaterialTheme.typography
                                     .bodyLarge,
                                 color = MaterialTheme.colorScheme
@@ -741,8 +742,11 @@ fun FullPlayer(
         }
       }
     }
-    val queueVisible by androidx.compose.runtime
-        .derivedStateOf { (expandState?.invoke() ?: 1f) > 1.01f }
+    val queueVisible by remember {
+        androidx.compose.runtime.derivedStateOf {
+            (expandState?.invoke() ?: 1f) > 1.01f
+        }
+    }
     if (queueVisible) {
         Surface(
             modifier = Modifier.fillMaxSize().statusBarsPadding()
@@ -759,6 +763,7 @@ fun FullPlayer(
         ) {
             QueueList(
                 onClose = { onQueueChange(false) },
+                onOpen = { onQueueChange(true) },
                 expandState = expandState,
                 onQueueDrag = onQueueDrag
             )
@@ -776,6 +781,7 @@ private fun formatTime(ms: Long): String {
 @Composable
 private fun QueueList(
     onClose: () -> Unit,
+    onOpen: () -> Unit = {},
     expandState: (() -> Float)? = null,
     onQueueDrag: (Float) -> Unit = {}
 ) {
@@ -869,14 +875,14 @@ private fun QueueList(
             override suspend fun onPreFling(
                 available: androidx.compose.ui.unit.Velocity
             ): androidx.compose.ui.unit.Velocity {
-                return if (available.y > 500f &&
-                    (expandState?.invoke() ?: 2f) in 1.01f..1.99f
-                ) {
-                    onClose()
-                    available
-                } else {
-                    androidx.compose.ui.unit.Velocity.Zero
+                val e = expandState?.invoke() ?: 2f
+                if (e >= 1.999f) {
+                    return androidx.compose.ui.unit.Velocity.Zero
                 }
+                val close = available.y > 500f ||
+                    (available.y > -500f && e < 1.5f)
+                if (close) onClose() else onOpen()
+                return available
             }
         }
     }
@@ -1087,6 +1093,10 @@ private fun QueueList(
                 label = "Shuffle",
                 icon = Icons.Rounded.Shuffle
             ) {
+                listState.requestScrollToItem(
+                    listState.firstVisibleItemIndex,
+                    listState.firstVisibleItemScrollOffset
+                )
                 PlayerController.toggleShuffle()
             }
         }

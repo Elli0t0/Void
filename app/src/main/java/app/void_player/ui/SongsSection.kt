@@ -131,7 +131,13 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         ) {
             Text(
                 text = visible.size.toString() + " Tracks",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
             )
             Spacer(modifier = Modifier.weight(1f))
             Box {
