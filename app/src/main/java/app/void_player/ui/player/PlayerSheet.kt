@@ -70,9 +70,10 @@ fun PlayerSheet(
         val miniCover = 48.dp
         val fullCover = min(maxWidth - 48.dp, maxHeight * 0.42f)
         val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        val height = constraints.maxHeight.toFloat()
+        val heightPx = constraints.maxHeight.toFloat()
+        val widthPx = constraints.maxWidth.toFloat()
         val travel = with(density) {
-            height - (bottomBarHeight + miniHeight).toPx()
+            heightPx - (bottomBarHeight + miniHeight).toPx()
         }.coerceAtLeast(1f)
 
         val showMini by remember { derivedStateOf { state.progress < 0.3f } }
@@ -83,7 +84,7 @@ fun PlayerSheet(
 
         val drag = rememberDraggableState { dy ->
             val p = state.progress
-            val range = if (p > 1f || (p == 1f && dy < 0f)) height else travel
+            val range = if (p > 1f || (p == 1f && dy < 0f)) heightPx else travel
             state.snap(p - dy / range)
         }
 
@@ -116,7 +117,7 @@ fun PlayerSheet(
                             v > 500f -> kotlin.math.floor(p)
                             else -> kotlin.math.round(p)
                         }.coerceIn(0f, 2f)
-                        val range = if (start > 1f) height else travel
+                        val range = if (start > 1f) heightPx else travel
                         state.animateTo(target, -v / range)
                     }
                 )
@@ -141,7 +142,7 @@ fun PlayerSheet(
                     scaleX = s
                     scaleY = s
                     translationX = lerpF(
-                        12.dp.toPx(), (constraints.maxWidth - fullCover.toPx()) / 2f, t
+                        12.dp.toPx(), (widthPx - fullCover.toPx()) / 2f, t
                     )
                     translationY = lerpF(12.dp.toPx(), (status + 96.dp).toPx(), t)
                 }
