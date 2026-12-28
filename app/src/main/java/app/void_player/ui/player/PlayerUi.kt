@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
@@ -1054,8 +1055,12 @@ private fun QueueList(
                             if (index == currentIndex) {
                                 MaterialTheme.colorScheme.primary
                                     .copy(alpha = 0.12f)
+                                    .compositeOver(
+                                        MaterialTheme.colorScheme
+                                            .background
+                                    )
                             } else {
-                                Color.Transparent
+                                MaterialTheme.colorScheme.background
                             }
                         )
                         .clickable { PlayerController.jumpTo(latestIndex) }

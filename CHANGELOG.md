@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.9
+- Ghost section 7 partial: queue rows opaque background, current tint composited.
+
 ## 1.3.8
 - Ghost sections 4-5: title follows pager no AnimatedContent, artwork keepOld held bitmap.
 
