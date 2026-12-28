@@ -694,7 +694,6 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             scrimColor = androidx.compose.ui.graphics.Color.Black
                 .copy(alpha = 0.5f),
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
                 Column(
