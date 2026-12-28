@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.10
+- Root step 6: selection mode hides mini/tabs, selection bar replaces them.
+
 ## 1.4.9
 - Root step 2 visible: outer player Surface slides by real height, finger-tracking sheet, no 2400px, no instant black.
 

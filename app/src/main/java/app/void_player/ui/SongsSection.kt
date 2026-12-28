@@ -83,6 +83,8 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         mutableStateOf(prefs.getBoolean("sort_reversed", false))
     }
     var selecting by remember { mutableStateOf(false) }
+    val reportSelecting = LocalSelectionMode.current
+    LaunchedEffect(selecting) { reportSelecting(selecting) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     androidx.activity.compose.BackHandler(selecting) {
         selecting = false

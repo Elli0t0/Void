@@ -78,6 +78,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 val LocalBottomInset = compositionLocalOf { 0.dp }
+val LocalSelectionMode = compositionLocalOf<(Boolean) -> Unit> { {} }
 
 private data class Screen(val settings: Boolean, val tab: Tab, val section: Int)
 
@@ -98,6 +99,7 @@ fun AppRoot() {
         .rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
+    var selectingMode by remember { mutableStateOf(false) }
     var showQueue by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val drawerContext = LocalContext.current
@@ -195,7 +197,10 @@ fun AppRoot() {
         }
     }
     val morph = remember { MorphState() }
-    CompositionLocalProvider(LocalMorph provides morph) {
+    CompositionLocalProvider(
+        LocalMorph provides morph,
+        LocalSelectionMode provides { selectingMode = it }
+    ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val sheetHeight = constraints.maxHeight.toFloat()
     var dragStartValue by remember {
@@ -380,7 +385,7 @@ fun AppRoot() {
                     androidx.compose.ui.platform.LocalDensity
                         .current
                 ) > 0
-            if (!imeVisible) Column(
+            if (!imeVisible && !selectingMode) Column(
                 modifier = Modifier
                     .background(
                         MaterialTheme.colorScheme.background
