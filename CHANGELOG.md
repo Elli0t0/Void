@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1
+- Selection actions overlay bottom, song menu rounded sheet, artwork swipe clipped.
+
 ## 1.2.0
 - Queue mini header with current artwork/title, tap returns to player; blurred background cache.
 
