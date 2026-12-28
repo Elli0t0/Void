@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.5
+- Disable flying cover overlay, opaque sheet only, no duplicate cover/title.
+
 ## 1.3.4
 - Ghost fix sections 1-2: opaque sliding player sheet, cover measured in sheet coordinates.
 

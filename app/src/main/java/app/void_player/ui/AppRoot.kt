@@ -594,7 +594,7 @@ fun AppRoot() {
             expandValue > 0f && expandValue < 1f
         }
     }
-    if (morphing && morph.ready) {
+    if (false && morphing && morph.ready) {
         currentSong?.let { song ->
             val from = morph.miniArt!!
             val to = morph.fullArt!!

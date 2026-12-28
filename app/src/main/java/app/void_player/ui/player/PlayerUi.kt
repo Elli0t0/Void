@@ -214,9 +214,7 @@ fun MiniPlayer(
                         }
                     .graphicsLayer {
                         val e = expandState?.invoke() ?: 0f
-                        alpha = if (morph.ready && e > 0f &&
-                            e < 1f
-                        ) 0f else 1f
+                        alpha = 1f
                     }
             )
             Spacer(modifier = Modifier.size(12.dp))
@@ -589,12 +587,7 @@ fun FullPlayer(
                                                         expandState
                                                             ?.invoke()
                                                             ?: 1f
-                                                    alpha = if (
-                                                        morph.ready &&
-                                                        e > 0f && e < 1f &&
-                                                        page ==
-                                                        pager.settledPage
-                                                    ) 0f else 1f
+                                                    alpha = 1f
                                                 }
                                         ) {
                                             Artwork(
