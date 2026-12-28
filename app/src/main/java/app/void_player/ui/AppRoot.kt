@@ -380,7 +380,7 @@ fun AppRoot() {
                     androidx.compose.ui.platform.LocalDensity
                         .current
                 ) > 0
-            if (!imeVisible) Column(
+            if (!imeVisible && expandValue < 0.5f) Column(
                 modifier = Modifier
                     .background(
                         MaterialTheme.colorScheme.background

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0
+- Hide mini/nav when player sheet past halfway, no duplicate mini through sheet.
+
 ## 1.3.10
 - Ghost section 8: accent colour LruCache prepare.
 
