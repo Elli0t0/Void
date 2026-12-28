@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.3
+- Tracks header Shuffle pill.
+
 ## 1.5.2
 - Bottom tabs slide down with player sheet progress, never removed.
 

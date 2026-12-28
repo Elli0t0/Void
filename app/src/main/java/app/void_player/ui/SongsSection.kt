@@ -148,6 +148,18 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             )
             Spacer(modifier = Modifier.weight(1f))
+            Icon(
+                Icons.Rounded.Shuffle,
+                contentDescription = "Shuffle",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable {
+                    if (visible.isNotEmpty()) {
+                        PlayerController.playQueue(
+                            context, visible.shuffled(), 0
+                        )
+                    }
+                }.padding(8.dp)
+            )
             Box {
                 Text(
                     text = stringResource(sort.labelRes) +
