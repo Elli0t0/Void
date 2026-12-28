@@ -216,7 +216,7 @@ fun MiniPlayer(
                         }
                     .graphicsLayer {
                         val e = expandState?.invoke() ?: 0f
-                        alpha = 1f
+                        alpha = if (e > 0f && e < 1f) 0f else 1f
                     }
             )
             Spacer(modifier = Modifier.size(12.dp))
@@ -564,7 +564,9 @@ fun FullPlayer(
                                                         expandState
                                                             ?.invoke()
                                                             ?: 1f
-                                                    alpha = 1f
+                                                    alpha = if (
+                                                        e > 0f && e < 1f
+                                                    ) 0f else 1f
                                                 }
                                         ) {
                                             Artwork(

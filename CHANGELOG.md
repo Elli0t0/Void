@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.4
+- Cover morph overlay enabled, mini/full covers hidden while morphing, one flying cover.
+
 ## 1.5.3
 - Tracks header Shuffle pill.
 
