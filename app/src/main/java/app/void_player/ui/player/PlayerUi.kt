@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.blur
@@ -430,6 +431,9 @@ fun FullPlayer(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(
+                    androidx.compose.foundation.rememberScrollState()
+                )
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {

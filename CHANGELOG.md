@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1
+- Player scrolls in landscape/font scale, no clipped controls.
+
 ## 1.5.0
 - Song menu rounded sheet, no drag handle, opaque.
 
