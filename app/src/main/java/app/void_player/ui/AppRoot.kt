@@ -385,10 +385,6 @@ fun AppRoot() {
                     .background(
                         MaterialTheme.colorScheme.background
                     )
-                    .graphicsLayer {
-                        alpha = 1f - expandValue.coerceAtMost(1f)
-                        translationY = expandValue.coerceAtMost(1f) * 80f
-                    }
             ) {
                 currentSong?.let { song ->
                     Box(
@@ -569,12 +565,6 @@ fun AppRoot() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .drawBehind {
-                        drawRect(
-                            Color.Black,
-                            alpha = expandValue.coerceIn(0f, 1f)
-                        )
-                    }
                     .draggable(
                         dragState,
                         Orientation.Vertical,

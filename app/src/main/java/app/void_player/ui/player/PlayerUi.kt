@@ -130,7 +130,17 @@ class MorphState {
     >(null)
     val ready: Boolean
         get() = miniArt != null && fullArt != null
+    var miniTop by androidx.compose.runtime
+        .mutableFloatStateOf(0f)
+    var sheet: androidx.compose.ui.layout
+        .LayoutCoordinates? = null
 }
+
+fun MorphState.inSheet(
+    child: androidx.compose.ui.layout.LayoutCoordinates
+): androidx.compose.ui.geometry.Rect? =
+    sheet?.takeIf { it.isAttached }
+        ?.localBoundingBoxOf(child, clipBounds = false)
 
 val LocalMorph = androidx.compose.runtime
     .staticCompositionLocalOf { MorphState() }
@@ -152,6 +162,7 @@ fun MiniPlayer(
             delay(1000)
         }
     }
+    val morph = LocalMorph.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(24.dp),
@@ -179,6 +190,11 @@ fun MiniPlayer(
                     }
                 ) { _, dragAmount -> totalX += dragAmount }
             }
+            .onGloballyPositioned {
+                if ((expandState?.invoke() ?: 0f) == 0f) {
+                    morph.miniTop = it.boundsInRoot().top
+                }
+            }
             .clickable { onOpen() }
     ) {
       Column {
@@ -186,7 +202,6 @@ fun MiniPlayer(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val morph = LocalMorph.current
             Artwork(
                 song = song,
                 size = 44.dp,
@@ -402,7 +417,17 @@ fun FullPlayer(
             .statusBarsPadding(),
         color = Color.Transparent
     ) {
-      Box(modifier = Modifier.fillMaxSize()) {
+      Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                val e = (expandState?.invoke() ?: 1f)
+                    .coerceIn(0f, 1f)
+                translationY = (1f - e) * morph.miniTop
+            }
+            .onGloballyPositioned { morph.sheet = it }
+            .background(Color.Black)
+      ) {
         BlurredBackground(song)
         Box(
             modifier = Modifier
@@ -412,14 +437,7 @@ fun FullPlayer(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp)
-                .graphicsLayer {
-                    val e = (expandState?.invoke() ?: 1f)
-                        .coerceIn(0f, 1f)
-                    alpha = ((e - 0.4f) / 0.6f)
-                        .coerceIn(0f, 1f)
-                    translationY = (1f - e) * 48.dp.toPx()
-                },
+                .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Row(
