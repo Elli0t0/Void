@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.3
+- Player title/artist white on blurred background, readable light/dark.
+
 ## 1.3.2
 - Motion step 5: flat selection rows, Back leaves selection.
 

@@ -604,14 +604,14 @@ fun FullPlayer(
                                 s.title,
                                 style = MaterialTheme.typography
                                     .headlineSmall,
+                                color = Color.White,
                                 maxLines = 1
                             )
                             Text(
                                 s.artist,
                                 style = MaterialTheme.typography
                                     .bodyLarge,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = Color.White.copy(alpha = 0.7f),
                                 maxLines = 1
                             )
                         }
