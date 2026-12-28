@@ -945,40 +945,6 @@ private fun QueueList(
         }
     }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        shownQueue.getOrNull(currentIndex)?.let { current ->
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant
-                    )
-                    .clickable { onClose() }
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Artwork(song = current, size = 48.dp)
-                Spacer(modifier = Modifier.size(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        current.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1
-                    )
-                    Text(
-                        current.artist,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-                Icon(
-                    Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = "Back to player"
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1020,7 +986,7 @@ private fun QueueList(
                         confirmValueChange = { value ->
                             if (value != androidx.compose.material3
                                     .SwipeToDismissBoxValue.Settled &&
-                                index != currentIndex
+                                latestIndex != currentIndex
                             ) {
                                 PlayerController.removeFromQueue(latestIndex)
                                 true
@@ -1031,7 +997,8 @@ private fun QueueList(
                     )
                 ReorderableItem(
                     reorderState,
-                    key = queueKeys[index]
+                    key = queueKeys[index],
+                    animateItemModifier = Modifier
                 ) { isDragging ->
                 val lift by androidx.compose.animation.core
                     .animateFloatAsState(

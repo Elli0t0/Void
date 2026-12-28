@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.5
+- Root step 3 queue: animateItemModifier Modifier, current header deleted, swipe latest index.
+
 ## 1.4.4
 - Root step 2 partial: mini drag node never removed at 50%, Scaffold padding stable during drag.
 
