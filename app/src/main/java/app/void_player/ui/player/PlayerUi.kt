@@ -993,14 +993,12 @@ private fun QueueList(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 3.dp)
-                        .clip(RoundedCornerShape(16.dp))
                         .background(
                             if (index == currentIndex) {
-                                MaterialTheme.colorScheme
-                                    .primaryContainer
+                                MaterialTheme.colorScheme.primary
+                                    .copy(alpha = 0.12f)
                             } else {
-                                MaterialTheme.colorScheme.surfaceVariant
+                                Color.Transparent
                             }
                         )
                         .clickable { PlayerController.jumpTo(latestIndex) }

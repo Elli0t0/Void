@@ -592,19 +592,18 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                     }
                 }
             )
-            .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
             .background(
                 if (isCurrent) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    MaterialTheme.colorScheme.primary
+                        .copy(alpha = 0.12f)
                 } else {
-                    MaterialTheme.colorScheme.surfaceVariant
+                    androidx.compose.ui.graphics.Color.Transparent
                 }
             )
-            .padding(8.dp),
+            .padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Artwork(song = song, size = 64.dp)
+        Artwork(song = song, size = 52.dp)
         Spacer(modifier = Modifier.size(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(

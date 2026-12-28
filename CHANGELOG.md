@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.5
+- Motion step 2: flat song/queue rows, current tint only, 52dp artwork.
+
 ## 1.2.4
 - Motion step 1: Tracks list top fade, floating locate/shuffle buttons removed.
 
