@@ -515,13 +515,7 @@ fun FullPlayer(
             }
             Spacer(modifier = Modifier.height(16.dp))
             Box(
-                modifier = Modifier.fillMaxWidth()
-                    .graphicsLayer {
-                        val e = expandState?.invoke() ?: 1f
-                        alpha = if (morph.ready && e > 0f &&
-                            e < 1f
-                        ) 0f else 1f
-                    },
+                modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.animation.AnimatedContent(

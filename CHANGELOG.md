@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.6
+- Cover visible during sheet drag, outer artwork alpha removed.
+
 ## 1.3.5
 - Disable flying cover overlay, opaque sheet only, no duplicate cover/title.
 
