@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
@@ -432,11 +434,11 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
 private fun Modifier.topFade(
     height: androidx.compose.ui.unit.Dp
 ): Modifier = this
-    .androidx.compose.ui.graphics.graphicsLayer {
+    .graphicsLayer {
         compositingStrategy = androidx.compose.ui.graphics
             .CompositingStrategy.Offscreen
     }
-    .androidx.compose.ui.draw.drawWithContent {
+    .drawWithContent {
         drawContent()
         val h = height.toPx()
         drawRect(
