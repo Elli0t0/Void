@@ -237,7 +237,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().topFade(56.dp),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = LocalBottomInset.current + 96.dp)
         ) {
             if (selecting) {

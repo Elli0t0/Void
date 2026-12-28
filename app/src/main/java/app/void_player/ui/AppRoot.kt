@@ -492,24 +492,10 @@ fun AppRoot() {
                         if (selected == Tab.Home) 0 else librarySection
                     ),
                     transitionSpec = {
-                        val dir = if (
-                            targetState.tab.ordinal >=
-                                initialState.tab.ordinal
-                        ) 1 else -1
-                        (androidx.compose.animation.fadeIn(
-                            androidx.compose.animation.core.tween(
-                                180, delayMillis = 60
-                            )
-                        ) + androidx.compose.animation
-                            .slideInHorizontally(
-                                androidx.compose.animation.core
-                                    .tween(240)
-                            ) { dir * it / 12 })
+                        androidx.compose.animation.EnterTransition.None
                             .togetherWith(
-                                androidx.compose.animation.fadeOut(
-                                    androidx.compose.animation.core
-                                        .tween(60)
-                                )
+                                androidx.compose.animation
+                                    .ExitTransition.None
                             )
                     },
                     label = "tab"

@@ -426,12 +426,6 @@ fun FullPlayer(
             .onGloballyPositioned { morph.sheet = it }
             .background(Color.Black)
       ) {
-        BlurredBackground(song)
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.55f))
-        )
         Column(
             modifier = Modifier
                 .fillMaxSize()

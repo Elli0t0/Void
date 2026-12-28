@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.7
+- Ghost sections 4-6 partial: black player sheet no blur gradient, tab transition none, Tracks topFade removed.
+
 ## 1.3.6
 - Cover visible during sheet drag, outer artwork alpha removed.
 
