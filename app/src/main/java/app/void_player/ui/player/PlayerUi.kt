@@ -523,7 +523,7 @@ fun FullPlayer(
                         alpha = if (morph.ready && e > 0f &&
                             e < 1f
                         ) 0f else 1f
-                    }
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.animation.AnimatedContent(
@@ -570,9 +570,10 @@ fun FullPlayer(
                             ) {
                                 playerQueue.getOrNull(page)
                                     ?.let { pageSong ->
+                                        val coverSize = maxWidth
                                         Box(
                                             modifier = Modifier
-                                                .size(maxWidth)
+                                                .size(coverSize)
                                                 .onGloballyPositioned {
                                                     if (page ==
                                                         pager.settledPage
@@ -598,7 +599,7 @@ fun FullPlayer(
                                         ) {
                                             Artwork(
                                                 song = pageSong,
-                                                size = maxWidth,
+                                                size = coverSize,
                                                 keepOld = true
                                             )
                                         }

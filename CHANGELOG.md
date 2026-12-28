@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.4
+- Ghost fix sections 1-2: opaque sliding player sheet, cover measured in sheet coordinates.
+
 ## 1.3.3
 - Player title/artist white on blurred background, readable light/dark.
 
