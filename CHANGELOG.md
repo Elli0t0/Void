@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.7
+- Root step 5 partial: song menu sheet opaque container + scrim.
+
 ## 1.4.6
 - Root step 4 partial: lyrics switch no AnimatedContent fade.
 

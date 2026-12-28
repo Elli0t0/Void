@@ -690,6 +690,9 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             )
         androidx.compose.material3.ModalBottomSheet(
             onDismissRequest = { menuOpen = false },
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            scrimColor = androidx.compose.ui.graphics.Color.Black
+                .copy(alpha = 0.5f),
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurface
