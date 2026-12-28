@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.10
+- Title follows artwork pager page during swipe.
+
 ## 1.2.9
 - Motion step 4: full-width artwork HorizontalPager, swipe jumps to page, neighbours beyond viewport.
 

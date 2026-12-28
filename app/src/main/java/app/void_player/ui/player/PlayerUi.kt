@@ -568,7 +568,9 @@ fun FullPlayer(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     androidx.compose.animation.AnimatedContent(
-                        targetState = song,
+                        targetState = playerQueue.getOrNull(
+                            pager.currentPage
+                        ) ?: song,
                         contentKey = { it.id },
                         transitionSpec = {
                             (androidx.compose.animation
