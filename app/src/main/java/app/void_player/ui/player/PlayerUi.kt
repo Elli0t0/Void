@@ -293,6 +293,7 @@ fun FullPlayer(
     onQueueDrag: (Float) -> Unit = {}
 ) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
+    val morph = LocalMorph.current
     val haptics = androidx.compose.ui.platform
         .LocalHapticFeedback.current
     val artworkOffset = remember {
@@ -440,7 +441,7 @@ fun FullPlayer(
                         alpha = (0.35f + 0.65f * e).coerceIn(0f, 1f)
                     }
                     .onGloballyPositioned {
-                            LocalMorph.current.fullArt =
+                            morph.fullArt =
                                 it.boundsInRoot()
                         }
                     .pointerInput(song.id) {
