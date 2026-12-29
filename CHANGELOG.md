@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.9
+- Selection mode hides player sheet, selection bar only.
+
 ## 1.6.8
 - Mini geometry no longer double-counts tabs inside Scaffold content.
 
