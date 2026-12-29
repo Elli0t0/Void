@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.10
+- Root step 6: queue nested scroll up while partial, row placement animation no fade, occurrence keys/header already single.
+
 ## 1.5.9
 - Root step 5: one song menu hoisted to root, rows only set request; selection already replaces mini/tabs.
 

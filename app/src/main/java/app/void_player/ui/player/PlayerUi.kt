@@ -904,8 +904,9 @@ private fun QueueList(
             ): androidx.compose.ui.geometry.Offset {
                 val atTop = listState.firstVisibleItemIndex == 0 &&
                     listState.firstVisibleItemScrollOffset == 0
-                return if (available.y > 0f && atTop &&
-                    (expandState?.invoke() ?: 2f) > 1f
+                val eNow = expandState?.invoke() ?: 2f
+                return if ((available.y > 0f && atTop && eNow > 1f) ||
+                    (available.y < 0f && eNow < 2f && eNow > 1f)
                 ) {
                     onQueueDrag(available.y)
                     available
@@ -996,7 +997,16 @@ private fun QueueList(
                 ReorderableItem(
                     reorderState,
                     key = queueKeys[index],
-                    animateItemModifier = Modifier
+                    animateItemModifier = Modifier.animateItem(
+                        fadeInSpec = null,
+                        fadeOutSpec = null,
+                        placementSpec =
+                            androidx.compose.animation.core.spring(
+                                stiffness =
+                                    androidx.compose.animation.core
+                                        .Spring.StiffnessMediumLow
+                            )
+                    )
                 ) { isDragging ->
                 val lift by androidx.compose.animation.core
                     .animateFloatAsState(
