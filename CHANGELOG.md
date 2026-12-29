@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.8
+- Mini spacer removed, mini directly above tabs, Tracks bottom padding 88dp.
+
 ## 1.7.7
 - Bottom bar removed when player open, no black empty bottom.
 

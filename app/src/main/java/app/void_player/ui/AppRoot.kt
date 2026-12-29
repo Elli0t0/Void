@@ -370,11 +370,6 @@ fun AppRoot() {
                         MaterialTheme.colorScheme.background
                     )
             ) {
-                if (currentSong != null) {
-                    androidx.compose.foundation.layout.Spacer(
-                        Modifier.height(72.dp)
-                    )
-                }
                 androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(32.dp),
