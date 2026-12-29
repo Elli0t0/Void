@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.7
+- Controls use full remaining height below title, title one line ellipsis.
+
 ## 1.6.6
 - Cleanup: MiniPlayer and MorphState deleted, one sheet tree only.
 

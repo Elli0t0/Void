@@ -46,7 +46,7 @@ class PlayerGeometry(
     fun controls(e: Float): Rect {
         val c = cover(e, 0f)
         return if (land) Rect(c.right + dp(24), c.top + dp(72), w - dp(24), h - nav)
-        else Rect(dp(24), c.bottom + dp(104), w - dp(24), c.bottom + dp(374))
+        else Rect(dp(24), c.bottom + dp(88), w - dp(24), h - nav)
     }
     fun header(e: Float) = cover(e, 0f).let { Rect(0f, it.top - dp(56), w, it.top) }
     fun panel(e: Float, q: Float) = sheet(e).height.let {
