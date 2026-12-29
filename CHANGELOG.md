@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.0
+- Scaffold padding applied, mini player above tabs again.
+
 ## 1.6.9
 - Selection mode hides player sheet, selection bar only.
 
