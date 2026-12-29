@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.9
+- Swipe down no mid-drag relayout, spring threshold fixed.
+
 ## 1.7.8
 - Mini spacer removed, mini directly above tabs, Tracks bottom padding 88dp.
 

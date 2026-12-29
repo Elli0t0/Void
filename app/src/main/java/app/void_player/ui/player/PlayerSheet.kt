@@ -68,7 +68,7 @@ class PlayerSheetState(private val scope: CoroutineScope) {
         job = scope.launch {
             Animatable(p).animateTo(
                 target,
-                spring(dampingRatio = 0.9f, stiffness = 300f),
+                spring(dampingRatio = 1f, stiffness = 400f, visibilityThreshold = 0.0005f),
                 velocity
             ) { p = value.coerceIn(0f, 2f) }
         }

@@ -364,7 +364,7 @@ fun AppRoot() {
                     androidx.compose.ui.platform.LocalDensity
                         .current
                 ) > 0
-            if (!imeVisible && !selectingMode && sheet.p < 0.9f) Column(
+            if (!imeVisible && !selectingMode) Column(
                 modifier = Modifier
                     .background(
                         MaterialTheme.colorScheme.background
