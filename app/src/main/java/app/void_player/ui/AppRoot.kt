@@ -224,7 +224,8 @@ fun AppRoot() {
                 drawerContainerColor =
                     MaterialTheme.colorScheme.surface,
                 drawerContentColor =
-                    MaterialTheme.colorScheme.onSurface
+                    MaterialTheme.colorScheme.onSurface,
+                drawerTonalElevation = 0.dp
             ) {
                 Text(
                     "Void",

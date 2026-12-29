@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.2
+- Drawer and menu tonal elevation zero, opaque surfaces.
+
 ## 1.7.1
 - Queue current row shows Playing now, no duplicate title.
 

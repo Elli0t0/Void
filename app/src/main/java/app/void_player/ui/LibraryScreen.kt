@@ -864,7 +864,8 @@ androidx.compose.material3.ModalBottomSheet(
         topStart = 28.dp, topEnd = 28.dp
     ),
     dragHandle = null,
-    contentColor = MaterialTheme.colorScheme.onSurface
+    contentColor = MaterialTheme.colorScheme.onSurface,
+    tonalElevation = 0.dp
 ) {
         Column(
             modifier = Modifier.padding(
