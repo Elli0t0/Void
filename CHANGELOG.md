@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.7
+- Root step 3 cutover: PlayerSheetState drives expand, segment drag/settle, flying morph overlay deleted, covers always visible.
+
 ## 1.5.6
 - Swipe down: player no longer scrollable (it ate the drag), mini hidden while sheet open, cover capped for landscape.
 

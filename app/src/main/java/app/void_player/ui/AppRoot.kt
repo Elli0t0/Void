@@ -74,6 +74,7 @@ import app.void_player.ui.player.MiniPlayer
 import androidx.compose.ui.draw.drawBehind
 import app.void_player.ui.player.MorphState
 import app.void_player.ui.player.LocalMorph
+import app.void_player.ui.player.rememberPlayerSheetState
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
@@ -155,40 +156,22 @@ fun AppRoot() {
         }
     }
     // One gesture value: 0 mini, 1 player, 2 queue.
-    var expandValue by remember {
-        androidx.compose.runtime.mutableFloatStateOf(0f)
-    }
-    var expandJob by remember {
-        mutableStateOf<kotlinx.coroutines.Job?>(null)
-    }
-    val sheetScope = rememberCoroutineScope()
+    val sheet = rememberPlayerSheetState()
+    val expandValue: Float get() = sheet.p
     fun setExpandTarget(target: Float, velocity: Float = 0f) {
         showFullPlayer = target > 0f
         showQueue = target > 1f
-        expandJob?.cancel()
-        expandJob = sheetScope.launch {
-            val anim = Animatable(expandValue)
-            anim.animateTo(
-                target,
-                androidx.compose.animation.core.spring(
-                    dampingRatio = 1f,
-                    stiffness = 400f
-                ),
-                initialVelocity = velocity
-            ) {
-                expandValue = value.coerceIn(0f, 2f)
-            }
-        }
+        sheet.animateTo(target, velocity)
     }
     fun setPlayer(open: Boolean) {
         setExpandTarget(if (open) 1f else 0f)
     }
     PredictiveBackHandler(enabled = showFullPlayer) { progress ->
         try {
-            expandJob?.cancel()
+            sheet.stop()
             val start = if (showQueue) 2f else 1f
             progress.collect { event ->
-                expandValue = start - event.progress
+                sheet.snap(start - event.progress)
             }
             setExpandTarget(start - 1f)
         } catch (e: CancellationException) {
@@ -207,36 +190,24 @@ fun AppRoot() {
         androidx.compose.runtime.mutableFloatStateOf(0f)
     }
     val dragState = rememberDraggableState { dy ->
-        expandValue = (expandValue - dy / sheetHeight)
-            .coerceIn(0f, 2f)
+        var rest = dy - sheet.dragBy(dy, sheetHeight, sheetHeight)
+        if (rest != 0f) sheet.dragBy(rest, sheetHeight, sheetHeight)
     }
-    val miniDragState = rememberDraggableState { dy ->
-        expandValue = (expandValue - dy / sheetHeight)
-            .coerceIn(0f, 1f)
-    }
+    val miniDragState = dragState
     val onDragStarted: () -> Unit = {
-        expandJob?.cancel()
+        sheet.stop()
         dragStartValue = expandValue
     }
     val onDragStopped: suspend kotlinx.coroutines.CoroutineScope.(Float) -> Unit = { velocity ->
-        val target = when {
-            velocity < -500f ->
-                kotlin.math.ceil(expandValue)
-                    .coerceIn(1f, 2f)
-            velocity > 500f ->
-                kotlin.math.floor(expandValue)
-                    .coerceIn(0f, 1f)
-            else -> kotlin.math.round(expandValue)
-        }
-        if (abs(expandValue - dragStartValue) *
-            sheetHeight > 60f
-        ) {
+        if (abs(expandValue - dragStartValue) * sheetHeight > 60f) {
             haptics.performHapticFeedback(
                 androidx.compose.ui.hapticfeedback
                     .HapticFeedbackType.TextHandleMove
             )
         }
-        setExpandTarget(target, -velocity / sheetHeight)
+        showFullPlayer = expandValue > 0f
+        showQueue = expandValue > 1f
+        sheet.settle(velocity, sheetHeight, sheetHeight)
     }
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
@@ -566,77 +537,12 @@ fun AppRoot() {
                         setExpandTarget(if (open) 2f else 1f)
                     },
                     onQueueDrag = { delta ->
-                        expandJob?.cancel()
-                        expandValue = (expandValue -
-                            delta / sheetHeight)
-                            .coerceIn(1f, 2f)
+                        sheet.snap(
+                            (expandValue - delta / sheetHeight)
+                                .coerceIn(1f, 2f)
+                        )
                     }
                 )
-            }
-        }
-    }
-    val morphing by remember {
-        androidx.compose.runtime.derivedStateOf {
-            expandValue > 0f && expandValue < 1f
-        }
-    }
-    if (morphing && morph.ready) {
-        currentSong?.let { song ->
-            val from = morph.miniArt!!
-            val to = morph.fullArt!!
-            val density = androidx.compose.ui.platform
-                .LocalDensity.current
-            Artwork(
-                song = song,
-                size = with(density) { to.width.toDp() },
-                keepOld = true,
-                modifier = Modifier.graphicsLayer {
-                    val e = expandValue.coerceIn(0f, 1f)
-                    val r = androidx.compose.ui.geometry
-                        .lerp(from, to, e)
-                    transformOrigin = androidx.compose.ui.graphics
-                        .TransformOrigin(0f, 0f)
-                    translationX = r.left
-                    translationY = r.top
-                    scaleX = r.width / to.width
-                    scaleY = scaleX
-                    shape = RoundedCornerShape(
-                        10.dp.toPx() / scaleX
-                    )
-                    clip = true
-                }
-            )
-            val fromT = morph.miniTitle
-            val toT = morph.fullTitle
-            if (fromT != null && toT != null) {
-                Column(
-                    modifier = Modifier.graphicsLayer {
-                        val e = expandValue.coerceIn(0f, 1f)
-                        val r = androidx.compose.ui.geometry
-                            .lerp(fromT, toT, e)
-                        transformOrigin = androidx.compose.ui
-                            .graphics.TransformOrigin(0f, 0f)
-                        translationX = r.left
-                        translationY = r.top
-                        val sc = 0.7f + 0.3f * e
-                        scaleX = sc
-                        scaleY = sc
-                    }
-                ) {
-                    Text(
-                        song.title,
-                        style = MaterialTheme.typography
-                            .headlineSmall,
-                        color = Color.White,
-                        maxLines = 1
-                    )
-                    Text(
-                        song.artist,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.7f),
-                        maxLines = 1
-                    )
-                }
             }
         }
     }

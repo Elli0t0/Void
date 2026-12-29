@@ -215,7 +215,7 @@ fun MiniPlayer(
                         }
                     .graphicsLayer {
                         val e = expandState?.invoke() ?: 0f
-                        alpha = if (e > 0f && e < 1f) 0f else 1f
+                        alpha = 1f
                     }
             )
             Spacer(modifier = Modifier.size(12.dp))
@@ -228,7 +228,7 @@ fun MiniPlayer(
                     }
                     .graphicsLayer {
                         val e = expandState?.invoke() ?: 0f
-                        alpha = if (e > 0f && e < 1f) 0f else 1f
+                        alpha = 1f
                     }
             ) {
                 Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -565,9 +565,7 @@ fun FullPlayer(
                                                         expandState
                                                             ?.invoke()
                                                             ?: 1f
-                                                    alpha = if (
-                                                        e > 0f && e < 1f
-                                                    ) 0f else 1f
+                                                    alpha = 1f
                                                 }
                                         ) {
                                             Artwork(
