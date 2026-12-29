@@ -157,7 +157,6 @@ fun AppRoot() {
     }
     // One gesture value: 0 mini, 1 player, 2 queue.
     val sheet = rememberPlayerSheetState()
-    val expandValue: Float get() = sheet.p
     fun setExpandTarget(target: Float, velocity: Float = 0f) {
         showFullPlayer = target > 0f
         showQueue = target > 1f
@@ -196,17 +195,17 @@ fun AppRoot() {
     val miniDragState = dragState
     val onDragStarted: () -> Unit = {
         sheet.stop()
-        dragStartValue = expandValue
+        dragStartValue = sheet.p
     }
     val onDragStopped: suspend kotlinx.coroutines.CoroutineScope.(Float) -> Unit = { velocity ->
-        if (abs(expandValue - dragStartValue) * sheetHeight > 60f) {
+        if (abs(sheet.p - dragStartValue) * sheetHeight > 60f) {
             haptics.performHapticFeedback(
                 androidx.compose.ui.hapticfeedback
                     .HapticFeedbackType.TextHandleMove
             )
         }
-        showFullPlayer = expandValue > 0f
-        showQueue = expandValue > 1f
+        showFullPlayer = sheet.p > 0f
+        showQueue = sheet.p > 1f
         sheet.settle(velocity, sheetHeight, sheetHeight)
     }
     androidx.compose.material3.ModalNavigationDrawer(
@@ -366,7 +365,7 @@ fun AppRoot() {
                     Box(
                         modifier = Modifier
                             .graphicsLayer {
-                                alpha = if (expandValue > 0f) 0f else 1f
+                                alpha = if (sheet.p > 0f) 0f else 1f
                             }
                             .draggable(
                             miniDragState,
@@ -379,7 +378,7 @@ fun AppRoot() {
                             song = song,
                             backdrop = backdrop,
                             onOpen = { setPlayer(true) },
-                            expandState = { expandValue }
+                            expandState = { sheet.p }
                         )
                     }
                 }
@@ -390,7 +389,7 @@ fun AppRoot() {
                         .fillMaxWidth()
                         .graphicsLayer {
                             translationY = size.height *
-                                expandValue.coerceIn(0f, 1f)
+                                sheet.p.coerceIn(0f, 1f)
                         }
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -514,7 +513,7 @@ fun AppRoot() {
     }
     val playerVisible by remember {
         androidx.compose.runtime.derivedStateOf {
-            expandValue > 0f
+            sheet.p > 0f
         }
     }
     if (playerVisible) {
@@ -532,13 +531,13 @@ fun AppRoot() {
                 FullPlayer(
                     song = song,
                     onClose = { setPlayer(false) },
-                    expandState = { expandValue },
+                    expandState = { sheet.p },
                     onQueueChange = { open ->
                         setExpandTarget(if (open) 2f else 1f)
                     },
                     onQueueDrag = { delta ->
                         sheet.snap(
-                            (expandValue - delta / sheetHeight)
+                            (sheet.p - delta / sheetHeight)
                                 .coerceIn(1f, 2f)
                         )
                     }

@@ -600,12 +600,10 @@ fun FullPlayer(
                         .graphicsLayer {
                             val o = pager.currentPageOffsetFraction
                             val e = expandState?.invoke() ?: 1f
-                            alpha = if (e > 0f && e < 1f) {
-                                0f
-                            } else {
+                            alpha = 
                                 (1f - 2f * kotlin.math.abs(o))
                                     .coerceIn(0f, 1f)
-                            }
+                            
                             translationX = -o * size.width
                         }
                 ) {
