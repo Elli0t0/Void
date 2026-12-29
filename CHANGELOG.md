@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.8
+- Mini geometry no longer double-counts tabs inside Scaffold content.
+
 ## 1.6.7
 - Controls use full remaining height below title, title one line ellipsis.
 
