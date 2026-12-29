@@ -11,15 +11,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
-import androidx.compose.ui.util.lerp as lerpF
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -94,37 +90,46 @@ fun rememberPlayerSheetState(): PlayerSheetState {
 fun PlayerSheet(
     state: PlayerSheetState,
     bottomBarHeight: Dp,
-    mini: @Composable () -> Unit,   // no artwork; starts 72.dp from the left
-    full: @Composable (coverSize: Dp) -> Unit,
-    cover: @Composable (size: Dp) -> Unit,
-    queue: @Composable () -> Unit
+    cover: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+    controls: @Composable () -> Unit,
+    miniRow: @Composable () -> Unit,
+    queue: @Composable () -> Unit,
+    nowPlaying: @Composable () -> Unit
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
-        val miniHeight = 72.dp
-        val miniCover = 48.dp
-        val fullCover = min(maxWidth - 48.dp, maxHeight * 0.42f)
-        val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        val heightPx = constraints.maxHeight.toFloat()
         val widthPx = constraints.maxWidth.toFloat()
-        val travel = with(density) {
-            heightPx - (bottomBarHeight + miniHeight).toPx()
-        }.coerceAtLeast(1f)
-
-        val showMini by remember { derivedStateOf { state.progress < 0.3f } }
-        val showFull by remember { derivedStateOf { state.progress >= 0.3f } }
-        val showQueue by remember { derivedStateOf { state.progress > 1f } }
-        val isOpen by remember { derivedStateOf { state.progress > 0f } }
-        var start by remember { mutableFloatStateOf(0f) }
-
-        val drag = rememberDraggableState { dy ->
-            val p = state.progress
-            val range = if (p > 1f || (p == 1f && dy < 0f)) heightPx else travel
-            state.snap(p - dy / range)
+        val heightPx = constraints.maxHeight.toFloat()
+        val miniHeight = 72.dp
+        val status = WindowInsets.statusBars
+            .asPaddingValues().calculateTopPadding()
+        val geo = with(density) {
+            sheetGeometry(
+                p = state.p,
+                widthPx = widthPx,
+                heightPx = heightPx,
+                miniHeightPx = miniHeight.toPx(),
+                tabsHeightPx = bottomBarHeight.toPx(),
+                statusPx = status.toPx(),
+                padPx = 24.dp.toPx(),
+                barPx = 56.dp.toPx(),
+                titleHeightPx = 72.dp.toPx(),
+                controlsHeightPx = 220.dp.toPx(),
+                gapPx = 16.dp.toPx(),
+                maxCoverPx = 360.dp.toPx()
+            )
         }
-
-        PredictiveBackHandler(enabled = isOpen) { events ->
-            val from = if (state.progress > 1f) 2f else 1f
+        val travel01 = (heightPx - with(density) {
+            (bottomBarHeight + miniHeight).toPx()
+        }).coerceAtLeast(1f)
+        val drag = rememberDraggableState { dy ->
+            var rest = dy
+            rest -= state.dragBy(rest, travel01, heightPx)
+            if (rest != 0f) state.dragBy(rest, travel01, heightPx)
+        }
+        PredictiveBackHandler(enabled = state.p > 0f) { events ->
+            val from = if (state.p > 1f) 2f else 1f
             try {
                 events.collect { state.snap(from - it.progress) }
                 state.animateTo(from - 1f)
@@ -133,61 +138,109 @@ fun PlayerSheet(
                 throw e
             }
         }
-
-        val miniColor = MaterialTheme.colorScheme.surfaceVariant
         Box(
             Modifier
                 .fillMaxSize()
-                .offset {
-                    val e = state.progress.coerceIn(0f, 1f)
-                    IntOffset(0, (travel * (1f - e)).roundToInt())
-                }
                 .draggable(
                     drag, Orientation.Vertical,
-                    onDragStarted = { state.stop(); start = state.progress },
+                    onDragStarted = { state.stop() },
                     onDragStopped = { v ->
-                        val p = state.progress
-                        val target = when {
-                            v < -500f -> kotlin.math.ceil(p)
-                            v > 500f -> kotlin.math.floor(p)
-                            else -> kotlin.math.round(p)
-                        }.coerceIn(0f, 2f)
-                        val range = if (start > 1f) heightPx else travel
-                        state.animateTo(target, -v / range)
+                        state.settle(v, travel01, heightPx)
                     }
                 )
-                .graphicsLayer { clip = true }
-                .background(Color.Black)
         ) {
-            // Opaque colour change instead of two layers cross-fading
+            // Opaque sheet surface, layout-phase offset only.
             Box(
-                Modifier.fillMaxSize().graphicsLayer {
-                    alpha = 1f - state.progress.coerceIn(0f, 1f)
-                }.background(miniColor)
-            )
-            if (showMini) Box(Modifier.fillMaxWidth().height(miniHeight)) { mini() }
-            if (showFull) full(fullCover)
-
-            // The only cover
-            Box(
-                Modifier.size(fullCover).graphicsLayer {
-                    val t = state.progress.coerceIn(0f, 1f)
-                    val s = lerpF(miniCover.toPx() / fullCover.toPx(), 1f, t)
-                    transformOrigin = TransformOrigin(0f, 0f)
-                    scaleX = s
-                    scaleY = s
-                    translationX = lerpF(
-                        12.dp.toPx(), (widthPx - fullCover.toPx()) / 2f, t
+                Modifier
+                    .fillMaxWidth()
+                    .offset { IntOffset(0, geo.sheetTop.roundToInt()) }
+                    .height(with(density) {
+                        (heightPx - geo.sheetTop).toDp()
+                    })
+                    .background(
+                        MaterialTheme.colorScheme.surfaceContainer
                     )
-                    translationY = lerpF(12.dp.toPx(), (status + 96.dp).toPx(), t)
-                }
-            ) { cover(fullCover) }
-
-            if (showQueue) Box(
-                Modifier.fillMaxSize().graphicsLayer {
-                    translationY = (2f - state.progress) * size.height
-                }.background(MaterialTheme.colorScheme.background)
-            ) { queue() }
+            )
+            Box(
+                Modifier
+                    .offset {
+                        IntOffset(
+                            geo.cover.left.roundToInt(),
+                            geo.cover.top.roundToInt()
+                        )
+                    }
+                    .size(with(density) {
+                        geo.cover.width.toDp()
+                    })
+            ) { cover() }
+            Box(
+                Modifier
+                    .offset {
+                        IntOffset(
+                            geo.title.left.roundToInt(),
+                            geo.title.top.roundToInt()
+                        )
+                    }
+                    .width(with(density) { geo.title.width.toDp() })
+            ) { title() }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .offset {
+                        IntOffset(
+                            0,
+                            (geo.title.bottom + with(density) {
+                                16.dp.toPx()
+                            }).roundToInt()
+                        )
+                    }
+                    .graphicsLayer {
+                        alpha = ((state.e - 0.55f) / 0.45f)
+                            .coerceIn(0f, 1f)
+                    }
+            ) { controls() }
+            if (state.e < 0.34f) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(miniHeight)
+                        .offset {
+                            IntOffset(0, geo.sheetTop.roundToInt())
+                        }
+                        .graphicsLayer {
+                            alpha = (1f - state.e * 3f)
+                                .coerceIn(0f, 1f)
+                        }
+                ) { miniRow() }
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .offset {
+                        IntOffset(
+                            0,
+                            (statusPx(density, status)).roundToInt()
+                        )
+                    }
+                    .graphicsLayer { alpha = state.e }
+            ) { nowPlaying() }
+            if (state.q > 0f) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .offset {
+                            IntOffset(0, geo.queueTop.roundToInt())
+                        }
+                        .background(
+                            MaterialTheme.colorScheme.background
+                        )
+                ) { queue() }
+            }
         }
     }
 }
+
+private fun statusPx(
+    density: androidx.compose.ui.unit.Density,
+    status: Dp
+): Float = with(density) { status.toPx() }
