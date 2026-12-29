@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.6
+- Revert bottom geometry, mini/player restored.
+
 ## 1.7.5
 - Bottom geometry: sheet uses full height, mini above tabs, player to bottom edge.
 

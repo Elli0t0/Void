@@ -451,7 +451,7 @@ fun AppRoot() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
+                .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
                 .layerBackdrop(backdrop),
             contentAlignment = Alignment.Center
@@ -491,7 +491,7 @@ fun AppRoot() {
         FullPlayer(
             song = song,
             sheet = sheet,
-            tabsPx = tabsPx,
+            tabsPx = 0f,
             onClose = { setPlayer(false) },
             expandState = { sheet.p },
             onQueueChange = { open ->
