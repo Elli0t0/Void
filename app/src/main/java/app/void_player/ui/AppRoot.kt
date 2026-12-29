@@ -485,7 +485,7 @@ fun AppRoot() {
                         onSettings = { showSettings = true }
                     )
                 }
-    currentSong?.let { song ->
+    if (!selectingMode) currentSong?.let { song ->
         FullPlayer(
             song = song,
             sheet = sheet,
