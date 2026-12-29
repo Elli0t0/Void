@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.5
+- Bottom geometry: sheet uses full height, mini above tabs, player to bottom edge.
+
 ## 1.7.4
 - Tracks empty bottom row removed, bottom padding 16dp.
 
