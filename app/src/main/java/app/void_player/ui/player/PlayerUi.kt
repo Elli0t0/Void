@@ -796,7 +796,11 @@ private fun QueueList(
                     Spacer(modifier = Modifier.size(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            song.title,
+                            if (index == currentIndex) {
+                                "Playing now"
+                            } else {
+                                song.title
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             color = if (index == currentIndex) {
                                 MaterialTheme.colorScheme.primary

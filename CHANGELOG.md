@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1
+- Queue current row shows Playing now, no duplicate title.
+
 ## 1.7.0
 - Scaffold padding applied, mini player above tabs again.
 
