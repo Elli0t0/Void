@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.4
+- Tracks empty bottom row removed, bottom padding 16dp.
+
 ## 1.7.3
 - Queue panel opaque surface background.
 
