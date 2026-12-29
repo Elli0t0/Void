@@ -101,6 +101,7 @@ fun AppRoot() {
     val drawerScope = rememberCoroutineScope()
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     var selectingMode by remember { mutableStateOf(false) }
+    var menuRequest by remember { mutableStateOf<SongMenuRequest?>(null) }
     var showQueue by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val drawerContext = LocalContext.current
@@ -188,7 +189,8 @@ fun AppRoot() {
     val morph = remember { MorphState() }
     CompositionLocalProvider(
         LocalMorph provides morph,
-        LocalSelectionMode provides { selectingMode = it }
+        LocalSelectionMode provides { selectingMode = it },
+        LocalSongMenu provides { menuRequest = it }
     ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val sheetHeight = constraints.maxHeight.toFloat()
@@ -551,6 +553,9 @@ fun AppRoot() {
                 )
             }
         }
+    }
+    menuRequest?.let { request ->
+        SongMenuSheet(request) { menuRequest = null }
     }
     }
     }

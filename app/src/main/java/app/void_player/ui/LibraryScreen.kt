@@ -567,11 +567,11 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
 @Composable
 fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepository, isFavorite: Boolean, isCurrent: Boolean = false, isPlaying: Boolean = false, onLongPress: (() -> Unit)? = null) {
     val context = LocalContext.current
-    var menuOpen by remember { mutableStateOf(false) }
     var playlistPicker by remember { mutableStateOf(false) }
     var tagEditor by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val goTo = LocalGoTo.current
+    val openMenu = LocalSongMenu.current
     val haptics = androidx.compose.ui.platform
         .LocalHapticFeedback.current
     Box {
@@ -588,7 +588,13 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
                     if (onLongPress != null) {
                         onLongPress()
                     } else {
-                        menuOpen = true
+                        openMenu(
+                            SongMenuRequest(
+                                song, isFavorite, repository, goTo,
+                                { playlistPicker = true },
+                                { tagEditor = true }
+                            )
+                        )
                     }
                 }
             )
@@ -679,141 +685,18 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             Icons.Filled.MoreVert,
             contentDescription = null,
             modifier = Modifier
-                .clickable { menuOpen = true }
+                .clickable {
+                        openMenu(
+                            SongMenuRequest(
+                                song, isFavorite, repository,
+                                goTo,
+                                { playlistPicker = true },
+                                { tagEditor = true }
+                            )
+                        )
+                    }
                 .padding(4.dp)
         )
-    }
-    if (menuOpen) {
-        val sheetState = androidx.compose.material3
-            .rememberModalBottomSheetState(
-                skipPartiallyExpanded = true
-            )
-        androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = { menuOpen = false },
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            scrimColor = androidx.compose.ui.graphics.Color.Black
-                .copy(alpha = 0.5f),
-            sheetState = sheetState,
-            shape = RoundedCornerShape(
-                topStart = 28.dp, topEnd = 28.dp
-            ),
-            dragHandle = null,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ) {
-                Column(
-                    modifier = Modifier.padding(
-                        start = 16.dp,
-                        end = 16.dp,
-                        bottom = 12.dp
-                    )
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Artwork(song = song, size = 64.dp)
-                        Spacer(modifier = Modifier.size(12.dp))
-                        Column {
-                            Text(
-                                song.title,
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                maxLines = 1
-                            )
-                            Text(
-                                song.artist,
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
-                                maxLines = 1
-                            )
-                            Text(
-                                song.album,
-                                style = MaterialTheme.typography
-                                    .bodySmall,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    listOf(
-                        stringResource(R.string.play_next) to {
-                            PlayerController.playNext(context, song)
-                        },
-                        stringResource(R.string.add_to_queue) to {
-                            PlayerController.addToQueue(context, song)
-                        },
-                        "Go to Album" to { goTo(1, song.album) },
-                        "Go to Artist" to { goTo(2, song.artist) },
-                        "Go to Folder" to {
-                            goTo(3, song.folder.ifEmpty { "/" })
-                        },
-                        stringResource(
-                            if (isFavorite) {
-                                R.string.unfavorite
-                            } else {
-                                R.string.favorite
-                            }
-                        ) to {
-                            scope.launch {
-                                repository.setFavorite(
-                                    song.id, !isFavorite
-                                )
-                            }
-                        },
-                        stringResource(R.string.add_to_playlist) to {
-                            playlistPicker = true
-                        },
-                        stringResource(R.string.edit_tags) to {
-                            tagEditor = true
-                        }
-                    ).forEachIndexed { menuIndex, (label, action) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable {
-                                    scope.launch {
-                                        sheetState.hide()
-                                    }.invokeOnCompletion {
-                                        menuOpen = false
-                                        action()
-                                    }
-                                }
-                                .padding(
-                                    horizontal = 8.dp,
-                                    vertical = 12.dp
-                                ),
-                            verticalAlignment =
-                                Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                listOf(
-                                    Icons.Rounded.SkipNext,
-                                    Icons.Rounded.QueueMusic,
-                                    Icons.Rounded.Album,
-                                    Icons.Rounded.Person,
-                                    Icons.Rounded.Folder,
-                                    Icons.Rounded.Favorite,
-                                    Icons.Rounded.PlaylistAdd,
-                                    Icons.Rounded.Edit
-                                )[menuIndex],
-                                contentDescription = label,
-                                tint = MaterialTheme.colorScheme
-                                    .onSurfaceVariant
-                            )
-                            Spacer(
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                label,
-                                style = MaterialTheme.typography
-                                    .bodyLarge
-                            )
-                        }
-                    }
-                }
-        }
     }
     if (tagEditor) {
         var title by remember(song.id) { mutableStateOf(song.title) }
@@ -894,6 +777,163 @@ fun SongRow(song: Song, songs: List<Song>, index: Int, repository: SongRepositor
             }
         }
     }
+    }
+}
+
+data class SongMenuRequest(
+    val song: Song,
+    val isFavorite: Boolean,
+    val repository: SongRepository,
+    val goTo: (Int, String) -> Unit,
+    val onPlaylist: () -> Unit,
+    val onTags: () -> Unit
+)
+
+val LocalSongMenu =
+    androidx.compose.runtime.staticCompositionLocalOf<
+        (SongMenuRequest) -> Unit> { {} }
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun SongMenuSheet(request: SongMenuRequest, onDismiss: () -> Unit) {
+    val song = request.song
+    val isFavorite = request.isFavorite
+    val repository = request.repository
+    val goTo = request.goTo
+    val onPlaylist = request.onPlaylist
+    val onTags = request.onTags
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+val sheetState = androidx.compose.material3
+    .rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
+androidx.compose.material3.ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+    scrimColor = androidx.compose.ui.graphics.Color.Black
+        .copy(alpha = 0.5f),
+    sheetState = sheetState,
+    shape = RoundedCornerShape(
+        topStart = 28.dp, topEnd = 28.dp
+    ),
+    dragHandle = null,
+    contentColor = MaterialTheme.colorScheme.onSurface
+) {
+        Column(
+            modifier = Modifier.padding(
+                start = 16.dp,
+                end = 16.dp,
+                bottom = 12.dp
+            )
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Artwork(song = song, size = 64.dp)
+                Spacer(modifier = Modifier.size(12.dp))
+                Column {
+                    Text(
+                        song.title,
+                        style = MaterialTheme.typography
+                            .titleMedium,
+                        maxLines = 1
+                    )
+                    Text(
+                        song.artist,
+                        style = MaterialTheme.typography
+                            .bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                        maxLines = 1
+                    )
+                    Text(
+                        song.album,
+                        style = MaterialTheme.typography
+                            .bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            listOf(
+                stringResource(R.string.play_next) to {
+                    PlayerController.playNext(context, song)
+                },
+                stringResource(R.string.add_to_queue) to {
+                    PlayerController.addToQueue(context, song)
+                },
+                "Go to Album" to { goTo(1, song.album) },
+                "Go to Artist" to { goTo(2, song.artist) },
+                "Go to Folder" to {
+                    goTo(3, song.folder.ifEmpty { "/" })
+                },
+                stringResource(
+                    if (isFavorite) {
+                        R.string.unfavorite
+                    } else {
+                        R.string.favorite
+                    }
+                ) to {
+                    scope.launch {
+                        repository.setFavorite(
+                            song.id, !isFavorite
+                        )
+                    }
+                },
+                stringResource(R.string.add_to_playlist) to {
+                    onPlaylist()
+                },
+                stringResource(R.string.edit_tags) to {
+                    onTags()
+                }
+            ).forEachIndexed { menuIndex, (label, action) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            scope.launch {
+                                sheetState.hide()
+                            }.invokeOnCompletion {
+                                onDismiss()
+                                action()
+                            }
+                        }
+                        .padding(
+                            horizontal = 8.dp,
+                            vertical = 12.dp
+                        ),
+                    verticalAlignment =
+                        Alignment.CenterVertically
+                ) {
+                    Icon(
+                        listOf(
+                            Icons.Rounded.SkipNext,
+                            Icons.Rounded.QueueMusic,
+                            Icons.Rounded.Album,
+                            Icons.Rounded.Person,
+                            Icons.Rounded.Folder,
+                            Icons.Rounded.Favorite,
+                            Icons.Rounded.PlaylistAdd,
+                            Icons.Rounded.Edit
+                        )[menuIndex],
+                        contentDescription = label,
+                        tint = MaterialTheme.colorScheme
+                            .onSurfaceVariant
+                    )
+                    Spacer(
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        label,
+                        style = MaterialTheme.typography
+                            .bodyLarge
+                    )
+                }
+            }
+        }
+}
     }
 }
 

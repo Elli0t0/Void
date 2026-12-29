@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.9
+- Root step 5: one song menu hoisted to root, rows only set request; selection already replaces mini/tabs.
+
 ## 1.5.8
 - Root step 4: pager no neighbour peek gap, neighbour scale/alpha/blur, title swaps on settle, accent neighbours prepared.
 
