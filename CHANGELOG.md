@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.1
+- Root step 8 ghost: dead blurred-background Crossfade deleted, no AnimatedContent screens remain.
+
 ## 1.6.0
 - Root step 7: lyrics close when sheet drags below 0.9, back chain lyrics/selection/player, landscape cover cap already in.
 
