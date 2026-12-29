@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.4
+- Controls row no longer clipped, title two lines expanded, drawer gestures only at mini.
+
 ## 1.6.3
 - Wiring switch: PlayerSheet geometry drives mini/player/queue, one cover/title, mini spacer, tabs measured.
 

@@ -16,7 +16,7 @@ class PlayerGeometry(
     val d01 = (h - tabs - dp(72)).coerceAtLeast(1f)
     val d12 = (h - status - dp(72)).coerceAtLeast(1f)
     val side = (if (land) minOf(h - status - nav - dp(72), w * .4f)
-        else minOf(w - dp(48), dp(360), h - status - nav - dp(392)))
+        else minOf(w - dp(48), dp(360), h - status - nav - dp(430)))
         .coerceAtLeast(dp(120))
 
     fun sheet(e: Float) = Rect(0f, d01 * (1 - e), w, h - tabs * (1 - e))
@@ -46,7 +46,7 @@ class PlayerGeometry(
     fun controls(e: Float): Rect {
         val c = cover(e, 0f)
         return if (land) Rect(c.right + dp(24), c.top + dp(72), w - dp(24), h - nav)
-        else Rect(dp(24), c.bottom + dp(104), w - dp(24), c.bottom + dp(336))
+        else Rect(dp(24), c.bottom + dp(104), w - dp(24), c.bottom + dp(374))
     }
     fun header(e: Float) = cover(e, 0f).let { Rect(0f, it.top - dp(56), w, it.top) }
     fun panel(e: Float, q: Float) = sheet(e).height.let {

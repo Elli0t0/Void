@@ -512,11 +512,11 @@ fun FullPlayer(
                     ) ?: song
                     Text(
                         shownSong.title,
+                        maxLines = if (beside) 1 else 2,
                         style = MaterialTheme.typography
                             .headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
+                                            )
                     Text(
                         shownSong.artist,
                         style = MaterialTheme.typography.bodyLarge,

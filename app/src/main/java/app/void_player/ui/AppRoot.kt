@@ -221,6 +221,7 @@ fun AppRoot() {
         sheet.settle(velocity, sheetHeight, sheetHeight)
     }
     androidx.compose.material3.ModalNavigationDrawer(
+        gesturesEnabled = sheet.p == 0f,
         drawerState = drawerState,
         drawerContent = {
             androidx.compose.material3.ModalDrawerSheet(
