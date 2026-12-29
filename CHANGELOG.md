@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.7
+- Bottom bar removed when player open, no black empty bottom.
+
 ## 1.7.6
 - Revert bottom geometry, mini/player restored.
 
