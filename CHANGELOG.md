@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.5
+- Sheet inside drawer content, queue single header, menu opaque surface.
+
 ## 1.6.4
 - Controls row no longer clipped, title two lines expanded, drawer gestures only at mini.
 

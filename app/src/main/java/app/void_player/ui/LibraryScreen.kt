@@ -856,7 +856,7 @@ val sheetState = androidx.compose.material3
     )
 androidx.compose.material3.ModalBottomSheet(
     onDismissRequest = onDismiss,
-    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+    containerColor = MaterialTheme.colorScheme.surface,
     scrimColor = androidx.compose.ui.graphics.Color.Black
         .copy(alpha = 0.5f),
     sheetState = sheetState,

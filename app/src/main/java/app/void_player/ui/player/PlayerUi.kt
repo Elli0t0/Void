@@ -924,23 +924,6 @@ private fun QueueList(
         }
     }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                stringResource(R.string.queue) +
-                    if (shownQueue.isNotEmpty()) {
-                        "  ${currentIndex + 1}/${shownQueue.size}"
-                    } else {
-                        ""
-                    },
-                style = MaterialTheme.typography.headlineSmall
-            )
-            RoundIconButton(Icons.Rounded.Close, "Close") { onClose() }
-        }
-        Spacer(modifier = Modifier.height(12.dp))
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f)

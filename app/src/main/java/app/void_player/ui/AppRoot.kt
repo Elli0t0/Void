@@ -490,6 +490,24 @@ fun AppRoot() {
                         onSettings = { showSettings = true }
                     )
                 }
+    currentSong?.let { song ->
+        FullPlayer(
+            song = song,
+            sheet = sheet,
+            tabsPx = tabsPx,
+            onClose = { setPlayer(false) },
+            expandState = { sheet.p },
+            onQueueChange = { open ->
+                setExpandTarget(if (open) 2f else 1f)
+            },
+            onQueueDrag = { delta ->
+                sheet.snap(
+                    (sheet.p - delta / sheetHeight)
+                        .coerceIn(1f, 2f)
+                )
+            }
+        )
+    }
                 }
                 }
             }
@@ -508,24 +526,6 @@ fun AppRoot() {
                 .isAppearanceLightStatusBars =
                 lightThemeForStatus && !showFullPlayer
         }
-    }
-    currentSong?.let { song ->
-        FullPlayer(
-            song = song,
-            sheet = sheet,
-            tabsPx = tabsPx,
-            onClose = { setPlayer(false) },
-            expandState = { sheet.p },
-            onQueueChange = { open ->
-                setExpandTarget(if (open) 2f else 1f)
-            },
-            onQueueDrag = { delta ->
-                sheet.snap(
-                    (sheet.p - delta / sheetHeight)
-                        .coerceIn(1f, 2f)
-                )
-            }
-        )
     }
     menuRequest?.let { request ->
         SongMenuSheet(request) { menuRequest = null }
