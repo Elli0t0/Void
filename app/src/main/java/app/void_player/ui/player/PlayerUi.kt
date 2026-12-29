@@ -394,6 +394,11 @@ fun FullPlayer(
     var showLyrics by remember(song.id) {
         androidx.compose.runtime.mutableStateOf(false)
     }
+    LaunchedEffect(expandState?.invoke()) {
+        if ((expandState?.invoke() ?: 1f) < 0.9f) {
+            showLyrics = false
+        }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.material3.MaterialTheme(
         colorScheme = androidx.compose.material3.darkColorScheme(

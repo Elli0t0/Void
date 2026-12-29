@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.0
+- Root step 7: lyrics close when sheet drags below 0.9, back chain lyrics/selection/player, landscape cover cap already in.
+
 ## 1.5.10
 - Root step 6: queue nested scroll up while partial, row placement animation no fade, occurrence keys/header already single.
 
