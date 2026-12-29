@@ -6,7 +6,6 @@ import androidx.activity.compose.BackHandler
 
 import android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.blur
@@ -435,9 +434,6 @@ fun FullPlayer(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(
-                    androidx.compose.foundation.rememberScrollState()
-                )
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
@@ -543,13 +539,14 @@ fun FullPlayer(
                             beyondViewportPageCount = 1
                         ) { page ->
                             BoxWithConstraints(
-                                modifier = Modifier.fillMaxWidth()
-                                    .aspectRatio(1f),
+                                modifier = Modifier.fillMaxWidth(),
                                 contentAlignment = Alignment.Center
                             ) {
                                 playerQueue.getOrNull(page)
                                     ?.let { pageSong ->
-                                        val coverSize = maxWidth
+                                        val coverSize = if (
+                                            maxWidth > 360.dp
+                                        ) 360.dp else maxWidth
                                         Box(
                                             modifier = Modifier
                                                 .size(coverSize)

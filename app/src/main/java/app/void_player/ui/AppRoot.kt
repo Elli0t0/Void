@@ -393,7 +393,11 @@ fun AppRoot() {
             ) {
                 currentSong?.let { song ->
                     Box(
-                        modifier = Modifier.draggable(
+                        modifier = Modifier
+                            .graphicsLayer {
+                                alpha = if (expandValue > 0f) 0f else 1f
+                            }
+                            .draggable(
                             miniDragState,
                             Orientation.Vertical,
                             onDragStarted = { onDragStarted() },

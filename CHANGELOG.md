@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.6
+- Swipe down: player no longer scrollable (it ate the drag), mini hidden while sheet open, cover capped for landscape.
+
 ## 1.5.5
 - Title morph overlay, mini/full titles hidden while morphing.
 
