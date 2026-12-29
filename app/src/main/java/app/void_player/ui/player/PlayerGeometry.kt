@@ -27,7 +27,7 @@ class PlayerGeometry(
             Size(side, side)
         )
         val head = Rect(Offset(dp(16), status + dp(12)), Size(dp(48), dp(48)))
-        return lerp(lerp(mini, full, e), head, q)
+        return lerpRect(lerpRect(mini, full, e), head, q)
     }
     fun beside(e: Float, q: Float) = e < .2f || q > .8f
     fun title(e: Float, q: Float): Rect {
