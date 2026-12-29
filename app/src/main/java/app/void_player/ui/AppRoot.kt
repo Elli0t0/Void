@@ -61,6 +61,7 @@ import kotlin.math.abs
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -102,6 +103,7 @@ fun AppRoot() {
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     var selectingMode by remember { mutableStateOf(false) }
     var menuRequest by remember { mutableStateOf<SongMenuRequest?>(null) }
+    var tabsPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var showQueue by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val drawerContext = LocalContext.current
@@ -370,32 +372,17 @@ fun AppRoot() {
                         MaterialTheme.colorScheme.background
                     )
             ) {
-                currentSong?.let { song ->
-                    Box(
-                        modifier = Modifier
-                            .graphicsLayer {
-                                alpha = if (sheet.p > 0f) 0f else 1f
-                            }
-                            .draggable(
-                            miniDragState,
-                            Orientation.Vertical,
-                            onDragStarted = { onDragStarted() },
-                            onDragStopped = onDragStopped
-                        )
-                    ) {
-                        MiniPlayer(
-                            song = song,
-                            backdrop = backdrop,
-                            onOpen = { setPlayer(true) },
-                            expandState = { sheet.p }
-                        )
-                    }
+                if (currentSong != null) {
+                    androidx.compose.foundation.layout.Spacer(
+                        Modifier.height(72.dp)
+                    )
                 }
                 androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(32.dp),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged { tabsPx = it.height.toFloat() }
                         .graphicsLayer {
                             translationY = size.height *
                                 sheet.p.coerceIn(0f, 1f)
@@ -520,39 +507,23 @@ fun AppRoot() {
                 lightThemeForStatus && !showFullPlayer
         }
     }
-    val playerVisible by remember {
-        androidx.compose.runtime.derivedStateOf {
-            sheet.p > 0f
-        }
-    }
-    if (playerVisible) {
-        currentSong?.let { song ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .draggable(
-                        dragState,
-                        Orientation.Vertical,
-                        onDragStarted = { onDragStarted() },
-                        onDragStopped = onDragStopped
-                    )
-            ) {
-                FullPlayer(
-                    song = song,
-                    onClose = { setPlayer(false) },
-                    expandState = { sheet.p },
-                    onQueueChange = { open ->
-                        setExpandTarget(if (open) 2f else 1f)
-                    },
-                    onQueueDrag = { delta ->
-                        sheet.snap(
-                            (sheet.p - delta / sheetHeight)
-                                .coerceIn(1f, 2f)
-                        )
-                    }
+    currentSong?.let { song ->
+        FullPlayer(
+            song = song,
+            sheet = sheet,
+            tabsPx = tabsPx,
+            onClose = { setPlayer(false) },
+            expandState = { sheet.p },
+            onQueueChange = { open ->
+                setExpandTarget(if (open) 2f else 1f)
+            },
+            onQueueDrag = { delta ->
+                sheet.snap(
+                    (sheet.p - delta / sheetHeight)
+                        .coerceIn(1f, 2f)
                 )
             }
-        }
+        )
     }
     menuRequest?.let { request ->
         SongMenuSheet(request) { menuRequest = null }

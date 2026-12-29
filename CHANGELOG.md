@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.3
+- Wiring switch: PlayerSheet geometry drives mini/player/queue, one cover/title, mini spacer, tabs measured.
+
 ## 1.6.2
 - Search grouped Albums/Artists with counts, tap opens detail.
 

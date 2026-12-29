@@ -316,6 +316,8 @@ fun MiniPlayer(
 @Composable
 fun FullPlayer(
     song: Song,
+    sheet: PlayerSheetState,
+    tabsPx: Float,
     onClose: () -> Unit,
     expandState: (() -> Float)? = null,
     onQueueChange: (Boolean) -> Unit = {},
@@ -399,49 +401,149 @@ fun FullPlayer(
             showLyrics = false
         }
     }
-    Box(modifier = Modifier.fillMaxSize()) {
-    androidx.compose.material3.MaterialTheme(
-        colorScheme = androidx.compose.material3.darkColorScheme(
-            primary = MaterialTheme.colorScheme.primary,
-            onPrimary = MaterialTheme.colorScheme.onPrimary,
-            primaryContainer = MaterialTheme.colorScheme
-                .primaryContainer,
-            onPrimaryContainer = MaterialTheme.colorScheme
-                .onPrimaryContainer,
-            background = androidx.compose.ui.graphics.Color.Black,
-            surface = androidx.compose.ui.graphics.Color(0xFF0A0A0A),
-            surfaceVariant = androidx.compose.ui.graphics.Color(
-                0xFF1A1A1A
-            ),
-            onSurface = androidx.compose.ui.graphics.Color(0xFFF2F2F2),
-            onSurfaceVariant = androidx.compose.ui.graphics.Color(
-                0xFFB3B3B3
-            )
-        )
-    ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                val e = (expandState?.invoke() ?: 1f)
-                    .coerceIn(0f, 1f)
-                translationY = (1f - e) * size.height
+    val favContext = LocalContext.current
+    val favRepository = remember { SongRepository(favContext) }
+    val favoriteIds by favRepository.favoriteIds
+        .collectAsState(initial = emptyList())
+    val isFavorite = song.id in favoriteIds
+    val favScope = androidx.compose.runtime.rememberCoroutineScope()
+    val expandedColor = MaterialTheme.colorScheme.primary
+        .copy(alpha = 0.16f)
+        .compositeOver(MaterialTheme.colorScheme.surface)
+    PlayerSheet(
+        sheet = sheet,
+        tabsPx = tabsPx,
+        expandedColor = expandedColor,
+        onOpen = { sheet.animateTo(1f) },
+        artwork = { peek ->
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                if (showLyrics) {
+                        Box(
+                            modifier = Modifier.size(300.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LyricsView(
+                                song = song,
+                                positionMs = positionMs
+                            )
+                        }
+                    } else {
+                        HorizontalPager(
+                            state = pager,
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = androidx.compose
+                                .foundation.layout.PaddingValues(
+                                    horizontal = peek
+                                ),
+                            pageSpacing = (peek - 12.dp).coerceAtLeast(0.dp),
+                            beyondViewportPageCount = 1
+                        ) { page ->
+                            BoxWithConstraints(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                playerQueue.getOrNull(page)
+                                    ?.let { pageSong ->
+                                        val coverSize = if (
+                                            maxWidth > 360.dp
+                                        ) 360.dp else maxWidth
+                                        Box(
+                                            modifier = Modifier
+                                                .size(coverSize)
+                                                .onGloballyPositioned {
+                                                    if (page ==
+                                                        pager.settledPage
+                                                    ) {
+                                                        morph.inSheet(it)
+                                                            ?.let { r ->
+                                                                morph.fullArt = r
+                                                            }
+                                                    }
+                                                }
+                                                .graphicsLayer {
+                                                    val off = kotlin.math.abs(
+                                                        pager.currentPage -
+                                                            page +
+                                                            pager.currentPageOffsetFraction
+                                                    ).coerceIn(0f, 1f)
+                                                    scaleX = 1f - 0.08f * off
+                                                    scaleY = 1f - 0.08f * off
+                                                    alpha = 1f - 0.45f * off
+                                                    if (android.os.Build.VERSION.SDK_INT >= 31 && off > 0f) {
+                                                        renderEffect =
+                                                            androidx.compose.ui.graphics.BlurEffect(
+                                                                12f * off,
+                                                                12f * off
+                                                            )
+                                                    }
+                                                }
+                                        ) {
+                                            Artwork(
+                                                song = pageSong,
+                                                size = coverSize,
+                                                keepOld = true
+                                            )
+                                        }
+                                    }
+                            }
+                        }
+                    }
             }
-            .statusBarsPadding(),
-        color = Color.Black
-    ) {
-      Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .onGloballyPositioned { morph.sheet = it }
-            .background(Color.Black)
-      ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
+        },
+        title = { beside ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f)
+                        .onGloballyPositioned {
+                            morph.inSheet(it)?.let { r ->
+                                morph.fullTitle = r
+                            }
+                        }
+
+                ) {
+                    val shownSong = playerQueue.getOrNull(
+                        pager.settledPage
+                    ) ?: song
+                    Text(
+                        shownSong.title,
+                        style = MaterialTheme.typography
+                            .headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                    Text(
+                        shownSong.artist,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                RoundIconButton(
+                    if (isFavorite) {
+                        Icons.Rounded.Favorite
+                    } else {
+                        Icons.Rounded.FavoriteBorder
+                    },
+                    "Favorite",
+                    tint = if (isFavorite) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        null
+                    }
+                ) {
+                    favScope.launch {
+                        favRepository.setFavorite(song.id, !isFavorite)
+                    }
+                }
+            }
+        },
+        header = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -517,138 +619,9 @@ fun FullPlayer(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                if (showLyrics) {
-                        Box(
-                            modifier = Modifier.size(300.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            LyricsView(
-                                song = song,
-                                positionMs = positionMs
-                            )
-                        }
-                    } else {
-                        HorizontalPager(
-                            state = pager,
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = androidx.compose
-                                .foundation.layout.PaddingValues(
-                                    horizontal = 24.dp
-                                ),
-                            pageSpacing = 0.dp,
-                            beyondViewportPageCount = 1
-                        ) { page ->
-                            BoxWithConstraints(
-                                modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                playerQueue.getOrNull(page)
-                                    ?.let { pageSong ->
-                                        val coverSize = if (
-                                            maxWidth > 360.dp
-                                        ) 360.dp else maxWidth
-                                        Box(
-                                            modifier = Modifier
-                                                .size(coverSize)
-                                                .onGloballyPositioned {
-                                                    if (page ==
-                                                        pager.settledPage
-                                                    ) {
-                                                        morph.inSheet(it)
-                                                            ?.let { r ->
-                                                                morph.fullArt = r
-                                                            }
-                                                    }
-                                                }
-                                                .graphicsLayer {
-                                                    val off = kotlin.math.abs(
-                                                        pager.currentPage -
-                                                            page +
-                                                            pager.currentPageOffsetFraction
-                                                    ).coerceIn(0f, 1f)
-                                                    scaleX = 1f - 0.08f * off
-                                                    scaleY = 1f - 0.08f * off
-                                                    alpha = 1f - 0.45f * off
-                                                    if (android.os.Build.VERSION.SDK_INT >= 31 && off > 0f) {
-                                                        renderEffect =
-                                                            androidx.compose.ui.graphics.BlurEffect(
-                                                                12f * off,
-                                                                12f * off
-                                                            )
-                                                    }
-                                                }
-                                        ) {
-                                            Artwork(
-                                                song = pageSong,
-                                                size = coverSize,
-                                                keepOld = true
-                                            )
-                                        }
-                                    }
-                            }
-                        }
-                    }
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            val favContext = LocalContext.current
-            val favRepository = remember { SongRepository(favContext) }
-            val favoriteIds by favRepository.favoriteIds
-                .collectAsState(initial = emptyList())
-            val isFavorite = song.id in favoriteIds
-            val favScope = androidx.compose.runtime.rememberCoroutineScope()
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f)
-                        .onGloballyPositioned {
-                            morph.inSheet(it)?.let { r ->
-                                morph.fullTitle = r
-                            }
-                        }
-
-                ) {
-                    val shownSong = playerQueue.getOrNull(
-                        pager.settledPage
-                    ) ?: song
-                    Text(
-                        shownSong.title,
-                        style = MaterialTheme.typography
-                            .headlineSmall,
-                        color = Color.White,
-                        maxLines = 1
-                    )
-                    Text(
-                        shownSong.artist,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.7f),
-                        maxLines = 1
-                    )
-                }
-                RoundIconButton(
-                    if (isFavorite) {
-                        Icons.Rounded.Favorite
-                    } else {
-                        Icons.Rounded.FavoriteBorder
-                    },
-                    "Favorite",
-                    tint = if (isFavorite) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        null
-                    }
-                ) {
-                    favScope.launch {
-                        favRepository.setFavorite(song.id, !isFavorite)
-                    }
-                }
-            }
+        },
+        controls = {
+            Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             val infoContext = LocalContext.current
             var audioInfo by remember(song.id) {
                 androidx.compose.runtime.mutableStateOf("")
@@ -800,38 +773,40 @@ fun FullPlayer(
                     onQueueChange(true)
                 }
             }
-        }
-      }
-    }
-    val queueVisible by remember {
-        androidx.compose.runtime.derivedStateOf {
-            (expandState?.invoke() ?: 1f) > 1.01f
-        }
-    }
-    if (queueVisible) {
-        Surface(
-            modifier = Modifier.fillMaxSize().statusBarsPadding()
-                .graphicsLayer {
-                    translationY = (2f -
-                        (expandState?.invoke() ?: 2f)) *
-                        size.height
-                },
-            color = MaterialTheme.colorScheme.background,
-            shape = RoundedCornerShape(
-                topStart = 24.dp,
-                topEnd = 24.dp
-            )
-        ) {
+            }
+        },
+        miniButtons = {
+            Row(
+                Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
+            ) {
+                RoundIconButton(Icons.Rounded.SkipPrevious, "Previous") {
+                    PlayerController.previous()
+                }
+                RoundIconButton(
+                    if (isPlaying) Icons.Rounded.Pause
+                    else Icons.Rounded.PlayArrow, "Play"
+                ) { PlayerController.togglePlayPause() }
+                RoundIconButton(Icons.Rounded.SkipNext, "Next") {
+                    PlayerController.next()
+                }
+            }
+        },
+        queue = { d12 ->
             QueueList(
                 onClose = { onQueueChange(false) },
                 onOpen = { onQueueChange(true) },
                 expandState = expandState,
                 onQueueDrag = onQueueDrag
             )
+        },
+        queueClose = {
+            RoundIconButton(
+                Icons.Rounded.KeyboardArrowDown, "Close queue"
+            ) { onQueueChange(false) }
         }
-    }
-    }
-    }
+    )
 }
 
 private fun formatTime(ms: Long): String {
