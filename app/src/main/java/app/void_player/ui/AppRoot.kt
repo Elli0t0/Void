@@ -128,6 +128,13 @@ fun AppRoot() {
         app.void_player.ui.theme.Accent.update(accentContext, currentSong)
         val queue = PlayerController.queue.value
         val index = queue.indexOfFirst { it.id == currentSong?.id }
+        listOfNotNull(
+            queue.getOrNull(index - 1),
+            queue.getOrNull(index + 1)
+        ).forEach { song ->
+            app.void_player.ui.theme.Accent
+                .prepare(accentContext, song)
+        }
         queue.drop(index.coerceAtLeast(0)).take(6)
             .forEach { song ->
                 kotlinx.coroutines.withContext(

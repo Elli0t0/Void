@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.8
+- Root step 4: pager no neighbour peek gap, neighbour scale/alpha/blur, title swaps on settle, accent neighbours prepared.
+
 ## 1.5.7
 - Root step 3 cutover: PlayerSheetState drives expand, segment drag/settle, flying morph overlay deleted, covers always visible.
 

@@ -535,7 +535,7 @@ fun FullPlayer(
                                 .foundation.layout.PaddingValues(
                                     horizontal = 24.dp
                                 ),
-                            pageSpacing = 32.dp,
+                            pageSpacing = 0.dp,
                             beyondViewportPageCount = 1
                         ) { page ->
                             BoxWithConstraints(
@@ -561,11 +561,21 @@ fun FullPlayer(
                                                     }
                                                 }
                                                 .graphicsLayer {
-                                                    val e =
-                                                        expandState
-                                                            ?.invoke()
-                                                            ?: 1f
-                                                    alpha = 1f
+                                                    val off = kotlin.math.abs(
+                                                        pager.currentPage -
+                                                            page +
+                                                            pager.currentPageOffsetFraction
+                                                    ).coerceIn(0f, 1f)
+                                                    scaleX = 1f - 0.08f * off
+                                                    scaleY = 1f - 0.08f * off
+                                                    alpha = 1f - 0.45f * off
+                                                    if (android.os.Build.VERSION.SDK_INT >= 31 && off > 0f) {
+                                                        renderEffect =
+                                                            androidx.compose.ui.graphics.BlurEffect(
+                                                                12f * off,
+                                                                12f * off
+                                                            )
+                                                    }
                                                 }
                                         ) {
                                             Artwork(
@@ -597,18 +607,10 @@ fun FullPlayer(
                                 morph.fullTitle = r
                             }
                         }
-                        .graphicsLayer {
-                            val o = pager.currentPageOffsetFraction
-                            val e = expandState?.invoke() ?: 1f
-                            alpha = 
-                                (1f - 2f * kotlin.math.abs(o))
-                                    .coerceIn(0f, 1f)
-                            
-                            translationX = -o * size.width
-                        }
+
                 ) {
                     val shownSong = playerQueue.getOrNull(
-                        pager.currentPage
+                        pager.settledPage
                     ) ?: song
                     Text(
                         shownSong.title,
