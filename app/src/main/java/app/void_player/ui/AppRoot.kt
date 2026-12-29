@@ -72,10 +72,7 @@ import app.void_player.R
 import app.void_player.playback.PlayerController
 import app.void_player.ui.player.FullPlayer
 import app.void_player.ui.glass.GlassSurface
-import app.void_player.ui.player.MiniPlayer
 import androidx.compose.ui.draw.drawBehind
-import app.void_player.ui.player.MorphState
-import app.void_player.ui.player.LocalMorph
 import app.void_player.ui.player.rememberPlayerSheetState
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -189,9 +186,7 @@ fun AppRoot() {
             throw e
         }
     }
-    val morph = remember { MorphState() }
     CompositionLocalProvider(
-        LocalMorph provides morph,
         LocalSelectionMode provides { selectingMode = it },
         LocalSongMenu provides { menuRequest = it }
     ) {

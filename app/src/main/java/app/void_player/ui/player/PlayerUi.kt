@@ -116,203 +116,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
 
-class MorphState {
-    var miniArt by androidx.compose.runtime.mutableStateOf<
-        androidx.compose.ui.geometry.Rect?
-    >(null)
-    var fullArt by androidx.compose.runtime.mutableStateOf<
-        androidx.compose.ui.geometry.Rect?
-    >(null)
-    var miniTitle by androidx.compose.runtime.mutableStateOf<
-        androidx.compose.ui.geometry.Rect?
-    >(null)
-    var fullTitle by androidx.compose.runtime.mutableStateOf<
-        androidx.compose.ui.geometry.Rect?
-    >(null)
-    val ready: Boolean
-        get() = miniArt != null && fullArt != null
-    var miniTop by androidx.compose.runtime
-        .mutableFloatStateOf(0f)
-    var sheet: androidx.compose.ui.layout
-        .LayoutCoordinates? = null
-}
-
-fun MorphState.inSheet(
-    child: androidx.compose.ui.layout.LayoutCoordinates
-): androidx.compose.ui.geometry.Rect? =
-    sheet?.takeIf { it.isAttached }
-        ?.localBoundingBoxOf(child, clipBounds = false)
-
-val LocalMorph = androidx.compose.runtime
-    .staticCompositionLocalOf { MorphState() }
-
-@Composable
-fun MiniPlayer(
-    song: Song,
-    backdrop: LayerBackdrop,
-    onOpen: () -> Unit,
-    expandState: (() -> Float)? = null
-) {
-    val isPlaying by PlayerController.isPlaying.collectAsState()
-    val haptics = androidx.compose.ui.platform
-        .LocalHapticFeedback.current
-    var positionMs by remember(song.id) { mutableLongStateOf(0L) }
-    LaunchedEffect(song.id, isPlaying) {
-        while (true) {
-            positionMs = PlayerController.positionMs()
-            delay(1000)
-        }
-    }
-    val morph = LocalMorph.current
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(24.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .pointerInput(song.id) {
-                var totalX = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { totalX = 0f },
-                    onDragEnd = {
-                        if (totalX < -80f) {
-                            haptics.performHapticFeedback(
-                                androidx.compose.ui.hapticfeedback
-                                    .HapticFeedbackType.TextHandleMove
-                            )
-                            PlayerController.next()
-                        } else if (totalX > 80f) {
-                            haptics.performHapticFeedback(
-                                androidx.compose.ui.hapticfeedback
-                                    .HapticFeedbackType.TextHandleMove
-                            )
-                            PlayerController.previous()
-                        }
-                    }
-                ) { _, dragAmount -> totalX += dragAmount }
-            }
-            .onGloballyPositioned {
-                if ((expandState?.invoke() ?: 0f) == 0f) {
-                    morph.miniTop = it.boundsInRoot().top
-                }
-            }
-            .clickable { onOpen() }
-    ) {
-      Column {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Artwork(
-                song = song,
-                size = 44.dp,
-                modifier = Modifier
-                    .onGloballyPositioned {
-                            if ((expandState?.invoke() ?: 0f) == 0f) {
-                                morph.miniArt =
-                                    it.boundsInRoot()
-                            }
-                        }
-                    .graphicsLayer {
-                        val e = expandState?.invoke() ?: 0f
-                        alpha = 1f
-                    }
-            )
-            Spacer(modifier = Modifier.size(12.dp))
-            Column(
-                modifier = Modifier.weight(1f)
-                    .onGloballyPositioned {
-                        if ((expandState?.invoke() ?: 0f) == 0f) {
-                            morph.miniTitle = it.boundsInRoot()
-                        }
-                    }
-                    .graphicsLayer {
-                        val e = expandState?.invoke() ?: 0f
-                        alpha = 1f
-                    }
-            ) {
-                Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text(
-                    song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style
-                        .TextOverflow.Ellipsis
-                )
-            }
-            IconButton(onClick = {
-                haptics.performHapticFeedback(
-                    androidx.compose.ui.hapticfeedback
-                        .HapticFeedbackType.TextHandleMove
-                )
-                PlayerController.previous()
-            }) {
-                Icon(
-                    Icons.Rounded.SkipPrevious,
-                    contentDescription = "Previous"
-                )
-            }
-            FilledIconButton(
-                onClick = {
-                    haptics.performHapticFeedback(
-                        androidx.compose.ui.hapticfeedback
-                            .HapticFeedbackType.LongPress
-                    )
-                    PlayerController.togglePlayPause()
-                }
-            ) {
-                Icon(
-                    if (isPlaying) {
-                        Icons.Rounded.Pause
-                    } else {
-                        Icons.Rounded.PlayArrow
-                    },
-                    contentDescription = null
-                )
-            }
-            IconButton(onClick = {
-                haptics.performHapticFeedback(
-                    androidx.compose.ui.hapticfeedback
-                        .HapticFeedbackType.TextHandleMove
-                )
-                PlayerController.next()
-            }) {
-                Icon(
-                    Icons.Rounded.SkipNext,
-                    contentDescription = "Next"
-                )
-            }
-        }
-        val fraction = if (song.durationMs > 0) {
-            (positionMs.toFloat() / song.durationMs.toFloat())
-                .coerceIn(0f, 1f)
-        } else {
-            0f
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(3.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                        .copy(alpha = 0.3f)
-                )
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction)
-                    .height(3.dp)
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-      }
-    }
-}
-
 @Composable
 fun FullPlayer(
     song: Song,
@@ -324,7 +127,6 @@ fun FullPlayer(
     onQueueDrag: (Float) -> Unit = {}
 ) {
     val isPlaying by PlayerController.isPlaying.collectAsState()
-    val morph = LocalMorph.current
     val haptics = androidx.compose.ui.platform
         .LocalHapticFeedback.current
     val artworkOffset = remember {
@@ -453,16 +255,6 @@ fun FullPlayer(
                                         Box(
                                             modifier = Modifier
                                                 .size(coverSize)
-                                                .onGloballyPositioned {
-                                                    if (page ==
-                                                        pager.settledPage
-                                                    ) {
-                                                        morph.inSheet(it)
-                                                            ?.let { r ->
-                                                                morph.fullArt = r
-                                                            }
-                                                    }
-                                                }
                                                 .graphicsLayer {
                                                     val off = kotlin.math.abs(
                                                         pager.currentPage -
@@ -500,11 +292,6 @@ fun FullPlayer(
             ) {
                 Column(
                     modifier = Modifier.weight(1f)
-                        .onGloballyPositioned {
-                            morph.inSheet(it)?.let { r ->
-                                morph.fullTitle = r
-                            }
-                        }
 
                 ) {
                     val shownSong = playerQueue.getOrNull(

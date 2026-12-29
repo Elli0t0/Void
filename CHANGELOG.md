@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.6
+- Cleanup: MiniPlayer and MorphState deleted, one sheet tree only.
+
 ## 1.6.5
 - Sheet inside drawer content, queue single header, menu opaque surface.
 
