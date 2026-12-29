@@ -710,7 +710,7 @@ private fun QueueList(
             }
         }
     }
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f)

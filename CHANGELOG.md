@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.3
+- Queue panel opaque surface background.
+
 ## 1.7.2
 - Drawer and menu tonal elevation zero, opaque surfaces.
 
