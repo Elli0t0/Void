@@ -113,4 +113,5 @@ dependencies {
     implementation(libs.backdrop)
     implementation(libs.reorderable)
     implementation(libs.androidx.jna) { artifact { type = "aar" } }
+    testImplementation(libs.junit)
 }

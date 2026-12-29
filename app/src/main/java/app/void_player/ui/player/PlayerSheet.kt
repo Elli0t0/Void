@@ -28,23 +28,58 @@ import kotlin.math.roundToInt
 
 /** 0 = mini, 1 = player, 2 = queue */
 class PlayerSheetState(private val scope: CoroutineScope) {
-    var progress by mutableFloatStateOf(0f)
+    var p by mutableFloatStateOf(0f)
         private set
+    val progress: Float get() = p
+    val e: Float get() = p.coerceIn(0f, 1f)
+    val q: Float get() = (p - 1f).coerceIn(0f, 1f)
     private var job: Job? = null
 
     fun stop() { job?.cancel() }
 
     fun snap(value: Float) {
         stop()
-        progress = value.coerceIn(0f, 2f)
+        p = value.coerceIn(0f, 2f)
+    }
+
+    /** Segment-clamped drag; returns dy consumed. dy<0 = up. */
+    fun dragBy(dyPx: Float, d01: Float, d12: Float): Float {
+        stop()
+        val seg = if (p < 1f) 0 else 1
+        val d = (if (seg == 0) d01 else d12).coerceAtLeast(1f)
+        val up = dyPx < 0f
+        val limit = if (up) seg + 1f else seg.toFloat()
+        val room = (limit - p) * -d
+        val used = if (up) maxOf(dyPx, room) else minOf(dyPx, room)
+        p = (p - used / d).coerceIn(0f, 2f)
+        return used
+    }
+
+    fun settle(vPxPerSec: Float, d01: Float, d12: Float) {
+        val t = settleTarget(p, vPxPerSec)
+        val d = (if (p < 1f) d01 else d12).coerceAtLeast(1f)
+        animateTo(t.toFloat(), -vPxPerSec / d)
     }
 
     fun animateTo(target: Float, velocity: Float = 0f) {
         stop()
         job = scope.launch {
-            Animatable(progress).animateTo(
-                target, spring(dampingRatio = 1f, stiffness = 400f), velocity
-            ) { progress = value.coerceIn(0f, 2f) }
+            Animatable(p).animateTo(
+                target,
+                spring(dampingRatio = 0.9f, stiffness = 300f),
+                velocity
+            ) { p = value.coerceIn(0f, 2f) }
+        }
+    }
+
+    companion object {
+        fun settleTarget(p: Float, vPxPerSec: Float): Int {
+            val t = when {
+                vPxPerSec < -400f -> kotlin.math.ceil(p + 0.01f)
+                vPxPerSec > 400f -> kotlin.math.floor(p - 0.01f)
+                else -> kotlin.math.round(p)
+            }
+            return t.toInt().coerceIn(0, 2)
         }
     }
 }
