@@ -747,16 +747,7 @@ private fun QueueList(
                 ReorderableItem(
                     reorderState,
                     key = queueKeys[index],
-                    animateItemModifier = Modifier.animateItem(
-                        fadeInSpec = null,
-                        fadeOutSpec = null,
-                        placementSpec =
-                            androidx.compose.animation.core.spring(
-                                stiffness =
-                                    androidx.compose.animation.core
-                                        .Spring.StiffnessMediumLow
-                            )
-                    )
+                    animateItemModifier = Modifier
                 ) { isDragging ->
                 val lift by androidx.compose.animation.core
                     .animateFloatAsState(

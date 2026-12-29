@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.0
+- Root rebuild gate A: queue animateItem removed.
+
 ## 1.7.9
 - Swipe down no mid-drag relayout, spring threshold fixed.
 
