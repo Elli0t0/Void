@@ -463,6 +463,52 @@ private fun SongList(initialSection: Int, onMenu: () -> Unit, onSettings: () -> 
                             bottom = LocalBottomInset.current + 16.dp
                         )
                 ) {
+                    val albumHits = shownResults
+                        .map { it.album }.distinct()
+                        .filter { it.isNotBlank() }
+                    val artistHits = shownResults
+                        .map { it.artist }.distinct()
+                        .filter { it.isNotBlank() }
+                    if (albumHits.isNotEmpty()) {
+                        item(contentType = "header") {
+                            Text(
+                                "Albums  " + albumHits.size,
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                modifier = Modifier.padding(
+                                    vertical = 8.dp
+                                )
+                            )
+                        }
+                        items(albumHits, key = { "album-$it" }) {
+                            Text(
+                                it,
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable { goTo(1, it) }
+                                    .padding(vertical = 10.dp)
+                            )
+                        }
+                    }
+                    if (artistHits.isNotEmpty()) {
+                        item(contentType = "header") {
+                            Text(
+                                "Artists  " + artistHits.size,
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                modifier = Modifier.padding(
+                                    vertical = 8.dp
+                                )
+                            )
+                        }
+                        items(artistHits, key = { "artist-$it" }) {
+                            Text(
+                                it,
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable { goTo(2, it) }
+                                    .padding(vertical = 10.dp)
+                            )
+                        }
+                    }
                     item(contentType = "header") {
                         Text(
                             "Tracks  " + shownResults.size,

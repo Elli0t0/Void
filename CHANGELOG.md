@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.2
+- Search grouped Albums/Artists with counts, tap opens detail.
+
 ## 1.6.1
 - Root step 8 ghost: dead blurred-background Crossfade deleted, no AnimatedContent screens remain.
 
