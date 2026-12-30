@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.7
+- Final gate pass.
+
 ## 1.8.6
 - Player sheet fills bottom row.
 
