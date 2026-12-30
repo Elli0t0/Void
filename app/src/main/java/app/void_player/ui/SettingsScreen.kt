@@ -75,7 +75,7 @@ fun SettingsScreen() {
             stringResource(R.string.tab_settings),
             style = MaterialTheme.typography.headlineMedium
         )
-        var section by remember {
+        var section by androidx.compose.runtime.saveable.rememberSaveable {
             androidx.compose.runtime.mutableIntStateOf(0)
         }
         androidx.compose.runtime.LaunchedEffect(section) {

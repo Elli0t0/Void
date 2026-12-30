@@ -175,6 +175,9 @@ fun AppRoot() {
     fun setPlayer(open: Boolean) {
         setExpandTarget(if (open) 1f else 0f)
     }
+    androidx.activity.compose.BackHandler(
+        showSettings && !showFullPlayer
+    ) { showSettings = false }
     PredictiveBackHandler(enabled = showFullPlayer) { progress ->
         try {
             sheet.stop()
