@@ -443,6 +443,23 @@ fun SettingsScreen() {
         var gains by androidx.compose.runtime.remember {
             androidx.compose.runtime.mutableStateOf(EqState.gains(context))
         }
+        var eqOn by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(
+                context.getSharedPreferences(
+                    "audio", android.content.Context.MODE_PRIVATE
+                ).getBoolean("eq_enabled", true)
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Enabled", Modifier.weight(1f))
+            androidx.compose.material3.Switch(
+                checked = eqOn,
+                onCheckedChange = {
+                    eqOn = it
+                    EqState.setEnabled(context, it)
+                }
+            )
+        }
         val autoEqLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocument()
         ) { uri ->

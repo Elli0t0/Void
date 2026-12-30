@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.5
+- Gate E drawer, dialog, EQ enable.
+
 ## 1.8.4
 - Gate D pager, tab ghost, waveform prefetch.
 

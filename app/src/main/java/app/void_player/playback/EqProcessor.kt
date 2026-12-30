@@ -12,11 +12,20 @@ import uniffi.void_core.Equalizer
 object EqState {
     @Volatile
     var replayGainDb: Float = 0f
+    @Volatile
+    var enabled: Boolean = true
+
+    fun setEnabled(context: Context, on: Boolean) {
+        context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+            .edit().putBoolean("eq_enabled", on).apply()
+        enabled = on
+    }
     val equalizer: Equalizer = Equalizer()
     val bands = listOf(31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
 
     fun load(context: Context) {
         val prefs = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        enabled = prefs.getBoolean("eq_enabled", true)
         val gains = bands.indices.map { prefs.getFloat("eq-$it", 0f) }
         equalizer.setGains(gains)
     }
@@ -96,6 +105,11 @@ class EqProcessor : BaseAudioProcessor() {
         if (size == 0) return
         val format = inputAudioFormat
         val output = replaceOutputBuffer(size)
+        if (!EqState.enabled && EqState.replayGainDb == 0f) {
+            output.put(inputBuffer)
+            output.flip()
+            return
+        }
         val isFloat = format.encoding == C.ENCODING_PCM_FLOAT
         val count = if (isFloat) size / 4 else size / 2
         val samples = FloatArray(count)
@@ -110,10 +124,14 @@ class EqProcessor : BaseAudioProcessor() {
         } else {
             samples
         }
-        val processed = EqState.equalizer.process(
-            adjusted.toList(),
-            format.channelCount.toUInt()
-        )
+        val processed = if (EqState.enabled) {
+            EqState.equalizer.process(
+                adjusted.toList(),
+                format.channelCount.toUInt()
+            )
+        } else {
+            adjusted.toList()
+        }
         output.order(ByteOrder.nativeOrder())
         for (sample in processed) {
             if (isFloat) {
