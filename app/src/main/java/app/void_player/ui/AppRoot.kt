@@ -573,10 +573,10 @@ fun AppRoot() {
         val window = (statusView.context as? android.app.Activity)
             ?.window
         if (window != null) {
-            androidx.core.view.WindowCompat
+            val c = androidx.core.view.WindowCompat
                 .getInsetsController(window, statusView)
-                .isAppearanceLightStatusBars =
-                lightThemeForStatus && !showFullPlayer
+            c.isAppearanceLightStatusBars = lightThemeForStatus
+            c.isAppearanceLightNavigationBars = lightThemeForStatus
         }
     }
     menuRequest?.let { request ->
