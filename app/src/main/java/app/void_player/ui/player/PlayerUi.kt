@@ -116,6 +116,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
 
+private fun queueKeys(q: List<Song>): List<String> {
+    val seen = HashMap<Long, Int>()
+    return q.map { s ->
+        val n = (seen[s.id] ?: 0) + 1
+        seen[s.id] = n
+        "${s.id}-$n"
+    }
+}
+
 @Composable
 fun FullPlayer(
     song: Song,
@@ -156,11 +165,14 @@ fun FullPlayer(
             }
         }
     }
-    LaunchedEffect(playerIndex) {
+    val lastQueue = remember { arrayOf(playerQueue) }
+    LaunchedEffect(playerIndex, playerQueue) {
+        val same = lastQueue[0] === playerQueue
+        lastQueue[0] = playerQueue
         if (pager.currentPage == playerIndex) {
             return@LaunchedEffect
         }
-        if (kotlin.math.abs(
+        if (same && kotlin.math.abs(
                 pager.currentPage - playerIndex
             ) == 1
         ) {
@@ -169,6 +181,7 @@ fun FullPlayer(
             pager.scrollToPage(playerIndex)
         }
     }
+    val pagerKeys = remember(playerQueue) { queueKeys(playerQueue) }
     LaunchedEffect(pager) {
         pager.interactionSource.interactions.collect {
             if (it is DragInteraction.Start) userSwiped = true
@@ -240,7 +253,10 @@ fun FullPlayer(
                                     horizontal = peek
                                 ),
                             pageSpacing = (peek - 12.dp).coerceAtLeast(0.dp),
-                            beyondViewportPageCount = 1
+                            beyondViewportPageCount = 1,
+                            key = {
+                                pagerKeys.getOrElse(it) { i -> "empty-$i" }
+                            }
                         ) { page ->
                             BoxWithConstraints(
                                 modifier = Modifier.fillMaxWidth(),
@@ -255,11 +271,17 @@ fun FullPlayer(
                                             modifier = Modifier
                                                 .size(coverSize)
                                                 .graphicsLayer {
-                                                    val off = kotlin.math.abs(
-                                                        pager.currentPage -
-                                                            page +
+                                                    val rel = page - (
+                                                        pager.currentPage +
                                                             pager.currentPageOffsetFraction
-                                                    ).coerceIn(0f, 1f)
+                                                        )
+                                                    val off = kotlin.math.abs(rel)
+                                                        .coerceIn(0f, 1f)
+                                                    transformOrigin =
+                                                        androidx.compose.ui.graphics.TransformOrigin(
+                                                            if (rel > 0f) 0f else if (rel < 0f) 1f else .5f,
+                                                            .5f
+                                                        )
                                                     scaleX = 1f - 0.08f * off
                                                     scaleY = 1f - 0.08f * off
                                                     alpha = 1f - 0.45f * off
@@ -275,7 +297,8 @@ fun FullPlayer(
                                             Artwork(
                                                 song = pageSong,
                                                 size = coverSize,
-                                                keepOld = true
+                                                keepOld = true,
+                                                decodePx = 1024
                                             )
                                         }
                                     }
@@ -290,12 +313,17 @@ fun FullPlayer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
-                    modifier = Modifier.weight(1f)
-
+                    modifier = Modifier.weight(1f).graphicsLayer {
+                        if (!showLyrics) {
+                            val off = pager.currentPageOffsetFraction
+                            alpha = (1f - 2f * kotlin.math.abs(off))
+                                .coerceIn(0f, 1f)
+                            translationX = -off * 48.dp.toPx()
+                        }
+                    }
                 ) {
-                    val shownSong = playerQueue.getOrNull(
-                        pager.settledPage
-                    ) ?: song
+                    val shownSong = if (showLyrics) song else
+                        playerQueue.getOrNull(pager.currentPage) ?: song
                     Text(
                         shownSong.title,
                         maxLines = 1,

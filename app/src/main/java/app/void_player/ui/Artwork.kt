@@ -49,30 +49,31 @@ fun Artwork(
     song: Song,
     size: Dp,
     modifier: Modifier = Modifier,
-    keepOld: Boolean = false
+    keepOld: Boolean = false,
+    decodePx: Int? = null
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
     val requestedPx = (size.value * density).toInt()
-    val px = when {
+    val px = decodePx ?: when {
         requestedPx <= 128 -> 128
         requestedPx <= 256 -> 256
         requestedPx <= 512 -> 512
         else -> 1024
     }
     val key = "${song.id}-$px"
+    val exact = remember(key) { ArtCache.get(key) }
     val cachedBitmap = remember(key) {
-        ArtCache.get(key)
+        exact ?: ArtCache.get("${song.id}-1024")
             ?: ArtCache.get("${song.id}-512")
             ?: ArtCache.get("${song.id}-256")
             ?: ArtCache.get("${song.id}-128")
-            ?: ArtCache.get("${song.id}-1024")
     }
     var held by remember {
         mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
     }
     var loading by remember(key) {
-        mutableStateOf(cachedBitmap == null)
+        mutableStateOf(exact == null)
     }
     var loaded by remember(key) {
         mutableStateOf(cachedBitmap?.asImageBitmap())
@@ -82,8 +83,8 @@ fun Artwork(
         if (loaded != null) held = loaded
     }
     LaunchedEffect(key) {
-        if (cachedBitmap != null) {
-            loaded = cachedBitmap.asImageBitmap()
+        if (exact != null) {
+            loaded = exact.asImageBitmap()
             loading = false
         } else {
             val loadedBitmap = withContext(Dispatchers.IO) {
