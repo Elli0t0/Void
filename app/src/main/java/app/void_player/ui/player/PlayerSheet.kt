@@ -199,9 +199,6 @@ fun PlayerSheet(
             ) { artwork(peek) }
             Box(
                 Modifier.placeRect { g.title(sheet.e, sheet.q) }
-                        alpha = (kotlin.math.abs(t - 0.2f) / 0.2f)
-                            .coerceIn(0f, 1f)
-                    }
                     .clipToBounds()
             ) { title(beside) }
             if (showHeader) Box(
