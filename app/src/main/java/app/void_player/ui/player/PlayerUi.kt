@@ -328,8 +328,11 @@ fun FullPlayer(
                     Text(
                         shownSong.title,
                         maxLines = 1,
-                        style = MaterialTheme.typography
-                            .headlineSmall,
+                        style = if (beside) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.headlineSmall
+                        },
                         color = MaterialTheme.colorScheme.onSurface,
                                             )
                     Text(

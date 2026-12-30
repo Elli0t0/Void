@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.1
+- Mini title size.
+
 ## 1.9.0
 - Cover corner/size.
 
