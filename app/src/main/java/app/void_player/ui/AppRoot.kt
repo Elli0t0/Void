@@ -426,6 +426,11 @@ fun AppRoot() {
                 }
             } else if (!imeVisible) Column(
                 modifier = Modifier
+                    .onSizeChanged { tabsPx = it.height.toFloat() }
+                    .graphicsLayer {
+                        translationY = size.height *
+                            sheet.p.coerceIn(0f, 1f)
+                    }
                     .background(
                         MaterialTheme.colorScheme.background
                     )
@@ -435,11 +440,6 @@ fun AppRoot() {
                     shape = RoundedCornerShape(32.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .onSizeChanged { tabsPx = it.height.toFloat() }
-                        .graphicsLayer {
-                            translationY = size.height *
-                                sheet.p.coerceIn(0f, 1f)
-                        }
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {

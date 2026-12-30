@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.9
+- No neighbour peek, tabs background slides.
+
 ## 1.8.8
 - Larger cover, selection bar.
 

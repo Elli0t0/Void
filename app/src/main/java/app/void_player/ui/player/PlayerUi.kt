@@ -252,7 +252,7 @@ fun FullPlayer(
                                 .foundation.layout.PaddingValues(
                                     horizontal = peek
                                 ),
-                            pageSpacing = (peek - 12.dp).coerceAtLeast(0.dp),
+                            pageSpacing = peek,
                             beyondViewportPageCount = 1,
                             key = {
                                 pagerKeys.getOrElse(it) { i -> "empty-$i" }
