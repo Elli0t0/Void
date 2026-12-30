@@ -73,7 +73,11 @@ fun GlassSurface(
                 }
             )
         ) {
-            content()
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides
+                    androidx.compose.material3.MaterialTheme
+                        .colorScheme.onSurface
+            ) { content() }
         }
     } else {
         Box(
@@ -97,17 +101,7 @@ fun GlassDialog(
         Box(
             modifier = Modifier
                 .background(
-                    Color(0xFF141414).copy(alpha = 0.92f),
-                    RoundedCornerShape(28.dp)
-                )
-                .border(
-                    1.dp,
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.35f),
-                            Color.White.copy(alpha = 0.05f)
-                        )
-                    ),
+                    androidx.compose.material3.MaterialTheme.colorScheme.surface,
                     RoundedCornerShape(28.dp)
                 )
                 .padding(24.dp)
