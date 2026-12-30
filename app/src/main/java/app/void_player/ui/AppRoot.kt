@@ -78,7 +78,14 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 val LocalBottomInset = compositionLocalOf { 0.dp }
-val LocalSelectionMode = compositionLocalOf<(Boolean) -> Unit> { {} }
+class SelectionActions(
+    val count: Int,
+    val play: () -> Unit,
+    val favorite: () -> Unit,
+    val cancel: () -> Unit
+)
+val LocalSelectionMode =
+    compositionLocalOf<(SelectionActions?) -> Unit> { {} }
 
 private data class Screen(val settings: Boolean, val tab: Tab, val section: Int)
 
@@ -98,7 +105,10 @@ fun AppRoot() {
     val drawerState = androidx.compose.material3
         .rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
-    var selectingMode by remember { mutableStateOf(false) }
+    var selection by remember {
+        mutableStateOf<SelectionActions?>(null)
+    }
+    val selectingMode = selection != null
     var menuRequest by remember { mutableStateOf<SongMenuRequest?>(null) }
     var tabsPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val currentSong by PlayerController.currentSong.collectAsState()
@@ -192,7 +202,7 @@ fun AppRoot() {
         }
     }
     CompositionLocalProvider(
-        LocalSelectionMode provides { selectingMode = it },
+        LocalSelectionMode provides { selection = it },
         LocalSongMenu provides { menuRequest = it }
     ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -377,7 +387,42 @@ fun AppRoot() {
                     androidx.compose.ui.platform.LocalDensity
                         .current
                 ) > 0
-            if (!imeVisible && !selectingMode) Column(
+            val sel = selection
+            if (sel != null) {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .navigationBarsPadding()
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement =
+                        androidx.compose.foundation.layout.Arrangement
+                            .spacedBy(8.dp)
+                ) {
+                    androidx.compose.material3.IconButton(
+                        onClick = sel.cancel
+                    ) {
+                        Icon(Icons.Rounded.Close, "Cancel selection")
+                    }
+                    if (sel.count == 0) {
+                        Text("Select tracks")
+                    } else {
+                        PillButton(
+                            stringResource(
+                                R.string.play_selected, sel.count
+                            ),
+                            Icons.Rounded.PlayArrow,
+                            Modifier.weight(1f),
+                            filled = true
+                        ) { sel.play() }
+                        PillButton(
+                            stringResource(R.string.favorite),
+                            Icons.Rounded.Favorite,
+                            Modifier.weight(1f)
+                        ) { sel.favorite() }
+                    }
+                }
+            } else if (!imeVisible) Column(
                 modifier = Modifier
                     .background(
                         MaterialTheme.colorScheme.background
