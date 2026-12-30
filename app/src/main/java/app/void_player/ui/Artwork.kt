@@ -50,7 +50,8 @@ fun Artwork(
     size: Dp,
     modifier: Modifier = Modifier,
     keepOld: Boolean = false,
-    decodePx: Int? = null
+    decodePx: Int? = null,
+    corner: Dp = 10.dp
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
@@ -114,7 +115,7 @@ fun Artwork(
                 .tween(220),
             label = "artworkFade"
         )
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(corner)
     Box(
         modifier = modifier
             .size(size)

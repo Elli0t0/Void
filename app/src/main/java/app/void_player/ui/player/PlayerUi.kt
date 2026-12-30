@@ -264,9 +264,8 @@ fun FullPlayer(
                             ) {
                                 playerQueue.getOrNull(page)
                                     ?.let { pageSong ->
-                                        val coverSize = if (
-                                            maxWidth > 360.dp
-                                        ) 360.dp else maxWidth
+                                        val coverSize =
+                                            minOf(maxWidth, maxHeight)
                                         Box(
                                             modifier = Modifier
                                                 .size(coverSize)
@@ -298,7 +297,9 @@ fun FullPlayer(
                                                 song = pageSong,
                                                 size = coverSize,
                                                 keepOld = true,
-                                                decodePx = 1024
+                                                decodePx = 1024,
+                                                corner = (coverSize * 0.07f)
+                                                    .coerceAtLeast(8.dp)
                                             )
                                         }
                                     }

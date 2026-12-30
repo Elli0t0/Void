@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.0
+- Cover corner/size.
+
 ## 1.8.10
 - Cover size, list bottom inset.
 
