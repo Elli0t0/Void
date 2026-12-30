@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.1
+- Gate B title jump fade, one title node.
+
 ## 1.8.0
 - Root rebuild gate A: queue animateItem removed.
 

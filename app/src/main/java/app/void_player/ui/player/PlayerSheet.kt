@@ -184,6 +184,15 @@ fun PlayerSheet(
             ) { artwork(peek) }
             Box(
                 Modifier.placeRect { g.title(sheet.e, sheet.q) }
+                    .graphicsLayer {
+                        val t = if (sheet.q > 0f) {
+                            1f - sheet.q
+                        } else {
+                            sheet.e
+                        }
+                        alpha = (kotlin.math.abs(t - 0.2f) / 0.2f)
+                            .coerceIn(0f, 1f)
+                    }
                     .clipToBounds()
             ) { title(beside) }
             if (showHeader) Box(
