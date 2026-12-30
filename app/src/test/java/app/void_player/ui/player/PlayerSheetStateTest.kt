@@ -25,6 +25,13 @@ class PlayerSheetStateTest {
         assertEquals(0f, s.p, 0.01f)
     }
 
+    @Test fun dragDownFromExpandedMoves() {
+        val s = state()
+        s.dragBy(-100f, 100f, 200f)
+        assertEquals(50f, s.dragBy(50f, 100f, 200f), 0.01f)
+        assertEquals(0.5f, s.p, 0.01f)
+    }
+
     @Test fun settleFlingAndRound() {
         assertEquals(1, PlayerSheetState.settleTarget(0.4f, -500f))
         assertEquals(0, PlayerSheetState.settleTarget(0.6f, 500f))

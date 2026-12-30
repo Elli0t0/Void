@@ -29,8 +29,14 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** 0 = mini, 1 = player, 2 = queue */
-class PlayerSheetState(private val scope: CoroutineScope) {
-    var p by mutableFloatStateOf(0f)
+class PlayerSheetState(
+    private val scope: CoroutineScope,
+    initial: Int = 0,
+    private val onTarget: (Int) -> Unit = {}
+) {
+    var p by mutableFloatStateOf(initial.toFloat())
+        private set
+    var target by mutableIntStateOf(initial)
         private set
     val progress: Float get() = p
     val e: Float get() = p.coerceIn(0f, 1f)
@@ -47,13 +53,13 @@ class PlayerSheetState(private val scope: CoroutineScope) {
     /** Segment-clamped drag; returns dy consumed. dy<0 = up. */
     fun dragBy(dyPx: Float, d01: Float, d12: Float): Float {
         stop()
-        val seg = if (p < 1f) 0 else 1
+        val seg = if (p < 1f || (p == 1f && dyPx > 0f)) 0 else 1
         val d = (if (seg == 0) d01 else d12).coerceAtLeast(1f)
         val up = dyPx < 0f
         val limit = if (up) seg + 1f else seg.toFloat()
         val room = (limit - p) * -d
         val used = if (up) maxOf(dyPx, room) else minOf(dyPx, room)
-        p = (p - used / d).coerceIn(0f, 2f)
+        p = if (used == room) limit else (p - used / d).coerceIn(0f, 2f)
         return used
     }
 
@@ -63,11 +69,13 @@ class PlayerSheetState(private val scope: CoroutineScope) {
         animateTo(t.toFloat(), -vPxPerSec / d)
     }
 
-    fun animateTo(target: Float, velocity: Float = 0f) {
+    fun animateTo(to: Float, velocity: Float = 0f) {
         stop()
+        target = to.roundToInt()
+        onTarget(target)
         job = scope.launch {
             Animatable(p).animateTo(
-                target,
+                to,
                 spring(dampingRatio = 1f, stiffness = 400f, visibilityThreshold = 0.0005f),
                 velocity
             ) { p = value.coerceIn(0f, 2f) }
@@ -89,7 +97,10 @@ class PlayerSheetState(private val scope: CoroutineScope) {
 @Composable
 fun rememberPlayerSheetState(): PlayerSheetState {
     val scope = rememberCoroutineScope()
-    return remember { PlayerSheetState(scope) }
+    var saved by androidx.compose.runtime.saveable.rememberSaveable {
+        androidx.compose.runtime.mutableIntStateOf(0)
+    }
+    return remember { PlayerSheetState(scope, saved) { saved = it } }
 }
 
 fun Modifier.placeRect(rect: () -> Rect) = layout { m, c ->

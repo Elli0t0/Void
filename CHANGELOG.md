@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.2
+- Gate B finger drag down, sheet target sync.
+
 ## 1.8.1
 - Gate B title jump fade, one title node.
 

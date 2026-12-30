@@ -98,11 +98,9 @@ fun AppRoot() {
     val drawerState = androidx.compose.material3
         .rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
-    var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     var selectingMode by remember { mutableStateOf(false) }
     var menuRequest by remember { mutableStateOf<SongMenuRequest?>(null) }
     var tabsPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    var showQueue by rememberSaveable { mutableStateOf(false) }
     val currentSong by PlayerController.currentSong.collectAsState()
     val drawerContext = LocalContext.current
     val drawerSongs by remember {
@@ -165,9 +163,13 @@ fun AppRoot() {
     }
     // One gesture value: 0 mini, 1 player, 2 queue.
     val sheet = rememberPlayerSheetState()
+    val showFullPlayer by remember(sheet) {
+        androidx.compose.runtime.derivedStateOf { sheet.target > 0 }
+    }
+    val showQueue by remember(sheet) {
+        androidx.compose.runtime.derivedStateOf { sheet.target > 1 }
+    }
     fun setExpandTarget(target: Float, velocity: Float = 0f) {
-        showFullPlayer = target > 0f
-        showQueue = target > 1f
         sheet.animateTo(target, velocity)
     }
     fun setPlayer(open: Boolean) {
@@ -211,8 +213,6 @@ fun AppRoot() {
                     .HapticFeedbackType.TextHandleMove
             )
         }
-        showFullPlayer = sheet.p > 0f
-        showQueue = sheet.p > 1f
         sheet.settle(velocity, sheetHeight, sheetHeight)
     }
     androidx.compose.material3.ModalNavigationDrawer(
