@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.3
+- Gate C continuous title, dim list, lyrics snapshot.
+
 ## 1.8.2
 - Gate B finger drag down, sheet target sync.
 

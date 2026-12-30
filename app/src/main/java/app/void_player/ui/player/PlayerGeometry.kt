@@ -32,16 +32,31 @@ class PlayerGeometry(
     fun beside(e: Float, q: Float) = e < .2f || q > .8f
     fun title(e: Float, q: Float): Rect {
         val c = cover(e, q)
-        return when {
-            beside(e, q) -> Rect(
-                c.right + dp(12), c.center.y - dp(28),
-                w - if (q > .8f) dp(64) else dp(152), c.center.y + dp(28)
+        if (q > .8f) return Rect(
+            c.right + dp(12), c.center.y - dp(28),
+            w - dp(64), c.center.y + dp(28)
+        )
+        if (land) return if (q > 0f) {
+            Rect(c.right + dp(24), c.top, w - dp(24), c.top + dp(72))
+        } else {
+            val top = lerp(c.center.y - dp(28), c.top, e)
+            val r = ((e - .2f) / .8f).coerceIn(0f, 1f)
+            Rect(
+                c.right + lerp(dp(12), dp(24), e), top,
+                w - lerp(dp(152), dp(24), r), top + lerp(dp(56), dp(72), e)
             )
-            land -> Rect(c.right + dp(24), c.top, w - dp(24), c.top + dp(72))
-            else -> (c.bottom + dp(16) * (1 - q)).let {
-                Rect(dp(24), it, w - dp(24), it + dp(72))
-            }
         }
+        if (q > 0f) return (c.bottom + dp(16) * (1 - q)).let {
+            Rect(dp(24), it, w - dp(24), it + dp(72))
+        }
+        val down = (e / .1f).coerceIn(0f, 1f)
+        val across = ((e - .1f) / .25f).coerceIn(0f, 1f)
+        val top = lerp(c.center.y - dp(28), c.bottom, down) + dp(16) * across
+        return Rect(
+            lerp(c.right + dp(12), dp(24), across), top,
+            lerp(w - dp(152), w - dp(24), across),
+            top + lerp(dp(56), dp(72), down)
+        )
     }
     fun controls(e: Float): Rect {
         val c = cover(e, 0f)

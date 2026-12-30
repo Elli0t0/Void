@@ -198,10 +198,9 @@ fun FullPlayer(
     var showLyrics by remember(song.id) {
         androidx.compose.runtime.mutableStateOf(false)
     }
-    LaunchedEffect(expandState?.invoke()) {
-        if ((expandState?.invoke() ?: 1f) < 0.9f) {
-            showLyrics = false
-        }
+    LaunchedEffect(song.id) {
+        snapshotFlow { expandState?.invoke() ?: 1f }
+            .collect { if (it < 0.9f) showLyrics = false }
     }
     val favContext = LocalContext.current
     val favRepository = remember { SongRepository(favContext) }
@@ -311,7 +310,7 @@ fun FullPlayer(
                         maxLines = 1
                     )
                 }
-                RoundIconButton(
+                if (!beside) RoundIconButton(
                     if (isFavorite) {
                         Icons.Rounded.Favorite
                     } else {
