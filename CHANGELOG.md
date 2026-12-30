@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.8
+- Larger cover, selection bar.
+
 ## 1.8.7
 - Final gate pass.
 
