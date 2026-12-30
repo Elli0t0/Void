@@ -482,6 +482,8 @@ fun AppRoot() {
                         onSettings = { showSettings = true }
                     )
                 }
+                }
+                }
     if (!selectingMode) currentSong?.let { song ->
         FullPlayer(
             song = song,
@@ -500,8 +502,6 @@ fun AppRoot() {
             }
         )
     }
-                }
-                }
             }
         }
     }
