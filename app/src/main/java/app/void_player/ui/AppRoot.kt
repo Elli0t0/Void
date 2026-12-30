@@ -498,7 +498,7 @@ fun AppRoot() {
         FullPlayer(
             song = song,
             sheet = sheet,
-            tabsPx = 0f,
+            tabsPx = tabsPx,
             onClose = { setPlayer(false) },
             expandState = { sheet.p },
             onQueueChange = { open ->

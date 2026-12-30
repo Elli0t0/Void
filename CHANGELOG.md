@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.6
+- Player sheet fills bottom row.
+
 ## 1.8.5
 - Gate E drawer, dialog, EQ enable.
 

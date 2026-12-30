@@ -13,13 +13,13 @@ class PlayerGeometry(
     private val u = density.density
     fun dp(v: Int) = v * u
     val land = w > h
-    val d01 = (h - tabs - dp(72)).coerceAtLeast(1f)
+    val d01 = (h - dp(72)).coerceAtLeast(1f)
     val d12 = (h - status - dp(72)).coerceAtLeast(1f)
     val side = (if (land) minOf(h - status - nav - dp(72), w * .4f)
         else minOf(w - dp(48), dp(360), h - status - nav - dp(430)))
         .coerceAtLeast(dp(120))
 
-    fun sheet(e: Float) = Rect(0f, d01 * (1 - e), w, h - tabs * (1 - e))
+    fun sheet(e: Float) = Rect(0f, d01 * (1 - e), w, h + tabs * e)
     fun cover(e: Float, q: Float): Rect {
         val mini = Rect(Offset(dp(16), dp(12)), Size(dp(48), dp(48)))
         val full = Rect(
