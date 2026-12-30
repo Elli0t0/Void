@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.4
+- Gate D pager, tab ghost, waveform prefetch.
+
 ## 1.8.3
 - Gate C continuous title, dim list, lyrics snapshot.
 

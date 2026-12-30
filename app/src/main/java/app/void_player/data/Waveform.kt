@@ -13,8 +13,8 @@ import uniffi.void_core.waveformPeaks
 object Waveform {
     private const val BUCKETS = 64
     private val workerLock = Any()
-    @Volatile
-    private var currentSongId: Long? = null
+    private val priorityWaiting =
+        java.util.concurrent.atomic.AtomicInteger()
 
     fun cached(context: Context, songId: Long): List<Float>? {
         val file = File(context.cacheDir, "waveform-v3-$songId.txt")
@@ -39,14 +39,14 @@ object Waveform {
         onProgress: ((List<Float>) -> Unit)? = null,
         shouldContinue: () -> Boolean = { true }
     ): List<Float> {
-        if (priority) currentSongId = song.id
         cached(context, song.id)?.let { return it }
+        if (priority) priorityWaiting.incrementAndGet()
+        try {
         synchronized(workerLock) {
             cached(context, song.id)?.let { return it }
             val active = {
-                shouldContinue() && (priority ||
-                    currentSongId == null ||
-                    currentSongId == song.id)
+                shouldContinue() &&
+                    (priority || priorityWaiting.get() == 0)
             }
             if (!active()) return emptyList()
             val started = System.nanoTime()
@@ -97,6 +97,9 @@ object Waveform {
                 }
             }
             return peaks
+        }
+        } finally {
+            if (priority) priorityWaiting.decrementAndGet()
         }
     }
 
