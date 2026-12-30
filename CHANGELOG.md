@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.10
+- Cover size, list bottom inset.
+
 ## 1.8.9
 - No neighbour peek, tabs background slides.
 

@@ -275,7 +275,7 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 88.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = LocalBottomInset.current + 16.dp)
         ) {
             if (selecting) {
                 items(visible, key = { it.id }, contentType = { "select" }) { song ->
