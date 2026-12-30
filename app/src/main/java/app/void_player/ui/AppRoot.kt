@@ -242,6 +242,7 @@ fun AppRoot() {
                     Triple("Tracks", 0, Icons.Rounded.MusicNote),
                     Triple("Artists", 2, Icons.Rounded.Person),
                     Triple("Genres", 4, Icons.Rounded.Piano),
+                    Triple("Folders", 3, Icons.Rounded.Folder),
                     Triple(
                         "Playlists", 5,
                         Icons.Rounded.PlaylistPlay
@@ -250,9 +251,18 @@ fun AppRoot() {
                         "Smart Playlists", 7,
                         Icons.Rounded.AutoAwesome
                     ),
-                    Triple("Favourites", 6, Icons.Rounded.Favorite),
-                    Triple("Folders", 3, Icons.Rounded.Folder)
+                    Triple("Favourites", 6, Icons.Rounded.Favorite)
                 ).forEach { (label, section, icon) ->
+                    if (label == "Home" || label == "Playlists") {
+                        Text(
+                            if (label == "Home") "Library" else "Collections",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(
+                                start = 28.dp, top = 12.dp, bottom = 4.dp
+                            )
+                        )
+                    }
                     androidx.compose.material3.NavigationDrawerItem(
                         icon = {
                             Icon(icon, contentDescription = label)
@@ -265,7 +275,7 @@ fun AppRoot() {
                         selected = if (section < 0) {
                             selected == Tab.Home && !showSettings
                         } else {
-                            librarySection == section && !showSettings
+                            selected != Tab.Home && librarySection == section && !showSettings
                         },
                         onClick = {
                             drawerScope.launch {
