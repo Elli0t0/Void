@@ -195,7 +195,7 @@ fun PlayerSheet(
                 Modifier.placeRect {
                     val c = g.cover(sheet.e, sheet.q)
                     if (band) Rect(0f, c.top, g.w, c.bottom) else c
-                }
+                }.clipToBounds()
             ) { artwork(peek) }
             Box(
                 Modifier.placeRect { g.title(sheet.e, sheet.q) }

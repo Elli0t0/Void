@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.6
+- Artwork clip.
+
 ## 1.9.5
 - Tab selected light.
 
