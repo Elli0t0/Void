@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.2
+- Queue current index.
+
 ## 1.9.1
 - Mini title size.
 

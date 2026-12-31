@@ -257,6 +257,8 @@ object PlayerController {
             _queue.value = _queue.value.toMutableList().apply { add(insertAt, song) }
             mediaController.addMediaItem(insertAt, song.toMediaItem())
             mediaController.prepare()
+            _currentIndex.value = mediaController.currentMediaItemIndex
+            _currentSong.value = _queue.value.getOrNull(_currentIndex.value)
             persist()
         }
     }
@@ -277,6 +279,8 @@ object PlayerController {
             add(to, removeAt(from))
         }
         mediaController.moveMediaItem(from, to)
+        _currentIndex.value = mediaController.currentMediaItemIndex
+        _currentSong.value = _queue.value.getOrNull(_currentIndex.value)
         persist()
     }
 
@@ -285,6 +289,8 @@ object PlayerController {
         if (index !in _queue.value.indices) return
         _queue.value = _queue.value.filterIndexed { i, _ -> i != index }
         mediaController.removeMediaItem(index)
+        _currentIndex.value = mediaController.currentMediaItemIndex
+        _currentSong.value = _queue.value.getOrNull(_currentIndex.value)
         persist()
     }
 
