@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.10
+- Batch A geometry/inset.
+
 ## 1.9.9
 - Drawer recompose.
 
