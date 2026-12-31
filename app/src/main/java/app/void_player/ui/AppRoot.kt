@@ -513,7 +513,7 @@ fun AppRoot() {
             contentAlignment = Alignment.Center
         ) {
             CompositionLocalProvider(
-                LocalBottomInset provides padding.calculateBottomPadding()
+                LocalBottomInset provides if (currentSong != null && !selectingMode) 72.dp else 0.dp
             ) {
                 val holder = androidx.compose.runtime.saveable
                     .rememberSaveableStateHolder()
