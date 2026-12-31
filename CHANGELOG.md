@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.5
+- Tab selected light.
+
 ## 1.9.4
 - Header clip.
 

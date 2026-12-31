@@ -452,7 +452,7 @@ fun AppRoot() {
                                     .weight(1f)
                                     .background(
                                         if (isSelected) {
-                                            Color.White.copy(alpha = 0.16f)
+                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
                                         } else {
                                             Color.Transparent
                                         },
