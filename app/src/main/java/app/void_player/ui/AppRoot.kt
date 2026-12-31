@@ -293,21 +293,19 @@ fun AppRoot() {
                             selected != Tab.Home && librarySection == section && !showSettings
                         },
                         onClick = {
-                            drawerScope.launch {
-                                drawerState.close()
-                                showSettings = false
-                                if (section < 0) {
-                                    selected = Tab.Home
-                                } else {
-                                    librarySection = section
-                                    selected = when (section) {
-                                        1 -> Tab.Albums
-                                        2 -> Tab.Artists
-                                        3 -> Tab.Folders
-                                        else -> Tab.Tracks
-                                    }
+                            showSettings = false
+                            if (section < 0) {
+                                selected = Tab.Home
+                            } else {
+                                librarySection = section
+                                selected = when (section) {
+                                    1 -> Tab.Albums
+                                    2 -> Tab.Artists
+                                    3 -> Tab.Folders
+                                    else -> Tab.Tracks
                                 }
                             }
+                            drawerScope.launch { drawerState.close() }
                         },
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )

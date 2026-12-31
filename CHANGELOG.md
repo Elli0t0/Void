@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.7
+- Drawer switch first.
+
 ## 1.9.6
 - Artwork clip.
 
