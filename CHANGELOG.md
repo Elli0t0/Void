@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.4
+- Header clip.
+
 ## 1.9.3
 - Accent no recompose.
 
