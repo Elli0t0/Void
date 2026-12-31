@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.9
+- Drawer recompose.
+
 ## 1.9.8
 - No 0 Tracks flash.
 

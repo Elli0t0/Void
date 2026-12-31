@@ -230,8 +230,11 @@ fun AppRoot() {
         }
         sheet.settle(velocity, sheetHeight, sheetHeight)
     }
+    val atMini by remember(sheet) {
+        androidx.compose.runtime.derivedStateOf { sheet.p == 0f }
+    }
     androidx.compose.material3.ModalNavigationDrawer(
-        gesturesEnabled = sheet.p == 0f,
+        gesturesEnabled = atMini,
         drawerState = drawerState,
         drawerContent = {
             androidx.compose.material3.ModalDrawerSheet(
