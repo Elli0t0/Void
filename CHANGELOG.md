@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.3
+- Accent no recompose.
+
 ## 1.9.2
 - Queue current index.
 
