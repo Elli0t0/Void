@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.8
+- No 0 Tracks flash.
+
 ## 1.9.7
 - Drawer switch first.
 

@@ -95,11 +95,9 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
     val haptics = androidx.compose.ui.platform
         .LocalHapticFeedback.current
 
-    var visible by remember {
-        mutableStateOf<List<Song>>(emptyList())
-    }
-    LaunchedEffect(songs, sort, favoritesOnly, favoriteIds, reversed) {
-        visible = withContext(Dispatchers.Default) {
+    val visible = remember(
+        songs, sort, favoritesOnly, favoriteIds, reversed
+    ) {
             val filtered = if (favoritesOnly) {
                 songs.filter { it.id in favoriteIds }
             } else {
@@ -125,7 +123,6 @@ fun SongsSection(songs: List<Song>, repository: SongRepository, onScroll: (Boole
                 SortOrder.DateAdded ->
                     filtered.sortedByDescending { it.dateAdded }
             }.let { if (reversed) it.reversed() else it }
-        }
     }
     val selectedSongs = remember(visible, selectedIds) {
         visible.filter { it.id in selectedIds }
