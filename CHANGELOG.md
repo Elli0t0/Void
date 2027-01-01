@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.2
+- LRCLIB fallback.
+
 ## 1.10.1
 - LRCLIB lyrics.
 

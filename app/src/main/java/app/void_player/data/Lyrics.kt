@@ -17,7 +17,7 @@ object Lyrics {
                 .getOrDefault(emptyList())
         }
         embedded(context, song)?.let { return it }
-        val path = queryPath(context, song.id) ?: return emptyList()
+        val path = queryPath(context, song.id) ?: return lrclib(context, song)
         val lrc = File(path.substringBeforeLast('.') + ".lrc")
         if (lrc.exists()) {
             return runCatching { parseLrc(lrc.readText()) }
