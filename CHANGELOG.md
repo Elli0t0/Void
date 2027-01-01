@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.9
+- Bottom controls.
+
 ## 1.10.8
 - Bottom fix.
 
