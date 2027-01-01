@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.0
+- Root batch theme/back.
+
 ## 1.9.10
 - Batch A geometry/inset.
 

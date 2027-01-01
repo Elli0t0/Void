@@ -190,7 +190,7 @@ fun AppRoot() {
     androidx.activity.compose.BackHandler(
         showSettings && !showFullPlayer
     ) { showSettings = false }
-    PredictiveBackHandler(enabled = showFullPlayer) { progress ->
+    if (showFullPlayer) PredictiveBackHandler { progress ->
         try {
             sheet.stop()
             val start = if (showQueue) 2f else 1f
