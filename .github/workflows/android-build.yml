@@ -155,4 +155,5 @@ jobs:
           cp "$APK_SOURCE" "$FINAL_APK"
           awk -v v="## ${VERSION_NAME}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > release_notes.md
           if [ ! -s release_notes.md ]; then echo "Void ${VERSION_NAME}" > release_notes.md; fi
-          gh release create "$TAG" "$FINAL_APK" --title "Void ${VERSION_NAME}" --notes-file release_notes.md --target "$GITHUB_SHA"
+          if [[ "$VERSION_NAME" == *-beta* ]]; then PRERELEASE="--prerelease"; else PRERELEASE=""; fi
+          gh release create "$TAG" "$FINAL_APK" --title "Void ${VERSION_NAME}" --notes-file release_notes.md --target "$GITHUB_SHA" $PRERELEASE
