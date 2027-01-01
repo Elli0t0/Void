@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.5-beta-2
+- Empty bottom strip.
+
+## 1.11.5-beta-2
+- Beta bugs.
+
 ## 1.11.5-beta
 - Beta bugs.
 

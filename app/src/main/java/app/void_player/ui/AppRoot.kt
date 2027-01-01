@@ -381,7 +381,9 @@ fun AppRoot() {
             }
         }
     ) {
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
+        containerColor = Color.Transparent,
         bottomBar = {
             val imeVisible = androidx.compose.foundation.layout
                 .WindowInsets.ime
@@ -539,6 +541,11 @@ fun AppRoot() {
                 }
                 }
                 }
+        )
+    }
+            }
+        }
+    }
     if (!selectingMode) currentSong?.let { song ->
         FullPlayer(
             song = song,
@@ -555,10 +562,6 @@ fun AppRoot() {
                         .coerceIn(1f, 2f)
                 )
             }
-        )
-    }
-            }
-        }
     }
     }
     val lightThemeForStatus by app.void_player.ui.glass
