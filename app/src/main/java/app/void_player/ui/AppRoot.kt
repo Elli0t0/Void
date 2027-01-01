@@ -563,6 +563,7 @@ fun AppRoot() {
     }
     }
     }
+    }
     val lightThemeForStatus by app.void_player.ui.glass
         .GlassSettings.lightTheme.collectAsState()
     val statusView = androidx.compose.ui.platform.LocalView.current
