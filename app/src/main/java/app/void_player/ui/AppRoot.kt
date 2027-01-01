@@ -540,9 +540,6 @@ fun AppRoot() {
                     )
                 }
                 }
-                }
-        )
-    }
             }
         }
     }
@@ -562,6 +559,8 @@ fun AppRoot() {
                         .coerceIn(1f, 2f)
                 )
             }
+        )
+    }
     }
     }
     val lightThemeForStatus by app.void_player.ui.glass
