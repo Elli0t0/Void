@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.0
+- Bottom Namida.
+
 ## 1.10.10
 - Bottom.
 
