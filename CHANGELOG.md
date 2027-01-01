@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.2
+- Bottom root.
+
 ## 1.11.1
 - Bottom mini.
 
