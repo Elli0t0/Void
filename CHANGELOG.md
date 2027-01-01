@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.4
+- Controls height.
+
 ## 1.11.3
 - Stock bottom tabs.
 
