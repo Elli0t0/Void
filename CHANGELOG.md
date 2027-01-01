@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.1
+- Bottom mini.
+
 ## 1.11.0
 - Bottom Namida.
 
