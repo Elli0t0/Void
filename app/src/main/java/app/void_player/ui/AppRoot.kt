@@ -424,19 +424,19 @@ fun AppRoot() {
                         ) { sel.favorite() }
                     }
                 }
-            } else if (!imeVisible && !showFullPlayer) Column(
+            } else if (!imeVisible) Column(
                 modifier = Modifier
                     .onSizeChanged { tabsPx = it.height.toFloat() }
                     .background(MaterialTheme.colorScheme.background)
-
+                    .graphicsLayer { translationY = size.height * sheet.e }
             ) {
                 androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(32.dp),
+                    shape = RoundedCornerShape(0.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .padding(horizontal = 0.dp, vertical = 0.dp)
                 ) {
                     Row(modifier = Modifier.padding(6.dp)) {
                         Tab.entries.forEach { tab ->
