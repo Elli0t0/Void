@@ -425,7 +425,7 @@ fun AppRoot() {
                         ) { sel.favorite() }
                     }
                 }
-            } else if (!imeVisible && !showFullPlayer) Column(
+            } else if (!imeVisible) Column(
                 modifier = Modifier
                     .onSizeChanged { tabsPx = it.height.toFloat() }
 
