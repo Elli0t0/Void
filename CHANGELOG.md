@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.5-beta-3
+- Player outside Scaffold content, empty bottom strip.
+
 ## 1.11.5-beta-2
 - Empty bottom strip.
 

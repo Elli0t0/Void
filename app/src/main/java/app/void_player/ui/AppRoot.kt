@@ -543,6 +543,7 @@ fun AppRoot() {
             }
         }
     }
+    }
     if (!selectingMode) currentSong?.let { song ->
         FullPlayer(
             song = song,
@@ -560,7 +561,6 @@ fun AppRoot() {
                 )
             }
         )
-    }
     }
     }
     }
