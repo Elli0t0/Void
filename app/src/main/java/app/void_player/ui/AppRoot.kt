@@ -382,7 +382,6 @@ fun AppRoot() {
         }
     ) {
     Scaffold(
-        modifier = Modifier.statusBarsPadding(),
         bottomBar = {
             val imeVisible = androidx.compose.foundation.layout
                 .WindowInsets.ime
@@ -425,9 +424,10 @@ fun AppRoot() {
                         ) { sel.favorite() }
                     }
                 }
-            } else if (!imeVisible) Column(
+            } else if (!imeVisible && !showFullPlayer) Column(
                 modifier = Modifier
                     .onSizeChanged { tabsPx = it.height.toFloat() }
+                    .background(MaterialTheme.colorScheme.background)
 
             ) {
                 androidx.compose.material3.Surface(
@@ -501,13 +501,12 @@ fun AppRoot() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
                 .layerBackdrop(backdrop),
             contentAlignment = Alignment.Center
         ) {
             CompositionLocalProvider(
-                LocalBottomInset provides if (currentSong != null && !selectingMode) 72.dp else 0.dp
+                LocalBottomInset provides if (currentSong != null && !selectingMode) 72.dp + with(androidx.compose.ui.platform.LocalDensity.current) { tabsPx.toDp() } else with(androidx.compose.ui.platform.LocalDensity.current) { tabsPx.toDp() }
             ) {
                 val holder = androidx.compose.runtime.saveable
                     .rememberSaveableStateHolder()
@@ -521,6 +520,7 @@ fun AppRoot() {
                 ) {
                 Box(
                     modifier = Modifier.fillMaxSize()
+                        .statusBarsPadding()
                         .background(
                             MaterialTheme.colorScheme.background
                         )
