@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.3
+- Namida cover/bottom.
+
 ## 1.10.2
 - LRCLIB fallback.
 

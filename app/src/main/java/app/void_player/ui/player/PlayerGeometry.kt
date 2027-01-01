@@ -16,7 +16,7 @@ class PlayerGeometry(
     val d01 = (h - tabs - dp(72)).coerceAtLeast(1f)
     val d12 = (h - status - dp(72)).coerceAtLeast(1f)
     val side = (if (land) minOf(h - status - nav - dp(72), w * .4f)
-        else minOf(w - dp(48), dp(420), h - status - nav - dp(424)))
+        else minOf(w - dp(32), dp(440), h - status - nav - dp(360)))
         .coerceAtLeast(dp(120))
 
     fun sheet(e: Float) = Rect(0f, d01 * (1 - e), w, h - tabs * (1 - e))
