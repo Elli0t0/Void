@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.5
+- Root nav.
+
 ## 1.10.4
 - LRCLIB search.
 
