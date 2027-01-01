@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.3
+- Stock bottom tabs.
+
 ## 1.11.2
 - Bottom root.
 
