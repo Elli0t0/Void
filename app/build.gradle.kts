@@ -5,7 +5,8 @@ plugins {
 }
 
 val versionName_ = rootProject.file("VERSION").readText().trim()
-val (ma, mi, pa) = versionName_.split(".").map { it.toInt() }
+val beta = Regex("-beta(\\d*)$").find(versionName_)?.groupValues?.get(1)?.toIntOrNull() ?: if ("-beta" in versionName_) 1 else 0
+val (ma, mi, pa) = versionName_.substringBefore("-").split(".").map { it.toInt() }
 
 android {
     namespace = "app.void_player"
@@ -17,7 +18,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionName = versionName_
-        versionCode = ma * 10000 + mi * 100 + pa
+        versionCode = ma * 100000 + mi * 1000 + pa * 10 + beta
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
