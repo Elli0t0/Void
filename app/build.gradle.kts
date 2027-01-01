@@ -5,7 +5,7 @@ plugins {
 }
 
 val versionName_ = rootProject.file("VERSION").readText().trim()
-val beta = Regex("-beta(\\d*)$").find(versionName_)?.groupValues?.get(1)?.toIntOrNull() ?: if ("-beta" in versionName_) 1 else 0
+val beta = Regex("-beta-?(\\d*)$").find(versionName_)?.groupValues?.get(1)?.toIntOrNull() ?: if ("-beta" in versionName_) 1 else 0
 val (ma, mi, pa) = versionName_.substringBefore("-").split(".").map { it.toInt() }
 
 android {

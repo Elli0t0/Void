@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.5-beta
+- Beta bugs.
+
 ## 1.11.4-beta3
 - Beta bugs.
 
