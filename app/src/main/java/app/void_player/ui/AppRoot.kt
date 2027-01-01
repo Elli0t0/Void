@@ -428,13 +428,7 @@ fun AppRoot() {
             } else if (!imeVisible) Column(
                 modifier = Modifier
                     .onSizeChanged { tabsPx = it.height.toFloat() }
-                    .graphicsLayer {
-                        translationY = size.height *
-                            sheet.p.coerceIn(0f, 1f)
-                    }
-                    .background(
-                        MaterialTheme.colorScheme.background
-                    )
+
             ) {
                 androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,

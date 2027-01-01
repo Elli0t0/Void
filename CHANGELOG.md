@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.8
+- Bottom fix.
+
 ## 1.10.7
 - Lyrics height.
 
