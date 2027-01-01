@@ -19,8 +19,34 @@ object Lyrics {
         embedded(context, song)?.let { return it }
         val path = queryPath(context, song.id) ?: return emptyList()
         val lrc = File(path.substringBeforeLast('.') + ".lrc")
-        if (!lrc.exists()) return emptyList()
-        return runCatching { parseLrc(lrc.readText()) }.getOrDefault(emptyList())
+        if (lrc.exists()) {
+            return runCatching { parseLrc(lrc.readText()) }
+                .getOrDefault(emptyList())
+        }
+        return lrclib(context, song)
+    }
+
+    private fun lrclib(context: Context, song: Song): List<LyricLine> {
+        val url = android.net.Uri.parse("https://lrclib.net/api/get")
+            .buildUpon()
+            .appendQueryParameter("artist_name", song.artist)
+            .appendQueryParameter("track_name", song.title)
+            .appendQueryParameter("album_name", song.album)
+            .appendQueryParameter("duration", (song.durationMs / 1000).toString())
+            .build().toString()
+        val text = runCatching {
+            val c = java.net.URL(url).openConnection()
+                as java.net.HttpURLConnection
+            c.setRequestProperty("User-Agent", "Void/1.10 (local player)")
+            c.connectTimeout = 5000; c.readTimeout = 5000
+            c.inputStream.bufferedReader().readText()
+        }.getOrNull() ?: return emptyList()
+        val synced = org.json.JSONObject(text)
+            .optString("syncedLyrics")
+        if (synced.isBlank()) return emptyList()
+        val f = File(context.filesDir, "lyrics/${song.id}.lrc")
+        f.parentFile?.mkdirs(); f.writeText(synced)
+        return runCatching { parseLrc(synced) }.getOrDefault(emptyList())
     }
 
     /** Embedded ID3 USLT lyrics, parsed in Rust. */

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.1
+- LRCLIB lyrics.
+
 ## 1.10.0
 - Root batch theme/back.
 
