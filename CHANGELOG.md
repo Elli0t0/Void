@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.4-beta2
+- Beta bugs.
+
 ## 1.11.4-beta
 - Beta until bugs fixed.
 
