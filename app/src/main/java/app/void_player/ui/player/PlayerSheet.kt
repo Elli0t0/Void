@@ -13,6 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -156,12 +159,34 @@ fun PlayerSheet(
     }
     val scheme = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize().drawBehind {
-        drawRect(Color.Black, alpha = .6f * sheet.e)
+        drawRect(
+            Color.Black,
+            size = androidx.compose.ui.geometry.Size(
+                size.width, g.sheet(sheet.e).top.coerceAtLeast(0f)
+            ),
+            alpha = .6f * sheet.e
+        )
     })
     Box(
         Modifier
             .placeRect { g.sheet(sheet.e) }
-            .clipToBounds()
+            .drawWithContent {
+                val r = g.sheet(sheet.e)
+                val rad = g.dp(24) * maxOf(
+                    kotlin.math.sin(Math.PI * sheet.e).toFloat(),
+                    sheet.q
+                )
+                val path = Path().apply {
+                    moveTo(r.left, r.bottom)
+                    lineTo(r.left, r.top + rad)
+                    quadraticBezierTo(r.left, r.top, r.left + rad, r.top)
+                    lineTo(r.right - rad, r.top)
+                    quadraticBezierTo(r.right, r.top, r.right, r.top + rad)
+                    lineTo(r.right, r.bottom)
+                    close()
+                }
+                clipPath(path) { this@drawWithContent.drawContent() }
+            }
             .drawBehind {
                 drawRect(
                     androidx.compose.ui.graphics.lerp(

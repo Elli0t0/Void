@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.5-beta-4
+- Sheet transition clip, circular play button.
+
 ## 1.11.5-beta-3
 - Player outside Scaffold content, empty bottom strip.
 

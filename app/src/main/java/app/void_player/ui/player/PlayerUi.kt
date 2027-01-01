@@ -1,6 +1,16 @@
 package app.void_player.ui.player
 
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 
 import androidx.activity.compose.BackHandler
 
@@ -488,45 +498,93 @@ fun FullPlayer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                RoundIconButton(
-                    Icons.Rounded.SkipPrevious, "Previous", size = 56.dp
-                ) {
+                Spacer(modifier = Modifier.weight(1f))
+                IconButton(onClick = {
                     haptics.performHapticFeedback(
                         androidx.compose.ui.hapticfeedback
                             .HapticFeedbackType.TextHandleMove
                     )
                     PlayerController.previous()
-                }
-                FilledIconButton(
-                    onClick = {
-                        haptics.performHapticFeedback(
-                            androidx.compose.ui.hapticfeedback
-                                .HapticFeedbackType.LongPress
-                        )
-                        PlayerController.togglePlayPause()
-                    },
-                    modifier = Modifier.weight(1f).height(56.dp),
-                    shape = RoundedCornerShape(32.dp)
-                ) {
+                }) {
                     Icon(
-                        if (isPlaying) {
-                            Icons.Rounded.Pause
-                        } else {
-                            Icons.Rounded.PlayArrow
-                        },
-                        contentDescription = null,
-                        modifier = Modifier.size(36.dp)
+                        Icons.Rounded.SkipPrevious, "Previous",
+                        modifier = Modifier.size(32.dp)
                     )
                 }
-                RoundIconButton(
-                    Icons.Rounded.SkipNext, "Next", size = 56.dp
+                val playInteraction = remember {
+                    MutableInteractionSource()
+                }
+                val playPressed by playInteraction
+                    .collectIsPressedAsState()
+                val playScale by animateFloatAsState(
+                    if (playPressed) .97f else 1f,
+                    tween(400), label = "playScale"
+                )
+                val accent = MaterialTheme.colorScheme.primary
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .graphicsLayer {
+                            scaleX = playScale
+                            scaleY = playScale
+                        }
+                        .shadow(
+                            8.dp, CircleShape,
+                            ambientColor = accent.copy(alpha = .63f),
+                            spotColor = accent.copy(alpha = .63f)
+                        )
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(
+                                listOf(
+                                    accent,
+                                    accent.copy(alpha = .78f)
+                                        .compositeOver(Color.Gray)
+                                )
+                            )
+                        )
+                        .clickable(
+                            interactionSource = playInteraction,
+                            indication = null
+                        ) {
+                            haptics.performHapticFeedback(
+                                androidx.compose.ui.hapticfeedback
+                                    .HapticFeedbackType.LongPress
+                            )
+                            PlayerController.togglePlayPause()
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
+                    AnimatedContent(
+                        targetState = isPlaying,
+                        transitionSpec = {
+                            fadeIn(tween(200)) togetherWith
+                                fadeOut(tween(200))
+                        },
+                        label = "playPause"
+                    ) { playing ->
+                        Icon(
+                            if (playing) Icons.Rounded.Pause
+                            else Icons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = .71f),
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+                }
+                IconButton(onClick = {
                     haptics.performHapticFeedback(
                         androidx.compose.ui.hapticfeedback
                             .HapticFeedbackType.TextHandleMove
                     )
                     PlayerController.next()
+                }) {
+                    Icon(
+                        Icons.Rounded.SkipNext, "Next",
+                        modifier = Modifier.size(32.dp)
+                    )
                 }
+                Spacer(modifier = Modifier.weight(1f))
             }
             Spacer(modifier = Modifier.height(16.dp))
             val shuffle by PlayerController.shuffle.collectAsState()
