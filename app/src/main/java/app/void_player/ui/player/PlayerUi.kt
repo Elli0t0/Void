@@ -236,7 +236,7 @@ fun FullPlayer(
             ) {
                 if (showLyrics) {
                         Box(
-                            modifier = Modifier.size(300.dp),
+                            modifier = Modifier.size(340.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             LyricsView(

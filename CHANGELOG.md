@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.6
+- Lyrics cover.
+
 ## 1.10.5
 - Root nav.
 
