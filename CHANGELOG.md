@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.4
+- LRCLIB search.
+
 ## 1.10.3
 - Namida cover/bottom.
 

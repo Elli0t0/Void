@@ -41,8 +41,28 @@ object Lyrics {
             c.connectTimeout = 5000; c.readTimeout = 5000
             c.inputStream.bufferedReader().readText()
         }.getOrNull() ?: return emptyList()
-        val synced = org.json.JSONObject(text)
+        var synced = org.json.JSONObject(text)
             .optString("syncedLyrics")
+        if (synced.isBlank()) {
+            val q = android.net.Uri.parse("https://lrclib.net/api/search")
+                .buildUpon()
+                .appendQueryParameter("track_name", song.title)
+                .appendQueryParameter("artist_name", song.artist)
+                .build().toString()
+            val arr = runCatching {
+                val c = java.net.URL(q).openConnection()
+                    as java.net.HttpURLConnection
+                c.setRequestProperty("User-Agent", "Void/1.10 (local player)")
+                c.connectTimeout = 5000; c.readTimeout = 5000
+                org.json.JSONArray(c.inputStream.bufferedReader().readText())
+            }.getOrNull()
+            if (arr != null && arr.length() > 0) {
+                synced = arr.getJSONObject(0).optString("syncedLyrics")
+                if (synced.isBlank()) {
+                    synced = arr.getJSONObject(0).optString("plainLyrics")
+                }
+            }
+        }
         if (synced.isBlank()) return emptyList()
         val f = File(context.filesDir, "lyrics/${song.id}.lrc")
         f.parentFile?.mkdirs(); f.writeText(synced)
