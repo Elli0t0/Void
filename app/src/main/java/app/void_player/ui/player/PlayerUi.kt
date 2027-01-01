@@ -1161,7 +1161,7 @@ private fun LyricsView(song: Song, positionMs: Long) {
             listState.animateScrollToItem(currentIndex)
         }
     }
-    LazyColumn(state = listState, modifier = Modifier.height(220.dp)) {
+    LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
         itemsIndexed(lines) { index, line ->
             val isCurrent = index == currentIndex
             val isRtl = line.text.any { it in '\u0590'..'\u08FF' }

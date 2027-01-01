@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.7
+- Lyrics height.
+
 ## 1.10.6
 - Lyrics cover.
 
